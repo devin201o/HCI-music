@@ -1,0 +1,174 @@
+import { describe, expect, it } from 'vitest';
+import { LAYERS, MOODS } from '../config/mappings';
+import { LAYER_NAMES, MOOD_NAMES } from '../model/types';
+import type { LayerName } from '../model/types';
+import { generateBar } from './generate';
+import type { BarNotes, Note } from './generate';
+import { layerDensity, layerGain, layerPresence } from './levels';
+
+const key = (n: Note) => `${n.t}|${n.midi}|${n.drum ?? ''}|${n.dur}`;
+const keys = (bar: BarNotes, layer: LayerName) => new Set(bar[layer].map(key));
+const count = (bar: BarNotes) => LAYER_NAMES.reduce((sum, l) => sum + bar[l].length, 0);
+
+describe('generateBar', () => {
+  it('is deterministic: same inputs give identical notes', () => {
+    for (const mood of MOOD_NAMES) {
+      for (const bar of [0, 1, 7, 100]) {
+        expect(generateBar(bar, 42, 0.9, mood)).toEqual(generateBar(bar, 42, 0.9, mood));
+      }
+    }
+  });
+
+  it('does not depend on call order or on other bars', () => {
+    const alone = generateBar(5, 99, 0.7, 'tense');
+    for (let b = 0; b < 20; b++) generateBar(b, 1234, Math.random(), 'sad');
+    expect(generateBar(5, 99, 0.7, 'tense')).toEqual(alone);
+  });
+
+  it('changes when the seed changes', () => {
+    for (const mood of MOOD_NAMES) {
+      let differs = false;
+      for (let bar = 0; bar < 4 && !differs; bar++) {
+        differs = JSON.stringify(generateBar(bar, 1, 1, mood)) !== JSON.stringify(generateBar(bar, 2, 1, mood));
+      }
+      expect(differs, mood).toBe(true);
+    }
+  });
+
+  it('switches layers on at the configured thresholds', () => {
+    const active = (i: number) => {
+      const bar = generateBar(0, 7, i, 'tense');
+      return LAYER_NAMES.filter((l) => bar[l].length > 0).sort();
+    };
+    expect(active(0.1)).toEqual(['pads']);
+    expect(active(0.3)).toEqual(['bass', 'pads']);
+    expect(active(0.5)).toEqual(['bass', 'melody', 'pads']);
+    expect(active(0.7)).toEqual(['bass', 'melody', 'pads', 'rhythm']);
+    expect(active(0.9)).toEqual(['bass', 'details', 'melody', 'pads', 'rhythm']);
+  });
+
+  it('uses the default thresholds from the brief', () => {
+    expect(LAYERS.pads.threshold).toBe(0);
+    expect(LAYERS.bass.threshold).toBe(0.2);
+    expect(LAYERS.melody.threshold).toBe(0.4);
+    expect(LAYERS.rhythm.threshold).toBe(0.6);
+    expect(LAYERS.details.threshold).toBe(0.8);
+  });
+
+  it('only adds notes as intensity rises (never reshuffles)', () => {
+    const levels = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+    for (const mood of MOOD_NAMES) {
+      for (const seed of [1, 2, 3]) {
+        for (let bar = 0; bar < 4; bar++) {
+          for (let k = 1; k < levels.length; k++) {
+            const lo = generateBar(bar, seed, levels[k - 1], mood);
+            const hi = generateBar(bar, seed, levels[k], mood);
+            for (const layer of LAYER_NAMES) {
+              const hiKeys = keys(hi, layer);
+              for (const n of keys(lo, layer)) expect(hiKeys.has(n), `${mood} ${layer} ${levels[k]}`).toBe(true);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('gets busier with intensity', () => {
+    for (const mood of MOOD_NAMES) {
+      let low = 0;
+      let high = 0;
+      for (let bar = 0; bar < 8; bar++) {
+        low += count(generateBar(bar, 5, 0.3, mood));
+        high += count(generateBar(bar, 5, 1, mood));
+      }
+      expect(high, mood).toBeGreaterThan(low * 2);
+    }
+  });
+
+  it('keeps melody and details inside the mood scale', () => {
+    for (const mood of MOOD_NAMES) {
+      const cfg = MOODS[mood];
+      const allowed = new Set(cfg.scale.map((s) => (cfg.tonic + s) % 12));
+      for (const seed of [1, 22, 333]) {
+        for (let bar = 0; bar < 16; bar++) {
+          const notes = generateBar(bar, seed, 1, mood);
+          for (const n of [...notes.melody, ...notes.details]) {
+            expect(allowed.has(n.midi % 12), `${mood} midi ${n.midi}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps every note inside its bar with sane values', () => {
+    for (const mood of MOOD_NAMES) {
+      for (let bar = 0; bar < 8; bar++) {
+        const notes = generateBar(bar, 9, 1, mood);
+        for (const layer of LAYER_NAMES) {
+          for (const n of notes[layer]) {
+            expect(n.t).toBeGreaterThanOrEqual(0);
+            expect(n.t).toBeLessThan(4);
+            expect(n.dur).toBeGreaterThan(0);
+            expect(n.vel).toBeGreaterThan(0);
+            expect(n.vel).toBeLessThanOrEqual(1);
+            if (!n.drum) {
+              expect(n.midi).toBeGreaterThan(20);
+              expect(n.midi).toBeLessThan(110);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('makes the five moods measurably different', () => {
+    const signature = (mood: (typeof MOOD_NAMES)[number]) => {
+      const onsets: string[] = [];
+      const pitchClasses = new Set<number>();
+      for (let bar = 0; bar < 4; bar++) {
+        const notes = generateBar(bar, 11, 1, mood);
+        onsets.push(notes.rhythm.map((n) => `${n.drum}${n.t}`).join(','));
+        onsets.push(notes.bass.map((n) => n.t).join(','));
+        for (const n of [...notes.melody, ...notes.pads]) pitchClasses.add(n.midi % 12);
+      }
+      return { rhythm: onsets.join('/'), pcs: [...pitchClasses].sort((a, b) => a - b).join(',') };
+    };
+    const sigs = MOOD_NAMES.map(signature);
+    for (let a = 0; a < sigs.length; a++) {
+      for (let b = a + 1; b < sigs.length; b++) {
+        expect(sigs[a].rhythm, `${MOOD_NAMES[a]} vs ${MOOD_NAMES[b]} rhythm`).not.toBe(sigs[b].rhythm);
+        expect(sigs[a].pcs, `${MOOD_NAMES[a]} vs ${MOOD_NAMES[b]} pitches`).not.toBe(sigs[b].pcs);
+      }
+    }
+  });
+});
+
+describe('layer levels', () => {
+  it('is silent below the threshold and louder as intensity rises', () => {
+    for (const layer of LAYER_NAMES) {
+      const thr = LAYERS[layer].threshold;
+      if (thr > 0) {
+        expect(layerDensity(layer, thr - 0.01)).toBeNull();
+        expect(layerGain(layer, thr - 0.01)).toBe(0);
+      }
+      let prev = -1;
+      for (let i = thr; i <= 1.0001; i += 0.02) {
+        const g = layerGain(layer, Math.min(1, i));
+        expect(g).toBeGreaterThanOrEqual(prev);
+        prev = g;
+      }
+      expect(layerGain(layer, 1)).toBeGreaterThan(0);
+    }
+  });
+
+  it('fades in rather than cutting in', () => {
+    for (const layer of LAYER_NAMES) {
+      const thr = LAYERS[layer].threshold;
+      expect(layerPresence(layer, thr)).toBe(0);
+      const mid = layerPresence(layer, thr + 0.03);
+      expect(mid).toBeGreaterThan(0);
+      expect(mid).toBeLessThan(1);
+      if (thr + 0.06 <= 1) expect(layerPresence(layer, thr + 0.06)).toBeCloseTo(1);
+    }
+  });
+});
