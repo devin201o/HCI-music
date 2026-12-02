@@ -121,12 +121,15 @@ function barPlan(cfg: MoodConfig, spec: PhraseSpec, m: Motif, bar: number): { he
   const { tones, root } = chordToneIndices(cfg, chordAt(cfg, bar));
   const head = tones[root + m.head];
   const shift = n * Math.round((spec.center - head) / n);
-  // Chords with a tone outside the scale (e.g. a diminished fifth) have fewer usable tones, so dropping
-  // two of them can fall an octave. Over a sixth (9 semitones), drop one less.
+  if (spec.contour === 'ostinato') return { head: head + shift, anchor: head + shift };
+  const dir = spec.contour === 'rise' ? 1 : -1;
+  // Chords with a tone outside the scale (e.g. a diminished fifth) have fewer usable tones, so moving
+  // two of them can jump an octave. Over a sixth (9 semitones), move one less.
   let drop = m.drop;
-  const gap = (k: number) => scaleSemitone(cfg.scale, head) - scaleSemitone(cfg.scale, tones[root + m.head - k]);
+  const anchorAt = (k: number) => tones[root + m.head + dir * k];
+  const gap = (k: number) => Math.abs(scaleSemitone(cfg.scale, head) - scaleSemitone(cfg.scale, anchorAt(k)));
   while (drop > 1 && gap(drop) > 9) drop--;
-  return { head: head + shift, anchor: tones[root + m.head - drop] + shift };
+  return { head: head + shift, anchor: anchorAt(drop) + shift };
 }
 
 /**
@@ -146,6 +149,9 @@ function phraseMelody(
   const p = ((barIndex % 4) + 4) % 4;
   const m = motifFor(seed);
   const { head: headIdx, anchor: anchorIdx } = barPlan(cfg, spec, m, barIndex);
+  const ostinato = spec.contour === 'ostinato';
+  // direction the line moves: down for fall and ostinato (its sigh still dips below), up for rise
+  const dir = spec.contour === 'rise' ? 1 : -1;
 
   // Landing note: root or third of the cadence bar's chord, within two scale steps of where bar 3's
   // falling line is. Computed from the phrase, not the bar, so bars 3 and 4 agree on it even when
@@ -153,7 +159,7 @@ function phraseMelody(
   const phraseStart = barIndex - p;
   const cadChord = chordAt(cfg, phraseStart + 3);
   const land = new Set([pc(cadChord.root), pc(cadChord.root + cadChord.tones[2])]);
-  const aim = barPlan(cfg, spec, m, phraseStart + 2).anchor - 1;
+  const aim = barPlan(cfg, spec, m, phraseStart + 2).anchor + dir;
   const isLanding = (i: number) => land.has(pc(scaleSemitone(cfg.scale, i)));
   let near: number[] = [];
   for (let r = 2; !near.length; r++) {
@@ -177,14 +183,16 @@ function phraseMelody(
     emit(s.head, landIdx, spec.cadenceDur, 0.8);
     return out;
   }
-  // bar 1 sighs down a step below the anchor, bar 2 (the answer) one step further, bar 3 rises a step above the landing note so bar 4 can fall onto it
-  const sigh = p === 1 ? anchorIdx - 2 : p === 2 ? landIdx + 1 : anchorIdx - 1;
-  const pickup = anchorIdx + 1;
+  // The last note moves one step past the anchor in bar 1, two steps in bar 2 (the answer reaches
+  // further), and in bar 3 sits one step before the landing note so bar 4 moves onto it.
+  const sigh = p === 1 ? anchorIdx + 2 * dir : p === 2 ? landIdx - dir : anchorIdx + dir;
+  const pickup = ostinato ? headIdx : anchorIdx - dir;
+  const pass1 = ostinato ? headIdx + 1 : Math.abs(headIdx - pickup) >= 2 ? headIdx + dir : headIdx - dir;
   emit(s.head, headIdx, s.head.dur, 1);
-  emit(s.pass1, headIdx - pickup >= 2 ? headIdx - 1 : headIdx + 1, s.pass1.dur, 1);
+  emit(s.pass1, pass1, s.pass1.dur, 1);
   emit(s.pickup, pickup, s.pickup.dur, 1);
   emit(s.anchor, anchorIdx, s.anchor.dur, 1);
-  emit(s.pass2, anchorIdx + 1, s.pass2.dur, 1);
+  emit(s.pass2, ostinato ? headIdx + 1 : anchorIdx - dir, s.pass2.dur, 1);
   emit(s.sigh, sigh, s.sigh.dur, 1);
   return out;
 }

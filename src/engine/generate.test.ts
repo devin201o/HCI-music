@@ -145,7 +145,7 @@ describe('generateBar', () => {
   });
 });
 
-describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
+describe.each(['calm', 'sad', 'tense', 'triumphant'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
   const cfg = MOODS[mood];
   const spec = cfg.melody.phrase!;
   const seeds = [1, 22, 333, 4444];
@@ -196,13 +196,22 @@ describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced
     }
   });
 
-  it('answers: bar 2 repeats bar 1 except a lower last note', () => {
+  /** Position in the scale, counted in scale steps so octaves compare (melody notes are always in the scale). */
+  const degree = (midi: number) => {
+    const rel = midi - cfg.tonic;
+    return Math.floor(rel / 12) * cfg.scale.length + cfg.scale.indexOf(((rel % 12) + 12) % 12);
+  };
+  const dir = spec.contour === 'rise' ? 1 : -1;
+
+  it('answers: bar 2 has the same rhythm and contour, and its last note reaches one step further', () => {
     for (const seed of seeds) {
       const a = melody(0, seed);
       const b = melody(1, seed);
-      const body = (ns: Note[]) => ns.filter((n) => n.t < sighT).map((n) => [n.t, n.midi]);
-      expect(body(b)).toEqual(body(a));
-      expect(b.find((n) => n.t === sighT)!.midi).toBeLessThan(a.find((n) => n.t === sighT)!.midi);
+      const shape = (ns: Note[]) => ns.filter((n) => n.t < sighT).map((n, i, xs) => `${n.t}${i ? Math.sign(n.midi - xs[i - 1].midi) : ''}`);
+      expect(shape(b)).toEqual(shape(a));
+      const reach = (ns: Note[]) => degree(ns.find((n) => n.t === sighT)!.midi) - degree(ns.find((n) => n.t === anchorT)!.midi);
+      expect(reach(a)).toBe(dir);
+      expect(reach(b)).toBe(2 * dir);
     }
   });
 
@@ -247,7 +256,7 @@ describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced
     }
   });
 
-  it('bass: root on beat 1, steps into the next chord on beat 4, holds in the cadence bar', () => {
+  it.skipIf(!cfg.bass.walk)('bass: root on beat 1, steps into the next chord on beat 4, holds in the cadence bar', () => {
     for (let bar = 0; bar < 8; bar++) {
       const bass = generateBar(bar, 1, 1, mood).bass;
       const c = chordAt(cfg, bar);

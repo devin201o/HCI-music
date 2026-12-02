@@ -86,6 +86,12 @@ export interface PhraseSpec {
   cadenceDur: number;
   /** Scale index (0 = tonic of melody octave) that the first note of each phrase sits near. */
   center: number;
+  /**
+   * Shape of the motif. fall (default): steps down from the first note to a lower chord tone and sighs
+   * below it. rise: the mirror, climbing to a higher chord tone. ostinato: circles one chord tone and
+   * its upper neighbour, insistent and driving.
+   */
+  contour?: 'fall' | 'rise' | 'ostinato';
 }
 
 export interface MoodConfig {
@@ -301,7 +307,11 @@ export const MOODS: Record<Mood, MoodConfig> = {
       hat: [0.3, 0.7, 0.1, 0.7, 0.3, 0.7, 0.1, 0.7, 0.3, 0.7, 0.1, 0.7, 0.3, 0.7, 0.1, 0.7],
       gain: { kick: 0.9, snare: 0.5, hat: 0.3 },
     },
-    pads: { hits: [0, 2] },
+    // Tense by composition: a short melody cell that circles one chord tone (ostinato) in eighth notes,
+    // the bass keeps its driving eighth-note pedal (unchanged), pads restrike on beat 3 early, and a fast
+    // arpeggio. The phrase ends on the B major chord: a half cadence that never comes home.
+    // E3 up to D#4: below the melody.
+    pads: { hits: [0, 2], voicing: { low: 52, restrike: 0.3 } },
     bass: {
       steps: [0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7],
       intervals: [0, 0, 0, 12],
@@ -313,12 +323,33 @@ export const MOODS: Record<Mood, MoodConfig> = {
       starts: [0, 2, 4],
       dur: 0.25,
       octave: 1,
+      phrase: {
+        contour: 'ostinato',
+        entry: [0, 0.25, 0.5, 0.75],
+        slots: {
+          head: { step: 0, rank: 0, dur: 0.5 },
+          pass1: { step: 2, rank: 1, dur: 0.5 },
+          pickup: { step: 4, rank: 2, dur: 0.5 },
+          anchor: { step: 8, rank: 0, dur: 0.5 },
+          pass2: { step: 10, rank: 1, dur: 0.5 },
+          sigh: { step: 14, rank: 0, dur: 0.5 },
+        },
+        cadenceDur: 2,
+        center: 0, // around E5
+      },
     },
     details: {
       steps: [0, 0.5, 0.3, 0.5, 0, 0.5, 0.3, 0.5, 0, 0.5, 0.3, 0.5, 0, 0.5, 0.3, 0.5],
       offsets: [0, 2, 4, 7],
       dur: 0.12,
       octave: 2,
+      arp: {
+        pattern: [0, 2, 1, 2, 0, 2, 1, 2],
+        entry: [0, 0.5, 0.25, 0.5, 0, 0.5, 0.25, 0.5],
+        dur: 0.25,
+        low: 81, // A5
+        gain: 0.5,
+      },
     },
     timbre: {
       pads: { osc: 'sawtooth', attack: 0.3, decay: 0.4, sustain: 0.6, release: 0.8, cutoff: 1100, gain: 0.5 },
@@ -345,11 +376,16 @@ export const MOODS: Record<Mood, MoodConfig> = {
       hat: [0.3, X, 0.3, X, 0.3, X, 0.3, X, 0.3, X, 0.3, X, 0.3, X, 0.3, X],
       gain: { kick: 0.9, snare: 0.6, hat: 0.3 },
     },
-    pads: { hits: [0, 2.5] },
+    // Triumphant by composition: the motif climbs to a higher chord tone and reaches further in the
+    // answer bar, notes on the beat, a marching walking bass with an octave pulse, pads restruck, and an
+    // eighth-note arpeggio. Ends on a long held chord tone.
+    // D3 up to C#4: below the melody.
+    pads: { hits: [0, 2.5], voicing: { low: 50, restrike: 0.4 } },
     bass: {
       steps: [0, X, X, X, 0.2, X, X, X, 0, X, X, X, 0.2, X, 0.6, X],
       intervals: [0, 7, 12],
       dur: 0.9,
+      walk: { fifth: 0.2, approach: 0.45, pulse: 0.7 },
     },
     melody: {
       steps: [0, X, X, 0.4, 0, X, 0.6, X, 0, X, X, 0.4, 0.2, X, 0.3, X],
@@ -357,12 +393,33 @@ export const MOODS: Record<Mood, MoodConfig> = {
       starts: [0, 2, 4],
       dur: 0.75,
       octave: 1,
+      phrase: {
+        contour: 'rise',
+        entry: [0, 0.25, 0.5, 0.75],
+        slots: {
+          head: { step: 0, rank: 0, dur: 1 },
+          pass1: { step: 4, rank: 3, dur: 0.5 },
+          pickup: { step: 6, rank: 2, dur: 0.5 },
+          anchor: { step: 8, rank: 0, dur: 1.5 },
+          pass2: { step: 12, rank: 3, dur: 0.5 },
+          sigh: { step: 14, rank: 0, dur: 1 },
+        },
+        cadenceDur: 4,
+        center: -3, // starts around A4 and climbs
+      },
     },
     details: {
       steps: [X, X, 0.2, X, X, X, 0, X, X, X, 0.2, X, X, 0.5, 0, 0.5],
       offsets: [0, 2, 4, 7],
       dur: 0.25,
       octave: 2,
+      arp: {
+        pattern: [0, 2, 1, 3, 1, 2, 0, 2],
+        entry: [0, 0.5, 0.25, 0.5, 0, 0.5, 0.25, 0.5],
+        dur: 0.5,
+        low: 81, // A5
+        gain: 0.5,
+      },
     },
     timbre: {
       pads: { osc: 'fatsawtooth', attack: 0.15, decay: 0.3, sustain: 0.8, release: 1.0, cutoff: 3200, gain: 0.45 },
