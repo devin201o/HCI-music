@@ -65,6 +65,29 @@ export interface Timbre {
   vibrato?: { rate: number; depth: number };
 }
 
+/** One note position in a phrase-shaped melody. `rank` picks its entry level (see PhraseSpec.entry). */
+export interface PhraseSlot {
+  /** Sixteenth-note step in the bar. */
+  step: number;
+  rank: 0 | 1 | 2 | 3;
+  /** Fixed length in beats. Never depends on which other notes sound (keeps intensity add-only). */
+  dur: number;
+}
+
+/**
+ * A melody built as a motif repeated over a 4-bar phrase instead of a random
+ * walk. Slot roles are fixed; the engine decides their pitches (generate.ts).
+ */
+export interface PhraseSpec {
+  /** Entry level per rank: 0 = skeleton (always when the layer is on), 3 = decoration (only at the top). */
+  entry: [number, number, number, number];
+  slots: Record<'head' | 'pass1' | 'pickup' | 'anchor' | 'pass2' | 'sigh', PhraseSlot>;
+  /** Length in beats of the final note of the phrase. */
+  cadenceDur: number;
+  /** Scale index (0 = tonic of melody octave) that the first note of each phrase sits near. */
+  center: number;
+}
+
 export interface MoodConfig {
   label: string;
   color: string;
@@ -96,6 +119,8 @@ export interface MoodConfig {
     starts: number[];
     dur: number;
     octave: number;
+    /** When set, the melody follows this phrase plan and ignores steps/moves/starts. */
+    phrase?: PhraseSpec;
   };
   details: { steps: number[]; offsets: number[]; dur: number; octave: number };
   timbre: { pads: Timbre; bass: Timbre; melody: Timbre; details: Timbre };
@@ -136,9 +161,23 @@ export const MOODS: Record<Mood, MoodConfig> = {
       starts: [0, 2, 4],
       dur: 1.5,
       octave: 1,
+      // Experiment 1: motif + 4-bar phrase. Details steps (below) avoid these steps.
+      phrase: {
+        entry: [0, 0.25, 0.5, 0.75],
+        slots: {
+          head: { step: 0, rank: 0, dur: 2 },
+          pass1: { step: 4, rank: 3, dur: 1 },
+          pickup: { step: 6, rank: 2, dur: 1.5 },
+          anchor: { step: 8, rank: 1, dur: 2 },
+          pass2: { step: 10, rank: 3, dur: 1 },
+          sigh: { step: 14, rank: 2, dur: 2 },
+        },
+        cadenceDur: 3.5,
+        center: 2,
+      },
     },
     details: {
-      steps: [0.3, X, X, 0.6, X, X, 0, X, X, 0.7, X, X, 0.2, X, X, 0.5],
+      steps: [X, X, 0.3, 0.6, X, X, X, 0, X, 0.7, X, X, 0.2, X, X, 0.5],
       offsets: [0, 2, 4, 5, 7],
       dur: 0.5,
       octave: 2,

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, MOODS } from '../config/mappings';
+import { LAYERS, MOODS, X } from '../config/mappings';
 import { LAYER_NAMES, MOOD_NAMES } from '../model/types';
 import type { LayerName } from '../model/types';
-import { generateBar } from './generate';
+import { chordAt, generateBar } from './generate';
 import type { BarNotes, Note } from './generate';
 import { layerDensity, layerGain, layerPresence } from './levels';
 
@@ -140,6 +140,114 @@ describe('generateBar', () => {
         expect(sigs[a].pcs, `${MOOD_NAMES[a]} vs ${MOOD_NAMES[b]} pitches`).not.toBe(sigs[b].pcs);
       }
     }
+  });
+});
+
+describe('calm phrase melody', () => {
+  const calm = MOODS.calm;
+  const seeds = [1, 22, 333, 4444];
+  const melody = (bar: number, seed: number, intensity = 1) => generateBar(bar, seed, intensity, 'calm').melody;
+  const triad = (bar: number) => {
+    const c = chordAt(calm, bar);
+    return c.tones.slice(0, 3).map((t) => (calm.tonic + c.root + t) % 12);
+  };
+
+  it('plans in 4-bar phrases of two chords', () => {
+    expect(calm.barsPerChord).toBe(2);
+  });
+
+  it('puts chord tones on beats 1 and 3', () => {
+    for (const seed of seeds) {
+      for (let bar = 0; bar < 16; bar++) {
+        for (const n of melody(bar, seed)) {
+          if (n.t === 0 || (n.t === 2 && bar % 4 !== 3)) expect(triad(bar), `seed ${seed} bar ${bar}`).toContain(n.midi % 12);
+        }
+      }
+    }
+  });
+
+  it('ends each phrase on one long chord root or third', () => {
+    for (const seed of seeds) {
+      for (const bar of [3, 7, 11]) {
+        const notes = melody(bar, seed);
+        expect(notes).toHaveLength(1);
+        expect(notes[0].t).toBe(0);
+        expect(notes[0].dur).toBe(calm.melody.phrase!.cadenceDur);
+        const c = chordAt(calm, bar);
+        const rootPc = (calm.tonic + c.root + 12) % 12;
+        const thirdPc = (calm.tonic + c.root + c.tones[2] + 12) % 12;
+        expect([rootPc, thirdPc]).toContain(notes[0].midi % 12);
+      }
+    }
+  });
+
+  it('keeps the skeleton (one note per bar) at the lowest melody intensity', () => {
+    for (const seed of seeds) {
+      for (let bar = 0; bar < 4; bar++) {
+        const notes = melody(bar, seed, 0.4);
+        expect(notes.map((n) => n.t)).toEqual([0]);
+      }
+    }
+  });
+
+  it('answers: bar 2 repeats bar 1 except a lower last note', () => {
+    for (const seed of seeds) {
+      const a = melody(0, seed);
+      const b = melody(1, seed);
+      expect(b.filter((n) => n.t < 3.5).map((n) => [n.t, n.midi])).toEqual(a.filter((n) => n.t < 3.5).map((n) => [n.t, n.midi]));
+      const lastA = a.find((n) => n.t === 3.5)!;
+      const lastB = b.find((n) => n.t === 3.5)!;
+      expect(lastB.midi).toBeLessThan(lastA.midi);
+    }
+  });
+
+  it('repeats the motif on the next chord: same rhythm, same up/down contour (bar 3 vs bar 1)', () => {
+    for (const seed of seeds) {
+      const contour = (bar: number) => {
+        const notes = melody(bar, seed).filter((n) => n.t < 3.5);
+        return notes.map((n, i) => `${n.t}${i === 0 ? '' : Math.sign(n.midi - notes[i - 1].midi)}`);
+      };
+      expect(contour(2)).toEqual(contour(0));
+    }
+  });
+
+  it('stays within a ninth per bar (pentatonic steps are wide) and never repeats a pitch three times', () => {
+    for (const seed of seeds) {
+      let run = 0;
+      let last = -1;
+      for (let bar = 0; bar < 16; bar++) {
+        const notes = melody(bar, seed);
+        const pitches = notes.map((n) => n.midi);
+        expect(Math.max(...pitches) - Math.min(...pitches)).toBeLessThanOrEqual(14);
+        for (const m of pitches) {
+          run = m === last ? run + 1 : 1;
+          last = m;
+          expect(run).toBeLessThan(3);
+        }
+      }
+    }
+  });
+
+  it('keeps a note length fixed whatever else sounds', () => {
+    for (const seed of seeds) {
+      const lengths = new Map<string, number>();
+      for (const i of [0.4, 0.55, 0.7, 0.85, 1]) {
+        for (let bar = 0; bar < 4; bar++) {
+          for (const n of melody(bar, seed, i)) {
+            const k = `${bar}|${n.t}`;
+            expect(lengths.get(k) ?? n.dur).toBe(n.dur);
+            lengths.set(k, n.dur);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps details off the melody steps', () => {
+    const steps = Object.values(calm.melody.phrase!.slots).map((s) => s.step);
+    calm.details.steps.forEach((entry, step) => {
+      if (entry < X) expect(steps, `details step ${step}`).not.toContain(step);
+    });
   });
 });
 

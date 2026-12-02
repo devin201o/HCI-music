@@ -3,7 +3,7 @@
  * to notes. No state, no clock, no audio. Same inputs give the same notes.
  */
 import { BEATS_PER_BAR, INTENSITY, MOODS, PAD_TONE_ENTRY, STEPS_PER_BAR, X } from '../config/mappings';
-import type { Chord, MoodConfig } from '../config/mappings';
+import type { Chord, MoodConfig, PhraseSlot, PhraseSpec } from '../config/mappings';
 import type { LayerName, Mood } from '../model/types';
 import { layerDensity } from './levels';
 import { pick, rand01 } from './rng';
@@ -78,6 +78,100 @@ function reflect(x: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
+/**
+ * Per-seed motif. The two strong notes are chord tones, counted in chord tones
+ * from the chord root (0 root, 1 third, 2 fifth, 3 root an octave up; the
+ * scale may be anything, so this is not a fixed scale offset). Everything
+ * else is a scale step from a strong note.
+ */
+export interface Motif {
+  /** Chord-tone ordinal of the first note (0, 1 or 2). */
+  head: number;
+  /** How many chord tones below the head the second strong note sits (1 or 2). */
+  drop: number;
+  /** Random number used to pick the landing note of the phrase. */
+  landing: number;
+}
+
+/** The motif depends on the seed only, so every phrase of a segment repeats the same idea. */
+export function motifFor(seed: number): Motif {
+  const r = (k: number) => rand01(seed, CH.melody, 300 + k);
+  return { head: pick([2, 1, 0], r(0)), drop: pick([1, 2], r(1)), landing: r(2) };
+}
+
+const pc = (semi: number) => ((semi % 12) + 12) % 12;
+
+/** Scale indices (ascending) that are chord tones of this chord, and where the chord root sits in that list. */
+function chordToneIndices(cfg: MoodConfig, chord: Chord): { tones: number[]; root: number } {
+  const n = cfg.scale.length;
+  const rootIdx = nearestScaleIndex(cfg.scale, chord.root);
+  const pcs = new Set(chord.tones.slice(0, 3).map((t) => pc(chord.root + t)));
+  const tones: number[] = [];
+  for (let i = rootIdx - n; i <= rootIdx + 2 * n; i++) if (pcs.has(pc(scaleSemitone(cfg.scale, i)))) tones.push(i);
+  return { tones, root: tones.indexOf(rootIdx) };
+}
+
+/**
+ * Melody as a 4-bar phrase: bar 1 states the motif, bar 2 answers it (the
+ * last note falls further), bar 3 repeats it on the next chord and ends a
+ * step above the target, bar 4 lands on the target and rests. A note's pitch
+ * comes from (seed, chord, bar position) and its length from the config, never
+ * from which other notes sound, so raising intensity only adds notes.
+ */
+function phraseMelody(
+  cfg: MoodConfig,
+  spec: PhraseSpec,
+  barIndex: number,
+  seed: number,
+  d: number,
+): Note[] {
+  const n = cfg.scale.length;
+  const p = ((barIndex % 4) + 4) % 4;
+  const m = motifFor(seed);
+  const chord = chordAt(cfg, barIndex);
+  const { tones, root } = chordToneIndices(cfg, chord);
+  const headIdx = tones[root + m.head];
+  const anchorIdx = tones[root + m.head - m.drop];
+  // Whole-octave shift that puts this bar's first note near `center`, so the tune stays in one register
+  // however far apart the chord roots are. Whole octaves keep chord tones chord tones.
+  const shift = n * Math.round((spec.center - headIdx) / n);
+
+  // Landing note: chord root or third, within two scale steps of where the falling line is (nearest if none).
+  const land = new Set([pc(chord.root), pc(chord.root + chord.tones[2])]);
+  const landings = tones.filter((i) => land.has(pc(scaleSemitone(cfg.scale, i))));
+  const aim = anchorIdx - 1;
+  let near = landings.filter((i) => Math.abs(i - aim) <= 2);
+  if (!near.length) near = [landings.reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a))];
+  const landIdx = pick(near, m.landing);
+
+  const out: Note[] = [];
+  const emit = (slot: PhraseSlot, idx: number, dur: number, gain: number) => {
+    if (!plays(spec.entry[slot.rank], d, 0.5)) return;
+    out.push({
+      t: slot.step * STEP_BEATS,
+      dur,
+      midi: cfg.tonic + 12 * cfg.melody.octave + scaleSemitone(cfg.scale, idx + shift),
+      vel: Math.min(1, velocity(slot.step, rand01(seed, p, CH.melody, slot.step, 2)) * gain),
+    });
+  };
+
+  const s = spec.slots;
+  if (p === 3) {
+    emit(s.head, landIdx, spec.cadenceDur, 0.8);
+    return out;
+  }
+  // bar 1 sighs down a step below the anchor, bar 2 (the answer) one step further, bar 3 rises a step above the landing note so bar 4 can fall onto it
+  const sigh = p === 1 ? anchorIdx - 2 : p === 2 ? landIdx + 1 : anchorIdx - 1;
+  const pickup = anchorIdx + 1;
+  emit(s.head, headIdx, s.head.dur, 1);
+  emit(s.pass1, headIdx - pickup >= 2 ? headIdx - 1 : headIdx + 1, s.pass1.dur, 1);
+  emit(s.pickup, pickup, s.pickup.dur, 1);
+  emit(s.anchor, anchorIdx, s.anchor.dur, 1);
+  emit(s.pass2, anchorIdx + 1, s.pass2.dur, 1);
+  emit(s.sigh, sigh, s.sigh.dur, 1);
+  return out;
+}
+
 export function generateBar(barIndex: number, seed: number, intensity: number, mood: Mood): BarNotes {
   const cfg = MOODS[mood];
   const chord = chordAt(cfg, barIndex);
@@ -145,7 +239,9 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
   // melody: a walk through the scale. Every candidate slot has a fixed pitch
   // whether or not it sounds, so adding notes never changes existing ones.
   d = layerDensity('melody', intensity);
-  if (d !== null) {
+  if (d !== null && cfg.melody.phrase) {
+    out.melody.push(...phraseMelody(cfg, cfg.melody.phrase, barIndex, seed, d));
+  } else if (d !== null) {
     const m = cfg.melody;
     const home = chordIndex + pick(m.starts, rand01(seed, motif, CH.melody, 99));
     let idx = home;
