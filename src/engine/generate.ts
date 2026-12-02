@@ -112,6 +112,19 @@ function chordToneIndices(cfg: MoodConfig, chord: Chord): { tones: number[]; roo
 }
 
 /**
+ * Where the motif's two strong notes fall in one bar, as scale indices already shifted by whole octaves
+ * so the first note sits near `center` (keeps the tune in one register however far apart chord roots
+ * are; whole octaves keep chord tones chord tones).
+ */
+function barPlan(cfg: MoodConfig, spec: PhraseSpec, m: Motif, bar: number): { head: number; anchor: number } {
+  const n = cfg.scale.length;
+  const { tones, root } = chordToneIndices(cfg, chordAt(cfg, bar));
+  const head = tones[root + m.head];
+  const shift = n * Math.round((spec.center - head) / n);
+  return { head: head + shift, anchor: tones[root + m.head - m.drop] + shift };
+}
+
+/**
  * Melody as a 4-bar phrase: bar 1 states the motif, bar 2 answers it (the
  * last note falls further), bar 3 repeats it on the next chord and ends a
  * step above the target, bar 4 lands on the target and rests. A note's pitch
@@ -125,23 +138,22 @@ function phraseMelody(
   seed: number,
   d: number,
 ): Note[] {
-  const n = cfg.scale.length;
   const p = ((barIndex % 4) + 4) % 4;
   const m = motifFor(seed);
-  const chord = chordAt(cfg, barIndex);
-  const { tones, root } = chordToneIndices(cfg, chord);
-  const headIdx = tones[root + m.head];
-  const anchorIdx = tones[root + m.head - m.drop];
-  // Whole-octave shift that puts this bar's first note near `center`, so the tune stays in one register
-  // however far apart the chord roots are. Whole octaves keep chord tones chord tones.
-  const shift = n * Math.round((spec.center - headIdx) / n);
+  const { head: headIdx, anchor: anchorIdx } = barPlan(cfg, spec, m, barIndex);
 
-  // Landing note: chord root or third, within two scale steps of where the falling line is (nearest if none).
-  const land = new Set([pc(chord.root), pc(chord.root + chord.tones[2])]);
-  const landings = tones.filter((i) => land.has(pc(scaleSemitone(cfg.scale, i))));
-  const aim = anchorIdx - 1;
-  let near = landings.filter((i) => Math.abs(i - aim) <= 2);
-  if (!near.length) near = [landings.reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a))];
+  // Landing note: root or third of the cadence bar's chord, within two scale steps of where bar 3's
+  // falling line is. Computed from the phrase, not the bar, so bars 3 and 4 agree on it even when
+  // their chords differ.
+  const phraseStart = barIndex - p;
+  const cadChord = chordAt(cfg, phraseStart + 3);
+  const land = new Set([pc(cadChord.root), pc(cadChord.root + cadChord.tones[2])]);
+  const aim = barPlan(cfg, spec, m, phraseStart + 2).anchor - 1;
+  const isLanding = (i: number) => land.has(pc(scaleSemitone(cfg.scale, i)));
+  let near: number[] = [];
+  for (let r = 2; !near.length; r++) {
+    for (let i = aim - r; i <= aim + r; i++) if (isLanding(i)) near.push(i);
+  }
   const landIdx = pick(near, m.landing);
 
   const out: Note[] = [];
@@ -150,7 +162,7 @@ function phraseMelody(
     out.push({
       t: slot.step * STEP_BEATS,
       dur,
-      midi: cfg.tonic + 12 * cfg.melody.octave + scaleSemitone(cfg.scale, idx + shift),
+      midi: cfg.tonic + 12 * cfg.melody.octave + scaleSemitone(cfg.scale, idx),
       vel: Math.min(1, velocity(slot.step, rand01(seed, p, CH.melody, slot.step, 2)) * gain),
     });
   };

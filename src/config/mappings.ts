@@ -389,11 +389,15 @@ export const MOODS: Record<Mood, MoodConfig> = {
       hat: [X, X, X, X, 0.2, X, X, X, X, X, X, X, 0.2, X, X, X],
       gain: { kick: 0.5, snare: 0.15, hat: 0.15 },
     },
-    pads: { hits: [0] },
+    // Sad vs Calm, by composition only: lower register, longer legato notes, decoration enters later,
+    // slow quarter-note arpeggio, no bass pulse, pads held (never restruck).
+    // A2 up to G#3: dark, and well below the melody.
+    pads: { hits: [0], voicing: { low: 45, restrike: X } },
     bass: {
       steps: [0, X, X, X, X, X, X, X, X, X, X, X, 0.5, X, X, X],
       intervals: [0, 7],
       dur: 3,
+      walk: { fifth: 0.4, approach: 0.6, pulse: X },
     },
     melody: {
       steps: [0, X, X, X, X, X, 0.4, X, 0.1, X, X, X, X, X, 0.7, X],
@@ -401,12 +405,27 @@ export const MOODS: Record<Mood, MoodConfig> = {
       starts: [2, 4, 7],
       dur: 2,
       octave: 1,
+      phrase: {
+        entry: [0, 0.3, 0.6, 0.85],
+        slots: {
+          head: { step: 0, rank: 0, dur: 3 },
+          pass1: { step: 4, rank: 3, dur: 1 },
+          pickup: { step: 6, rank: 2, dur: 2 },
+          anchor: { step: 8, rank: 0, dur: 3 },
+          pass2: { step: 12, rank: 3, dur: 1 },
+          sigh: { step: 14, rank: 0, dur: 2 },
+        },
+        cadenceDur: 4,
+        center: 2, // around C5
+      },
     },
     details: {
       steps: [X, X, X, X, 0.3, X, X, X, X, X, X, 0.7, X, X, 0, X],
       offsets: [0, 2, 4],
       dur: 1,
       octave: 2,
+      // root, third, fifth, third on quarter notes: slow broken chords
+      arp: { pattern: [0, 2, 1, 2], entry: [0, 0.5, 0.25, 0.5], dur: 1.5, low: 74, gain: 0.5 },
     },
     timbre: {
       pads: { osc: 'triangle', attack: 1.4, decay: 0.8, sustain: 0.7, release: 3.0, cutoff: 800, gain: 1 },
