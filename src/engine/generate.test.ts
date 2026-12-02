@@ -85,14 +85,16 @@ describe('generateBar', () => {
     }
   });
 
-  it('keeps melody and details inside the mood scale', () => {
+  // An arpeggio plays chord tones, which may sit outside the scale (e.g. a diminished fifth); that is checked
+  // in the per-mood arpeggio test instead.
+  it('keeps melody and (non-arpeggio) details inside the mood scale', () => {
     for (const mood of MOOD_NAMES) {
       const cfg = MOODS[mood];
       const allowed = new Set(cfg.scale.map((s) => (cfg.tonic + s) % 12));
       for (const seed of [1, 22, 333]) {
         for (let bar = 0; bar < 16; bar++) {
           const notes = generateBar(bar, seed, 1, mood);
-          for (const n of [...notes.melody, ...notes.details]) {
+          for (const n of [...notes.melody, ...(cfg.details.arp ? [] : notes.details)]) {
             expect(allowed.has(n.midi % 12), `${mood} midi ${n.midi}`).toBe(true);
           }
         }
@@ -143,7 +145,7 @@ describe('generateBar', () => {
   });
 });
 
-describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
+describe.each(['calm', 'sad', 'uneasy'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
   const cfg = MOODS[mood];
   const spec = cfg.melody.phrase!;
   const seeds = [1, 22, 333, 4444];
@@ -153,12 +155,14 @@ describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced
     return c.tones.slice(0, 3).map((t) => (cfg.tonic + c.root + t + 12) % 12);
   };
   const sighT = spec.slots.sigh.step / 4;
+  const headT = spec.slots.head.step / 4;
+  const anchorT = spec.slots.anchor.step / 4;
 
-  it('puts chord tones on beats 1 and 3', () => {
+  it('puts chord tones on the two strong slots (head and anchor)', () => {
     for (const seed of seeds) {
       for (let bar = 0; bar < 16; bar++) {
         for (const n of melody(bar, seed)) {
-          if (n.t === 0 || (n.t === 2 && bar % 4 !== 3)) expect(triad(bar), `seed ${seed} bar ${bar}`).toContain(n.midi % 12);
+          if (n.t === headT || (n.t === anchorT && bar % 4 !== 3)) expect(triad(bar), `seed ${seed} bar ${bar}`).toContain(n.midi % 12);
         }
       }
     }
@@ -169,7 +173,7 @@ describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced
       for (const bar of [3, 7, 11]) {
         const notes = melody(bar, seed);
         expect(notes).toHaveLength(1);
-        expect(notes[0].t).toBe(0);
+        expect(notes[0].t).toBe(headT);
         expect(notes[0].dur).toBe(spec.cadenceDur);
         const c = chordAt(cfg, bar);
         const rootPc = (cfg.tonic + c.root + 12) % 12;
@@ -187,7 +191,7 @@ describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced
     expect(core.length).toBeGreaterThanOrEqual(3);
     for (const seed of seeds) {
       for (let bar = 0; bar < 4; bar++) {
-        expect(melody(bar, seed, 0.4).map((n) => n.t)).toEqual(bar === 3 ? [0] : core);
+        expect(melody(bar, seed, 0.4).map((n) => n.t)).toEqual(bar === 3 ? [headT] : core);
       }
     }
   });

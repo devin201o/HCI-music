@@ -121,7 +121,12 @@ function barPlan(cfg: MoodConfig, spec: PhraseSpec, m: Motif, bar: number): { he
   const { tones, root } = chordToneIndices(cfg, chordAt(cfg, bar));
   const head = tones[root + m.head];
   const shift = n * Math.round((spec.center - head) / n);
-  return { head: head + shift, anchor: tones[root + m.head - m.drop] + shift };
+  // Chords with a tone outside the scale (e.g. a diminished fifth) have fewer usable tones, so dropping
+  // two of them can fall an octave. Over a sixth (9 semitones), drop one less.
+  let drop = m.drop;
+  const gap = (k: number) => scaleSemitone(cfg.scale, head) - scaleSemitone(cfg.scale, tones[root + m.head - k]);
+  while (drop > 1 && gap(drop) > 9) drop--;
+  return { head: head + shift, anchor: tones[root + m.head - drop] + shift };
 }
 
 /**
@@ -263,7 +268,7 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
         const here = nearestScaleIndex(cfg.scale, chord.root);
         const next = nearestScaleIndex(cfg.scale, chordAt(cfg, barIndex + 1).root);
         let step = next + (next > here ? -1 : 1);
-        if (step === here) step = next - 1;
+        if (step === here) step = 2 * next - step; // approach from the other side instead
         out.bass.push({ t: 3, dur: 1, midi: low + scaleSemitone(cfg.scale, step), vel: vel(12) });
       }
     }
