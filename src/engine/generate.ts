@@ -199,9 +199,24 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
     out.rhythm.sort((a, b) => a.t - b.t);
   }
 
+  // Last bar of a 4-bar phrase: pads and bass hold still under the melody's landing note.
+  const cadence = ((barIndex % 4) + 4) % 4 === 3;
+
   // pads: the chord, gaining tones as intensity rises
   d = layerDensity('pads', intensity);
-  if (d !== null) {
+  const voicing = cfg.pads.voicing;
+  if (d !== null && voicing) {
+    const seen = new Set<number>();
+    for (let k = 0; k < chord.tones.length; k++) {
+      const tonePc = pc(cfg.tonic + chord.root + chord.tones[k]);
+      if (seen.has(tonePc)) continue; // the octave doubling would land on the same pitch in a one-octave window
+      seen.add(tonePc);
+      if (!plays(PAD_TONE_ENTRY[k] ?? X, d, rand01(seed, CH.pads, k))) continue;
+      const midi = voicing.low + pc(tonePc - voicing.low);
+      out.pads.push({ t: 0, dur: BEATS_PER_BAR, midi, vel: 0.6 });
+      if (!cadence && plays(voicing.restrike, d, 0.5)) out.pads.push({ t: 2, dur: 2, midi, vel: 0.45 });
+    }
+  } else if (d !== null) {
     const inversion = Math.floor(rand01(seed, CH.pads) * 3);
     const hits = cfg.pads.hits;
     for (let h = 0; h < hits.length; h++) {
@@ -221,7 +236,26 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
 
   // bass
   d = layerDensity('bass', intensity);
-  if (d !== null) {
+  const walk = cfg.bass.walk;
+  if (d !== null && walk) {
+    const low = cfg.tonic - 24;
+    const rootMidi = low + chord.root;
+    const vel = (s: number) => velocity(s, rand01(seed, motif, CH.bass, s, 2));
+    out.bass.push({ t: 0, dur: cadence ? BEATS_PER_BAR : 2, midi: rootMidi, vel: vel(0) });
+    if (!cadence) {
+      if (plays(walk.pulse, d, 0.5)) out.bass.push({ t: 1.5, dur: 0.5, midi: rootMidi + 12, vel: vel(6) * 0.8 });
+      if (plays(walk.fifth, d, 0.5)) out.bass.push({ t: 2, dur: 1, midi: rootMidi + chord.tones[1], vel: vel(8) });
+      if (plays(walk.approach, d, 0.5)) {
+        // one scale step into the next chord's root, from below when the bass is rising, else from above
+        // (but never the current root again, which would not walk anywhere)
+        const here = nearestScaleIndex(cfg.scale, chord.root);
+        const next = nearestScaleIndex(cfg.scale, chordAt(cfg, barIndex + 1).root);
+        let step = next + (next > here ? -1 : 1);
+        if (step === here) step = next - 1;
+        out.bass.push({ t: 3, dur: 1, midi: low + scaleSemitone(cfg.scale, step), vel: vel(12) });
+      }
+    }
+  } else if (d !== null) {
     for (let s = 0; s < STEPS_PER_BAR; s++) {
       if (!plays(cfg.bass.steps[s], d, rand01(seed, motif, CH.bass, s))) continue;
       const interval = s === 0 ? 0 : pick(cfg.bass.intervals, rand01(seed, motif, CH.bass, s, 1));

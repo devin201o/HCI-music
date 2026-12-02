@@ -243,6 +243,40 @@ describe('calm phrase melody', () => {
     }
   });
 
+  it('bass: root on beat 1, steps into the next chord on beat 4, holds in the cadence bar', () => {
+    for (let bar = 0; bar < 8; bar++) {
+      const bass = generateBar(bar, 1, 1, 'calm').bass;
+      const c = chordAt(calm, bar);
+      expect(bass[0].t).toBe(0);
+      expect(bass[0].midi % 12).toBe((calm.tonic + c.root + 12) % 12);
+      if (bar % 4 === 3) {
+        expect(bass).toHaveLength(1);
+        expect(bass[0].dur).toBe(4);
+        continue;
+      }
+      const approach = bass.find((n) => n.t === 3)!;
+      const nextRoot = calm.tonic - 24 + chordAt(calm, bar + 1).root;
+      expect(Math.abs(approach.midi - nextRoot)).toBeGreaterThan(0);
+      expect(Math.abs(approach.midi - nextRoot)).toBeLessThanOrEqual(3); // one pentatonic step
+      expect(approach.midi).not.toBe(bass[0].midi); // it walks, not repeats the root
+    }
+  });
+
+  it('pads: voiced in one octave so shared chord tones keep their pitch across a chord change', () => {
+    const low = calm.pads.voicing!.low;
+    const pads = (bar: number) => generateBar(bar, 1, 1, 'calm').pads.filter((n) => n.t === 0).map((n) => n.midi);
+    for (let bar = 0; bar < 8; bar++) {
+      for (const m of pads(bar)) {
+        expect(m).toBeGreaterThanOrEqual(low);
+        expect(m).toBeLessThan(low + 12);
+      }
+    }
+    // C major (bar 1) to A minor (bar 2): C and E are shared and must not move
+    const c = pads(1);
+    const am = pads(2);
+    for (const m of c.filter((x) => x % 12 === 0 || x % 12 === 4)) expect(am).toContain(m);
+  });
+
   it('plays details as an arpeggio of the bar chord, above the melody register', () => {
     const arp = calm.details.arp!;
     for (const seed of seeds) {

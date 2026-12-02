@@ -109,8 +109,25 @@ export interface MoodConfig {
     gain: { kick: number; snare: number; hat: number };
   };
   /** Beats on which the pad chord is struck. */
-  pads: { hits: number[] };
-  bass: { steps: number[]; intervals: number[]; dur: number };
+  pads: {
+    hits: number[];
+    /**
+     * When set, every chord tone is placed in the octave [low, low+12), so shared tones between chords
+     * keep their pitch and the others move a little (smooth voice-leading, no memory needed). Ignores hits.
+     */
+    voicing?: { low: number; restrike: number };
+  };
+  bass: {
+    steps: number[];
+    intervals: number[];
+    dur: number;
+    /**
+     * When set, the bass walks: root on beat 1, fifth on beat 3, a note one scale step from the next
+     * chord's root on beat 4, and a single long root in the phrase's last bar. Values are entry levels.
+     * Ignores steps/intervals.
+     */
+    walk?: { fifth: number; approach: number; pulse: number };
+  };
   melody: {
     steps: number[];
     /** Possible moves between consecutive notes, in scale steps. */
@@ -165,11 +182,13 @@ export const MOODS: Record<Mood, MoodConfig> = {
       hat: [0.2, X, X, X, 0, X, X, X, 0.2, X, X, X, 0, X, 0.7, X],
       gain: { kick: 0.45, snare: 0.15, hat: 0.2 },
     },
-    pads: { hits: [0] },
+    // E3 up to E4: below the melody. Restrike on beat 3 from pads density 0.7.
+    pads: { hits: [0], voicing: { low: 52, restrike: 0.7 } },
     bass: {
       steps: [0, X, X, X, X, X, X, X, 0.5, X, X, X, X, X, 0.85, X],
       intervals: [0, 7],
       dur: 2,
+      walk: { fifth: 0.25, approach: 0.5, pulse: 0.8 },
     },
     melody: {
       steps: [0, X, X, X, 0.6, X, 0.3, X, 0.1, X, X, X, 0.5, X, 0.8, X],
