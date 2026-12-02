@@ -89,9 +89,10 @@ export interface PhraseSpec {
   /**
    * Shape of the motif. fall (default): steps down from the first note to a lower chord tone and sighs
    * below it. rise: the mirror, climbing to a higher chord tone. ostinato: circles one chord tone and
-   * its upper neighbour, insistent and driving.
+   * its upper neighbour, insistent and driving. creep: circles one chord tone and the step above it,
+   * and each bar ends on that step, so the line edges upward and never settles.
    */
-  contour?: 'fall' | 'rise' | 'ostinato';
+  contour?: 'fall' | 'rise' | 'ostinato' | 'creep';
 }
 
 export interface MoodConfig {
@@ -133,6 +134,11 @@ export interface MoodConfig {
      * Ignores steps/intervals.
      */
     walk?: { fifth: number; approach: number; pulse: number };
+    /**
+     * When set, the bass holds the mood's tonic under every chord (a pedal point), with a softer
+     * repeat on beat 3 from this entry level. Ignores steps/intervals.
+     */
+    pedal?: { repeat: number };
   };
   melody: {
     steps: number[];
@@ -257,11 +263,16 @@ export const MOODS: Record<Mood, MoodConfig> = {
       hat: [0, X, X, 0.5, X, X, 0.2, X, X, 0.6, X, X, 0, X, X, 0.8],
       gain: { kick: 0.5, snare: 0.2, hat: 0.3 },
     },
-    pads: { hits: [0] },
+    // Uneasy by composition, with ONE unsettling idea over a stable ground: a low D pedal holds still
+    // while the chords move above it (E flat major and D dim clash against it), and the melody creeps
+    // up a step and back on the beat, never settling. Slow chime instead of a busy arpeggio.
+    // D3 up to C#4: below the melody.
+    pads: { hits: [0], voicing: { low: 50, restrike: X } },
     bass: {
       steps: [0, X, X, X, X, X, X, 0.6, X, X, 0.2, X, X, X, X, X],
       intervals: [0, 1, 6],
       dur: 1.5,
+      pedal: { repeat: 0.5 },
     },
     melody: {
       steps: [X, X, 0.1, X, X, X, X, 0.5, X, 0, X, X, X, X, 0.4, 0.8],
@@ -269,12 +280,28 @@ export const MOODS: Record<Mood, MoodConfig> = {
       starts: [1, 4, 5],
       dur: 0.75,
       octave: 1,
+      phrase: {
+        contour: 'creep',
+        entry: [0, 0.3, 0.55, 0.8],
+        slots: {
+          head: { step: 0, rank: 0, dur: 2 },
+          pass1: { step: 4, rank: 3, dur: 1 },
+          pickup: { step: 6, rank: 2, dur: 0.5 },
+          anchor: { step: 8, rank: 0, dur: 2 },
+          pass2: { step: 12, rank: 1, dur: 1 },
+          sigh: { step: 14, rank: 0, dur: 2 },
+        },
+        cadenceDur: 4,
+        center: 0, // around D5
+      },
     },
     details: {
       steps: [X, 0.4, X, X, X, X, X, 0, X, X, X, 0.6, X, 0.2, X, X],
       offsets: [1, 3, 4, 8],
       dur: 0.1,
       octave: 2,
+      // root then third, two slow notes a bar
+      arp: { pattern: [0, 2], entry: [0, 0.5], dur: 2, low: 79, gain: 0.45 },
     },
     timbre: {
       pads: {

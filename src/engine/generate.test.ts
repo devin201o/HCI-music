@@ -145,7 +145,7 @@ describe('generateBar', () => {
   });
 });
 
-describe.each(['calm', 'sad', 'tense', 'triumphant'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
+describe.each(['calm', 'sad', 'tense', 'triumphant', 'uneasy'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
   const cfg = MOODS[mood];
   const spec = cfg.melody.phrase!;
   const seeds = [1, 22, 333, 4444];
@@ -201,7 +201,7 @@ describe.each(['calm', 'sad', 'tense', 'triumphant'] as const)('%s: phrase melod
     const rel = midi - cfg.tonic;
     return Math.floor(rel / 12) * cfg.scale.length + cfg.scale.indexOf(((rel % 12) + 12) % 12);
   };
-  const dir = spec.contour === 'rise' ? 1 : -1;
+  const dir = spec.contour === 'rise' || spec.contour === 'creep' ? 1 : -1;
 
   it('answers: bar 2 has the same rhythm and contour, and its last note reaches one step further', () => {
     for (const seed of seeds) {
@@ -253,6 +253,14 @@ describe.each(['calm', 'sad', 'tense', 'triumphant'] as const)('%s: phrase melod
           }
         }
       }
+    }
+  });
+
+  it.skipIf(!cfg.bass.pedal)('bass: holds the tonic under every chord (pedal point)', () => {
+    for (let bar = 0; bar < 8; bar++) {
+      const bass = generateBar(bar, 1, 1, mood).bass;
+      expect(bass.length).toBeGreaterThan(0);
+      for (const n of bass) expect(n.midi).toBe(cfg.tonic - 24);
     }
   });
 

@@ -121,7 +121,7 @@ function barPlan(cfg: MoodConfig, spec: PhraseSpec, m: Motif, bar: number): { he
   const { tones, root } = chordToneIndices(cfg, chordAt(cfg, bar));
   const head = tones[root + m.head];
   const shift = n * Math.round((spec.center - head) / n);
-  if (spec.contour === 'ostinato') return { head: head + shift, anchor: head + shift };
+  if (spec.contour === 'ostinato' || spec.contour === 'creep') return { head: head + shift, anchor: head + shift };
   const dir = spec.contour === 'rise' ? 1 : -1;
   // Chords with a tone outside the scale (e.g. a diminished fifth) have fewer usable tones, so moving
   // two of them can jump an octave. Over a sixth (9 semitones), move one less.
@@ -149,9 +149,10 @@ function phraseMelody(
   const p = ((barIndex % 4) + 4) % 4;
   const m = motifFor(seed);
   const { head: headIdx, anchor: anchorIdx } = barPlan(cfg, spec, m, barIndex);
-  const ostinato = spec.contour === 'ostinato';
-  // direction the line moves: down for fall and ostinato (its sigh still dips below), up for rise
-  const dir = spec.contour === 'rise' ? 1 : -1;
+  // ostinato and creep circle one chord tone and the step above it instead of moving to a second chord tone
+  const ostinato = spec.contour === 'ostinato' || spec.contour === 'creep';
+  // direction the line moves: down for fall and ostinato (its sigh still dips below), up for rise and creep
+  const dir = spec.contour === 'rise' || spec.contour === 'creep' ? 1 : -1;
 
   // Landing note: root or third of the cadence bar's chord, within two scale steps of where bar 3's
   // falling line is. Computed from the phrase, not the bar, so bars 3 and 4 agree on it even when
@@ -262,7 +263,13 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
   // bass
   d = layerDensity('bass', intensity);
   const walk = cfg.bass.walk;
-  if (d !== null && walk) {
+  const pedal = cfg.bass.pedal;
+  if (d !== null && pedal) {
+    // the tonic under every chord: the harmony moves above a bass that will not
+    const tonic = cfg.tonic - 24;
+    out.bass.push({ t: 0, dur: BEATS_PER_BAR, midi: tonic, vel: velocity(0, rand01(seed, motif, CH.bass, 0, 2)) });
+    if (!cadence && plays(pedal.repeat, d, 0.5)) out.bass.push({ t: 2, dur: 2, midi: tonic, vel: 0.5 });
+  } else if (d !== null && walk) {
     const low = cfg.tonic - 24;
     const rootMidi = low + chord.root;
     const vel = (s: number) => velocity(s, rand01(seed, motif, CH.bass, s, 2));
