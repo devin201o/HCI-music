@@ -145,7 +145,7 @@ describe('generateBar', () => {
   });
 });
 
-describe.each(['calm', 'sad', 'uneasy'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
+describe.each(['calm', 'sad'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
   const cfg = MOODS[mood];
   const spec = cfg.melody.phrase!;
   const seeds = [1, 22, 333, 4444];

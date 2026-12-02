@@ -251,16 +251,11 @@ export const MOODS: Record<Mood, MoodConfig> = {
       hat: [0, X, X, 0.5, X, X, 0.2, X, X, 0.6, X, X, 0, X, X, 0.8],
       gain: { kick: 0.5, snare: 0.2, hat: 0.3 },
     },
-    // Uneasy by composition: melody lands off the beat (hesitant, never on 1 or 3), arpeggio
-    // in 3 against the 4-beat bar (cross-rhythm), bass with no pulse, pads held. The D dim chord's
-    // A flat (outside the scale) is kept in pads and arpeggio on purpose: it is the unease.
-    // D3 up to C#4: below the melody.
-    pads: { hits: [0], voicing: { low: 50, restrike: X } },
+    pads: { hits: [0] },
     bass: {
       steps: [0, X, X, X, X, X, X, 0.6, X, X, 0.2, X, X, X, X, X],
       intervals: [0, 1, 6],
       dur: 1.5,
-      walk: { fifth: 0.3, approach: 0.55, pulse: X },
     },
     melody: {
       steps: [X, X, 0.1, X, X, X, X, 0.5, X, 0, X, X, X, X, 0.4, 0.8],
@@ -268,27 +263,12 @@ export const MOODS: Record<Mood, MoodConfig> = {
       starts: [1, 4, 5],
       dur: 0.75,
       octave: 1,
-      phrase: {
-        entry: [0, 0.3, 0.55, 0.8],
-        slots: {
-          head: { step: 2, rank: 0, dur: 1.5 },
-          pass1: { step: 5, rank: 3, dur: 0.5 },
-          pickup: { step: 7, rank: 2, dur: 1 },
-          anchor: { step: 10, rank: 0, dur: 1.5 },
-          pass2: { step: 13, rank: 3, dur: 0.5 },
-          sigh: { step: 15, rank: 0, dur: 1.25 },
-        },
-        cadenceDur: 3,
-        center: 0, // around D5
-      },
     },
     details: {
       steps: [X, 0.4, X, X, X, X, X, 0, X, X, X, 0.6, X, 0.2, X, X],
       offsets: [1, 3, 4, 8],
       dur: 0.1,
       octave: 2,
-      // root, third, fifth spread over the bar: three notes against four beats
-      arp: { pattern: [0, 2, 1], entry: [0, 0.3, 0.6], dur: 1, low: 79, gain: 0.5 },
     },
     timbre: {
       pads: {
