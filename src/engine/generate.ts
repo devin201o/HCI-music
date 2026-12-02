@@ -261,9 +261,24 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
     }
   }
 
-  // details: high ornaments on scale notes around the chord
+  // details: an arpeggio of the current chord above the melody, or (older moods) high ornaments on scale notes
   d = layerDensity('details', intensity);
-  if (d !== null) {
+  const arp = cfg.details.arp;
+  if (d !== null && arp) {
+    // chord root at or just above `low`, so the arpeggio stays in one high register whatever the chord
+    const rootMidi = arp.low + pc(cfg.tonic + chord.root - arp.low);
+    const stepsPerNote = STEPS_PER_BAR / arp.pattern.length;
+    arp.pattern.forEach((tone, k) => {
+      if (!plays(arp.entry[k], d, 0.5)) return;
+      const s = k * stepsPerNote;
+      out.details.push({
+        t: s * STEP_BEATS,
+        dur: arp.dur,
+        midi: rootMidi + chord.tones[tone],
+        vel: velocity(s, rand01(seed, motif, CH.details, s, 2)) * arp.gain,
+      });
+    });
+  } else if (d !== null) {
     const dt = cfg.details;
     for (let s = 0; s < STEPS_PER_BAR; s++) {
       if (!plays(dt.steps[s], d, rand01(seed, motif, CH.details, s))) continue;

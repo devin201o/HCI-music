@@ -24,7 +24,7 @@ export const TEMPO = { min: 60, max: 180, default: 110 };
 export const LAYERS: Record<LayerName, { threshold: number; gain: number; label: string }> = {
   pads: { threshold: 0.0, gain: 0.5, label: 'Pads' },
   bass: { threshold: 0.2, gain: 0.7, label: 'Bass' },
-  melody: { threshold: 0.4, gain: 0.6, label: 'Melody' },
+  melody: { threshold: 0.4, gain: 0.9, label: 'Melody' },
   rhythm: { threshold: 0.6, gain: 0.75, label: 'Rhythm' },
   details: { threshold: 0.8, gain: 0.8, label: 'Details' },
 };
@@ -122,7 +122,23 @@ export interface MoodConfig {
     /** When set, the melody follows this phrase plan and ignores steps/moves/starts. */
     phrase?: PhraseSpec;
   };
-  details: { steps: number[]; offsets: number[]; dur: number; octave: number };
+  details: {
+    steps: number[];
+    offsets: number[];
+    dur: number;
+    octave: number;
+    /** When set, details play this arpeggio of the current chord and ignore steps/offsets. */
+    arp?: {
+      /** Notes spread evenly over the bar. Each value indexes the chord's tones: 0 root, 1 fifth, 2 third, 3 octave. */
+      pattern: number[];
+      /** Entry level per pattern note (add-only: downbeats first, then quarters, then eighths). */
+      entry: number[];
+      dur: number;
+      /** Lowest MIDI note for the chord root, so the arpeggio sits above the melody. */
+      low: number;
+      gain: number;
+    };
+  };
   timbre: { pads: Timbre; bass: Timbre; melody: Timbre; details: Timbre };
 }
 
@@ -165,22 +181,31 @@ export const MOODS: Record<Mood, MoodConfig> = {
       phrase: {
         entry: [0, 0.25, 0.5, 0.75],
         slots: {
+          // rank 0 = the tune's core (3 notes, enough to hear a contour); higher ranks decorate it
           head: { step: 0, rank: 0, dur: 2 },
           pass1: { step: 4, rank: 3, dur: 1 },
-          pickup: { step: 6, rank: 2, dur: 1.5 },
-          anchor: { step: 8, rank: 1, dur: 2 },
-          pass2: { step: 10, rank: 3, dur: 1 },
-          sigh: { step: 14, rank: 2, dur: 2 },
+          pickup: { step: 6, rank: 1, dur: 1.5 },
+          anchor: { step: 8, rank: 0, dur: 2 },
+          pass2: { step: 10, rank: 2, dur: 1 },
+          sigh: { step: 14, rank: 0, dur: 2 },
         },
         cadenceDur: 3.5,
         center: 2,
       },
     },
     details: {
-      steps: [X, X, 0.3, 0.6, X, X, X, 0, X, 0.7, X, X, 0.2, X, X, 0.5],
+      steps: [0.3, X, X, 0.6, X, X, 0, X, X, 0.7, X, X, 0.2, X, X, 0.5],
       offsets: [0, 2, 4, 5, 7],
       dur: 0.5,
       octave: 2,
+      // root, third, fifth, octave, fifth, third, root, third on eighth notes
+      arp: {
+        pattern: [0, 2, 1, 3, 1, 2, 0, 2],
+        entry: [0, 0.5, 0.25, 0.5, 0, 0.5, 0.25, 0.5],
+        dur: 0.5,
+        low: 79, // G5
+        gain: 0.6,
+      },
     },
     timbre: {
       pads: { osc: 'sine', attack: 0.9, decay: 0.5, sustain: 0.8, release: 2.2, cutoff: 1800, gain: 0.9 },

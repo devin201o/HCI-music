@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, MOODS, X } from '../config/mappings';
+import { LAYERS, MOODS } from '../config/mappings';
 import { LAYER_NAMES, MOOD_NAMES } from '../model/types';
 import type { LayerName } from '../model/types';
 import { chordAt, generateBar } from './generate';
@@ -181,11 +181,11 @@ describe('calm phrase melody', () => {
     }
   });
 
-  it('keeps the skeleton (one note per bar) at the lowest melody intensity', () => {
+  it('enters with the tune core (3 notes) in bars 1 to 3, one landing note in bar 4', () => {
     for (const seed of seeds) {
       for (let bar = 0; bar < 4; bar++) {
         const notes = melody(bar, seed, 0.4);
-        expect(notes.map((n) => n.t)).toEqual([0]);
+        expect(notes.map((n) => n.t)).toEqual(bar === 3 ? [0] : [0, 2, 3.5]);
       }
     }
   });
@@ -243,11 +243,23 @@ describe('calm phrase melody', () => {
     }
   });
 
-  it('keeps details off the melody steps', () => {
-    const steps = Object.values(calm.melody.phrase!.slots).map((s) => s.step);
-    calm.details.steps.forEach((entry, step) => {
-      if (entry < X) expect(steps, `details step ${step}`).not.toContain(step);
-    });
+  it('plays details as an arpeggio of the bar chord, above the melody register', () => {
+    const arp = calm.details.arp!;
+    for (const seed of seeds) {
+      for (let bar = 0; bar < 8; bar++) {
+        for (const n of generateBar(bar, seed, 1, 'calm').details) {
+          expect(triad(bar)).toContain(n.midi % 12);
+          expect(n.midi).toBeGreaterThanOrEqual(arp.low);
+        }
+      }
+    }
+  });
+
+  it('builds the arpeggio up with intensity: downbeats, then quarters, then eighths', () => {
+    const times = (i: number) => generateBar(0, 1, i, 'calm').details.map((n) => n.t);
+    expect(times(0.8)).toEqual([0, 2]);
+    expect(times(0.86)).toEqual([0, 1, 2, 3]);
+    expect(times(1)).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
   });
 });
 
