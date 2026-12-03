@@ -40,7 +40,7 @@ interface AppState {
 
   zoom: number;
   markerTool: MarkerType;
-  curveTool: 'edit' | 'draw';
+  curveTool: 'edit' | 'draw' | 'mood';
   moodTool: Mood;
   selection: Selection;
   notice: { text: string; id: number } | null;
