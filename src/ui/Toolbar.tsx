@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { player } from '../audio/instance';
-import { MARKERS, MOODS } from '../config/mappings';
+import { MARKERS } from '../config/mappings';
+import { isBuiltin, moodConfig } from '../config/moodSpace';
+import { MoodSpace } from './MoodSpace';
 import { parseProject } from '../model/project';
 import { MARKER_TYPES, MOOD_NAMES } from '../model/types';
 import { useStore } from '../state/store';
@@ -11,6 +13,12 @@ export function Toolbar() {
   const curveTool = useStore((s) => s.curveTool);
   const moodTool = useStore((s) => s.moodTool);
   const zoom = useStore((s) => s.zoom);
+  const sessionMoods = useStore((s) => s.customMoods);
+  const doc = useStore((s) => s.history.present);
+  // custom moods made this session plus any the project already uses (e.g. after opening a file)
+  const customs = [...new Set([...sessionMoods, doc.defaultMood, ...doc.regions.map((r) => r.mood)])].filter(
+    (m) => !isBuiltin(m),
+  );
   const canUndo = useStore((s) => s.history.past.length > 0);
   const canRedo = useStore((s) => s.history.future.length > 0);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -78,18 +86,19 @@ export function Toolbar() {
 
       <div className="group">
         <span className="group-label">Mood</span>
-        {MOOD_NAMES.map((m) => (
+        {[...MOOD_NAMES, ...customs].map((m) => (
           <button
             key={m}
             className={`chip${moodTool === m ? ' active' : ''}`}
-            style={{ ['--chip' as string]: MOODS[m].color }}
+            style={{ ['--chip' as string]: moodConfig(m).color }}
             aria-pressed={moodTool === m}
-            title={`${MOODS[m].label}: ${MOODS[m].hint}. Drag in the mood lane to paint.`}
+            title={`${moodConfig(m).label}: ${moodConfig(m).hint}. Drag in the mood lane to paint.`}
             onClick={() => store().set({ moodTool: m })}
           >
-            {MOODS[m].label}
+            {moodConfig(m).label}
           </button>
         ))}
+        <MoodSpace customs={customs} />
       </div>
 
       <div className="group">

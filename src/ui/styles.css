@@ -649,3 +649,51 @@ svg.lane .ghost text {
   z-index: 20;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
+
+/* ------------------------------------------------------------ mood space */
+
+.mood-space {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  width: 280px;
+}
+.mood-space::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.ms-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  color: var(--dim);
+}
+.ms-row input:not([type='range']) {
+  flex: 1;
+}
+.ms-pad {
+  display: block;
+  background: var(--panel-2);
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ms-axis {
+  stroke: var(--line);
+}
+.ms-axis-label,
+.ms-label {
+  fill: var(--dim);
+  font-size: 10px;
+  pointer-events: none;
+}
+.ms-label {
+  fill: var(--text);
+}
+.ms-note {
+  color: var(--dim);
+  font-size: 12px;
+  margin: 6px 0;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { player, usePlayhead } from '../../audio/instance';
-import { LAYERS, MARKERS, MOODS } from '../../config/mappings';
+import { LAYERS, MARKERS } from '../../config/mappings';
+import { moodConfig } from '../../config/moodSpace';
 import type { BarNotes } from '../../engine/generate';
 import { layerGain } from '../../engine/levels';
 import type { BarInputs } from '../../engine/resolve';
@@ -93,7 +94,7 @@ function SegmentStrip({ px, width, segments }: LaneProps & { segments: Segment[]
           <div
             key={s.key}
             className={`segment${s.locked ? ' locked' : ''}`}
-            style={{ left: s.start * px, width: w, borderColor: MOODS[s.mood].color }}
+            style={{ left: s.start * px, width: w, borderColor: moodConfig(s.mood).color }}
           >
             <button
               className="seg-btn lock"
@@ -149,7 +150,7 @@ function LayerLane({ px, width, layer, bars, tempo }: LaneProps & { layer: Layer
         const level = layerGain(layer, b.intensity) / LAYERS[layer].gain;
         const x = b.start * px;
         const w = (b.end - b.start) * px;
-        const color = MOODS[b.mood].color;
+        const color = moodConfig(b.mood).color;
         return (
           <g key={b.start}>
             <rect x={x + 0.5} y={3} width={Math.max(1, w - 1)} height={LAYER_H - 6} rx={2} fill={color} opacity={0.14 + 0.5 * level} />

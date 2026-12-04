@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MOODS } from '../../config/mappings';
+import { moodConfig } from '../../config/moodSpace';
 import { deleteRegion, paintRegion, resizeRegion } from '../../model/edits';
 import type { MoodRegion } from '../../model/types';
 import { clamp } from '../../model/types';
@@ -45,7 +45,7 @@ export function MoodLane({ px, width }: LaneProps) {
     });
   };
 
-  const def = MOODS[doc.defaultMood];
+  const def = moodConfig(doc.defaultMood);
   return (
     <svg ref={ref} className="lane mood-lane" width={width} height={MOOD_H} onPointerDown={(e) => onDown(e, null)}>
       <defs>
@@ -63,7 +63,7 @@ export function MoodLane({ px, width }: LaneProps) {
       {doc.regions.map((r) => {
         const x = r.start * px;
         const w = (r.end - r.start) * px;
-        const cfg = MOODS[r.mood];
+        const cfg = moodConfig(r.mood);
         const selected = selection?.kind === 'region' && selection.id === r.id;
         return (
           <g key={r.id} className={`region${selected ? ' selected' : ''}`}>
@@ -95,7 +95,7 @@ export function MoodLane({ px, width }: LaneProps) {
           width={Math.abs(paint.b - paint.a) * px}
           height={MOOD_H - 6}
           rx={3}
-          fill={MOODS[moodTool].color}
+          fill={moodConfig(moodTool).color}
         />
       )}
     </svg>

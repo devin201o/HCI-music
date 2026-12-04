@@ -42,6 +42,8 @@ interface AppState {
   markerTool: MarkerType;
   curveTool: 'edit' | 'draw';
   moodTool: Mood;
+  /** Custom moods made this session (ones already used in the project are shown too). */
+  customMoods: Mood[];
   selection: Selection;
   notice: { text: string; id: number } | null;
 
@@ -77,6 +79,8 @@ interface AppState {
 
   set: (patch: Partial<Pick<AppState, 'zoom' | 'markerTool' | 'curveTool' | 'moodTool' | 'selection'>>) => void;
   notify: (text: string) => void;
+  /** Add a custom mood (replacing one with the same name) and pick it as the mood tool. */
+  addCustomMood: (mood: Mood) => void;
 }
 
 let noticeId = 0;
@@ -99,6 +103,7 @@ export const useStore = create<AppState>((set, get) => ({
   markerTool: 'accent',
   curveTool: 'edit',
   moodTool: 'tense',
+  customMoods: [],
   selection: null,
   notice: null,
 
@@ -207,6 +212,11 @@ export const useStore = create<AppState>((set, get) => ({
   notify: (text) => {
     noticeId += 1;
     set({ notice: { text, id: noticeId } });
+  },
+  addCustomMood: (mood) => {
+    const name = mood.split('@')[0].toLowerCase();
+    const others = get().customMoods.filter((m) => m.split('@')[0].toLowerCase() !== name);
+    set({ customMoods: [...others, mood], moodTool: mood });
   },
 }));
 

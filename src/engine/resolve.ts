@@ -5,7 +5,8 @@
  * layer-lane drawings, so what you see is computed by the same code as what
  * you hear.
  */
-import { BEATS_PER_BAR, MARKERS, MOODS } from '../config/mappings';
+import { BEATS_PER_BAR, MARKERS } from '../config/mappings';
+import { moodConfig } from '../config/moodSpace';
 import { meanOver } from '../model/curve';
 import { deriveSegments, moodAt } from '../model/segments';
 import type { LayerName, Mood, ProjectDoc } from '../model/types';
@@ -103,7 +104,7 @@ export type TimedEvent =
 function chordNotesAt(doc: ProjectDoc, bars: BarInputs[], t: number): { mood: Mood; chord: number[] } {
   const bar = bars[Math.min(bars.length - 1, firstBarEndingAfter(bars, t))];
   const mood = bar ? bar.mood : moodAt(doc, t);
-  const cfg = MOODS[mood];
+  const cfg = moodConfig(mood);
   const chord = chordAt(cfg, bar ? bar.barIndex : 0);
   return { mood, chord: chord.tones.slice(0, 4).map((x) => cfg.tonic + chord.root + x) };
 }

@@ -5,19 +5,22 @@
  *          -> layer mute -> music bus (ducked by silence markers) -> master
  *   marker sounds (boom, stab, riser, fill) ------------------------> master
  *
- * Each pitched layer has one synth per mood so that timbres can differ and
+ * Each pitched layer has one synth per timbre preset so that timbres can differ and
  * note tails overlap naturally across a mood change.
  */
 import type * as ToneNS from 'tone';
-import { MARKERS, MOODS } from '../config/mappings';
+import { MARKERS, TIMBRES } from '../config/mappings';
+import type { TimbreName } from '../config/mappings';
+import { moodConfig } from '../config/moodSpace';
 import type { Timbre } from '../config/mappings';
 import type { TimedEvent } from '../engine/resolve';
-import { LAYER_NAMES, MOOD_NAMES } from '../model/types';
-import type { LayerName, Mood } from '../model/types';
+import { LAYER_NAMES } from '../model/types';
+import type { LayerName } from '../model/types';
 
 type Tone = typeof ToneNS;
 type Pitched = 'pads' | 'bass' | 'melody' | 'details';
 const PITCHED: Pitched[] = ['pads', 'bass', 'melody', 'details'];
+const TIMBRE_NAMES = Object.keys(TIMBRES) as TimbreName[];
 
 const freq = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -44,7 +47,7 @@ export class Instruments {
   /** All layers together, after silence-ducking. */
   readonly musicMeter: ToneNS.Meter;
 
-  private readonly synths = {} as Record<Pitched, Record<Mood, ToneNS.PolySynth>>;
+  private readonly synths = {} as Record<Pitched, Record<TimbreName, ToneNS.PolySynth>>;
   private readonly kick: ToneNS.MembraneSynth;
   private readonly snare: ToneNS.NoiseSynth;
   private readonly hat: ToneNS.NoiseSynth;
@@ -72,9 +75,9 @@ export class Instruments {
     }
 
     for (const layer of PITCHED) {
-      this.synths[layer] = {} as Record<Mood, ToneNS.PolySynth>;
-      for (const mood of MOOD_NAMES) {
-        this.synths[layer][mood] = this.buildSynth(MOODS[mood].timbre[layer], this.layerGain[layer]);
+      this.synths[layer] = {} as Record<TimbreName, ToneNS.PolySynth>;
+      for (const name of TIMBRE_NAMES) {
+        this.synths[layer][name] = this.buildSynth(TIMBRES[name][layer], this.layerGain[layer]);
       }
     }
 
@@ -139,7 +142,7 @@ export class Instruments {
           else if (ev.drum === 'snare') safely(() => this.snare.triggerAttackRelease(0.15, at, ev.vel));
           else safely(() => this.hat.triggerAttackRelease(0.04, at, ev.vel));
         } else {
-          const synth = this.synths[ev.layer][ev.mood];
+          const synth = this.synths[ev.layer][moodConfig(ev.mood).timbre];
           safely(() => synth.triggerAttackRelease(freq(ev.midi), ev.dur, at, ev.vel));
         }
         break;
@@ -173,7 +176,7 @@ export class Instruments {
 
   /** Stop everything that is sounding or scheduled (used on pause and seek). */
   silence(at: number): void {
-    for (const layer of PITCHED) for (const mood of MOOD_NAMES) safely(() => this.synths[layer][mood].releaseAll(at));
+    for (const layer of PITCHED) for (const name of TIMBRE_NAMES) safely(() => this.synths[layer][name].releaseAll(at));
     safely(() => this.stab.releaseAll(at));
     safely(() => {
       this.riserGain.gain.cancelScheduledValues(at);

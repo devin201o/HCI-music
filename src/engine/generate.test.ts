@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, MOODS } from '../config/mappings';
+import { LAYERS } from '../config/mappings';
+import { customMoodId, moodConfig } from '../config/moodSpace';
+import { lookupMoodWord } from '../config/moodWords';
 import { LAYER_NAMES, MOOD_NAMES } from '../model/types';
 import type { LayerName } from '../model/types';
 import { chordAt, generateBar } from './generate';
@@ -10,9 +12,15 @@ const key = (n: Note) => `${n.t}|${n.midi}|${n.drum ?? ''}|${n.dur}`;
 const keys = (bar: BarNotes, layer: LayerName) => new Set(bar[layer].map(key));
 const count = (bar: BarNotes) => LAYER_NAMES.reduce((sum, l) => sum + bar[l].length, 0);
 
+// Custom moods at points that together hit every harmony, phrase, bass, groove and arpeggio rule.
+const CUSTOM = ['nostalgic', 'dreamy', 'angry', 'eerie', 'determined', 'action', 'grief', 'tragic', 'happy', 'quirky']
+  .map((w) => customMoodId(w, lookupMoodWord(w)!))
+  .concat(customMoodId('dark march', { v: -0.5, a: 0.6, t: 0.3 }));
+const ALL = [...MOOD_NAMES, ...CUSTOM];
+
 describe('generateBar', () => {
   it('is deterministic: same inputs give identical notes', () => {
-    for (const mood of MOOD_NAMES) {
+    for (const mood of ALL) {
       for (const bar of [0, 1, 7, 100]) {
         expect(generateBar(bar, 42, 0.9, mood)).toEqual(generateBar(bar, 42, 0.9, mood));
       }
@@ -26,7 +34,7 @@ describe('generateBar', () => {
   });
 
   it('changes when the seed changes', () => {
-    for (const mood of MOOD_NAMES) {
+    for (const mood of ALL) {
       let differs = false;
       for (let bar = 0; bar < 4 && !differs; bar++) {
         differs = JSON.stringify(generateBar(bar, 1, 1, mood)) !== JSON.stringify(generateBar(bar, 2, 1, mood));
@@ -57,7 +65,7 @@ describe('generateBar', () => {
 
   it('only adds notes as intensity rises (never reshuffles)', () => {
     const levels = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
-    for (const mood of MOOD_NAMES) {
+    for (const mood of ALL) {
       for (const seed of [1, 2, 3]) {
         for (let bar = 0; bar < 4; bar++) {
           for (let k = 1; k < levels.length; k++) {
@@ -74,7 +82,7 @@ describe('generateBar', () => {
   });
 
   it('gets busier with intensity', () => {
-    for (const mood of MOOD_NAMES) {
+    for (const mood of ALL) {
       let low = 0;
       let high = 0;
       for (let bar = 0; bar < 8; bar++) {
@@ -87,14 +95,14 @@ describe('generateBar', () => {
 
   // An arpeggio plays chord tones, which may sit outside the scale (e.g. a diminished fifth); that is checked
   // in the per-mood arpeggio test instead.
-  it('keeps melody and (non-arpeggio) details inside the mood scale', () => {
-    for (const mood of MOOD_NAMES) {
-      const cfg = MOODS[mood];
+  it('keeps the melody inside the mood scale', () => {
+    for (const mood of ALL) {
+      const cfg = moodConfig(mood);
       const allowed = new Set(cfg.scale.map((s) => (cfg.tonic + s) % 12));
       for (const seed of [1, 22, 333]) {
         for (let bar = 0; bar < 16; bar++) {
           const notes = generateBar(bar, seed, 1, mood);
-          for (const n of [...notes.melody, ...(cfg.details.arp ? [] : notes.details)]) {
+          for (const n of notes.melody) {
             expect(allowed.has(n.midi % 12), `${mood} midi ${n.midi}`).toBe(true);
           }
         }
@@ -103,7 +111,7 @@ describe('generateBar', () => {
   });
 
   it('keeps every note inside its bar with sane values', () => {
-    for (const mood of MOOD_NAMES) {
+    for (const mood of ALL) {
       for (let bar = 0; bar < 8; bar++) {
         const notes = generateBar(bar, 9, 1, mood);
         for (const layer of LAYER_NAMES) {
@@ -145,9 +153,9 @@ describe('generateBar', () => {
   });
 });
 
-describe.each(['calm', 'sad', 'tense', 'triumphant', 'uneasy'] as const)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
-  const cfg = MOODS[mood];
-  const spec = cfg.melody.phrase!;
+describe.each(ALL)('%s: phrase melody, walking bass, voiced pads, arpeggio', (mood) => {
+  const cfg = moodConfig(mood);
+  const spec = cfg.melody.phrase;
   const seeds = [1, 22, 333, 4444];
   const melody = (bar: number, seed: number, intensity = 1) => generateBar(bar, seed, intensity, mood).melody;
   const triad = (bar: number) => {
@@ -284,7 +292,7 @@ describe.each(['calm', 'sad', 'tense', 'triumphant', 'uneasy'] as const)('%s: ph
   });
 
   it('pads: voiced in one octave so shared chord tones keep their pitch across chord changes', () => {
-    const low = cfg.pads.voicing!.low;
+    const low = cfg.pads.low;
     const pads = (bar: number) => generateBar(bar, 1, 1, mood).pads.filter((n) => n.t === 0).map((n) => n.midi);
     for (let bar = 0; bar < 8; bar++) {
       const here = pads(bar);
@@ -298,7 +306,7 @@ describe.each(['calm', 'sad', 'tense', 'triumphant', 'uneasy'] as const)('%s: ph
   });
 
   it('plays details as an arpeggio of the bar chord, above the melody register', () => {
-    const arp = cfg.details.arp!;
+    const arp = cfg.details;
     for (const seed of seeds) {
       for (let bar = 0; bar < 8; bar++) {
         for (const n of generateBar(bar, seed, 1, mood).details) {
@@ -310,7 +318,7 @@ describe.each(['calm', 'sad', 'tense', 'triumphant', 'uneasy'] as const)('%s: ph
   });
 
   it('builds the arpeggio up with intensity: entry-0 notes first, the full pattern at the top', () => {
-    const arp = cfg.details.arp!;
+    const arp = cfg.details;
     const beatsPerNote = 4 / arp.pattern.length;
     const times = (i: number) => generateBar(0, 1, i, mood).details.map((n) => n.t);
     expect(times(0.8)).toEqual(arp.entry.flatMap((e, k) => (e === 0 ? [k * beatsPerNote] : [])));
