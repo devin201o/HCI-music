@@ -90,7 +90,16 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
       <button onClick={() => dialog.current?.showModal()} title="Make a mood from a word or a point in the mood space">
         + Mood
       </button>
-      <dialog ref={dialog} className="mood-space" onClick={(e) => e.target === dialog.current && dialog.current.close()}>
+      <dialog
+        ref={dialog}
+        className="mood-space"
+        onClick={(e) => {
+          // the backdrop and the dialog's own padding both report the dialog as target: close only outside its box
+          const r = e.currentTarget.getBoundingClientRect();
+          const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          if (e.target === e.currentTarget && outside) e.currentTarget.close();
+        }}
+      >
         <form method="dialog" className="ms-row" onSubmit={(e) => { e.preventDefault(); find(); }}>
           <input
             value={name}
