@@ -6,7 +6,7 @@ import {
 import type { ProjectFile } from '../model/project';
 import { violatesLocks } from '../model/segments';
 import type { LayerName, MarkerType, Mood, ProjectDoc, Settings, Suggestion } from '../model/types';
-import { blankDoc, clamp, defaultSettings } from '../model/types';
+import { MOOD_NAMES, blankDoc, clamp, defaultSettings } from '../model/types';
 import type { History } from './history';
 import { commit, initHistory, redo, undo } from './history';
 
@@ -42,6 +42,10 @@ interface AppState {
   markerTool: MarkerType;
   curveTool: 'edit' | 'draw' | 'mood';
   moodTool: Mood;
+  /** Custom moods made this session (ones already used in the project are shown too). */
+  customMoods: Mood[];
+  /** The 5 moods shown as toolbar chips; the rest are in the "More" menu. Starts as the built-ins. */
+  moodSlots: Mood[];
   selection: Selection;
   notice: { text: string; id: number } | null;
 
@@ -77,6 +81,14 @@ interface AppState {
 
   set: (patch: Partial<Pick<AppState, 'zoom' | 'markerTool' | 'curveTool' | 'moodTool' | 'selection'>>) => void;
   notify: (text: string) => void;
+  /** Add a custom mood (replacing one with the same name) and pick it as the mood tool. */
+  addCustomMood: (mood: Mood) => void;
+  /** Pick a mood to paint with. */
+  pickMood: (mood: Mood) => void;
+  /** Put a mood in toolbar slot i (swapping places if it is already in another slot). */
+  setMoodSlot: (i: number, mood: Mood) => void;
+  /** Forget a custom mood made this session (the toolbar only offers this when the project does not use it). */
+  removeCustomMood: (mood: Mood) => void;
 }
 
 let noticeId = 0;
@@ -99,6 +111,8 @@ export const useStore = create<AppState>((set, get) => ({
   markerTool: 'accent',
   curveTool: 'edit',
   moodTool: 'tense',
+  customMoods: [],
+  moodSlots: [...MOOD_NAMES],
   selection: null,
   notice: null,
 
@@ -208,6 +222,35 @@ export const useStore = create<AppState>((set, get) => ({
     noticeId += 1;
     set({ notice: { text, id: noticeId } });
   },
+  addCustomMood: (mood) => {
+    const name = mood.split('@')[0].toLowerCase();
+    const others = get().customMoods.filter((m) => m.split('@')[0].toLowerCase() !== name);
+    const old = get().customMoods.find((m) => m.split('@')[0].toLowerCase() === name);
+    set({
+      customMoods: [...others, mood],
+      moodSlots: get().moodSlots.map((m) => (m === old ? mood : m)),
+    });
+    get().pickMood(mood);
+  },
+  pickMood: (mood) => set({ moodTool: mood, curveTool: 'mood' }),
+  setMoodSlot: (i, mood) =>
+    set((s) => {
+      const slots = [...s.moodSlots];
+      const j = slots.indexOf(mood);
+      if (j >= 0) slots[j] = slots[i];
+      slots[i] = mood;
+      return { moodSlots: slots };
+    }),
+  removeCustomMood: (mood) =>
+    set((s) => {
+      // a removed mood's slot gets back the first built-in that is not on the toolbar
+      const free = MOOD_NAMES.filter((m) => !s.moodSlots.includes(m));
+      return {
+        customMoods: s.customMoods.filter((m) => m !== mood),
+        moodSlots: s.moodSlots.map((m) => (m === mood ? free.shift()! : m)),
+        moodTool: s.moodTool === mood ? s.history.present.defaultMood : s.moodTool,
+      };
+    }),
 }));
 
 // A hot-swapped store would be empty while the old components kept the old one: reload instead.

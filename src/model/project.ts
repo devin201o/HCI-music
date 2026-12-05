@@ -1,7 +1,8 @@
 import { TEMPO } from '../config/mappings';
 import { sortCurve } from './curve';
+import { isMood } from '../config/moodSpace';
 import type { LayerName, Marker, Mood, MoodRegion, ProjectDoc, SegmentState, Settings } from './types';
-import { LAYER_NAMES, MARKER_TYPES, MOOD_NAMES, clamp, defaultSettings, uid } from './types';
+import { LAYER_NAMES, MARKER_TYPES, clamp, defaultSettings, uid } from './types';
 
 export const FILE_KIND = 'arc-score-project';
 export const FILE_VERSION = 1;
@@ -22,7 +23,6 @@ export function serializeProject(doc: ProjectDoc, settings: Settings, videoName:
 
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const isMood = (x: unknown): x is Mood => (MOOD_NAMES as readonly unknown[]).includes(x);
 
 /** Parse and sanitise a saved project. Throws an Error with a readable message if it is not one. */
 export function parseProject(text: string): ProjectFile {

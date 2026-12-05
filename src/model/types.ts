@@ -1,5 +1,7 @@
 export const MOOD_NAMES = ['calm', 'uneasy', 'tense', 'triumphant', 'sad'] as const;
-export type Mood = (typeof MOOD_NAMES)[number];
+export type BuiltinMood = (typeof MOOD_NAMES)[number];
+/** A built-in mood name, or a custom mood id `name@valence,arousal,tension` (see config/moodSpace.ts). */
+export type Mood = string;
 
 export const LAYER_NAMES = ['rhythm', 'pads', 'bass', 'melody', 'details'] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];

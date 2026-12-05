@@ -2,7 +2,8 @@
  * The music engine: a pure function from (bar index, seed, intensity, mood)
  * to notes. No state, no clock, no audio. Same inputs give the same notes.
  */
-import { BEATS_PER_BAR, INTENSITY, MOODS, PAD_TONE_ENTRY, STEPS_PER_BAR, X } from '../config/mappings';
+import { BEATS_PER_BAR, INTENSITY, PAD_TONE_ENTRY, STEPS_PER_BAR, X } from '../config/mappings';
+import { moodConfig } from '../config/moodSpace';
 import type { Chord, MoodConfig, PhraseSlot, PhraseSpec } from '../config/mappings';
 import type { LayerName, Mood } from '../model/types';
 import { layerDensity } from './levels';
@@ -67,15 +68,6 @@ function nearestScaleIndex(scale: readonly number[], semitone: number): number {
     }
   }
   return best;
-}
-
-function reflect(x: number, lo: number, hi: number): number {
-  let v = x;
-  for (let k = 0; k < 4 && (v < lo || v > hi); k++) {
-    if (v < lo) v = 2 * lo - v;
-    if (v > hi) v = 2 * hi - v;
-  }
-  return Math.max(lo, Math.min(hi, v));
 }
 
 /**
@@ -199,7 +191,7 @@ function phraseMelody(
 }
 
 export function generateBar(barIndex: number, seed: number, intensity: number, mood: Mood): BarNotes {
-  const cfg = MOODS[mood];
+  const cfg = moodConfig(mood);
   const chord = chordAt(cfg, barIndex);
   // Patterns are tied to the position in the motif, so a phrase repeats and
   // follows the chords rather than being fresh noise every bar.
@@ -230,8 +222,8 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
 
   // pads: the chord, gaining tones as intensity rises
   d = layerDensity('pads', intensity);
-  const voicing = cfg.pads.voicing;
-  if (d !== null && voicing) {
+  const voicing = cfg.pads;
+  if (d !== null) {
     const seen = new Set<number>();
     for (let k = 0; k < chord.tones.length; k++) {
       const tonePc = pc(cfg.tonic + chord.root + chord.tones[k]);
@@ -242,28 +234,11 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
       out.pads.push({ t: 0, dur: BEATS_PER_BAR, midi, vel: 0.6 });
       if (!cadence && plays(voicing.restrike, d, 0.5)) out.pads.push({ t: 2, dur: 2, midi, vel: 0.45 });
     }
-  } else if (d !== null) {
-    const inversion = Math.floor(rand01(seed, CH.pads) * 3);
-    const hits = cfg.pads.hits;
-    for (let h = 0; h < hits.length; h++) {
-      const end = h + 1 < hits.length ? hits[h + 1] : BEATS_PER_BAR;
-      for (let k = 0; k < chord.tones.length; k++) {
-        if (!plays(PAD_TONE_ENTRY[k] ?? X, d, rand01(seed, CH.pads, k))) continue;
-        const lift = k < inversion && k < 3 ? 12 : 0;
-        out.pads.push({
-          t: hits[h],
-          dur: end - hits[h],
-          midi: cfg.tonic - 12 + chord.root + chord.tones[k] + lift,
-          vel: 0.6,
-        });
-      }
-    }
   }
 
   // bass
   d = layerDensity('bass', intensity);
-  const walk = cfg.bass.walk;
-  const pedal = cfg.bass.pedal;
+  const { walk, pedal, drive } = cfg.bass;
   if (d !== null && pedal) {
     // the tonic under every chord: the harmony moves above a bass that will not
     const tonic = cfg.tonic - 24;
@@ -287,50 +262,27 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
         out.bass.push({ t: 3, dur: 1, midi: low + scaleSemitone(cfg.scale, step), vel: vel(12) });
       }
     }
-  } else if (d !== null) {
+  } else if (d !== null && drive) {
     for (let s = 0; s < STEPS_PER_BAR; s++) {
-      if (!plays(cfg.bass.steps[s], d, rand01(seed, motif, CH.bass, s))) continue;
-      const interval = s === 0 ? 0 : pick(cfg.bass.intervals, rand01(seed, motif, CH.bass, s, 1));
+      if (!plays(drive.steps[s], d, rand01(seed, motif, CH.bass, s))) continue;
+      const interval = s === 0 ? 0 : pick(drive.intervals, rand01(seed, motif, CH.bass, s, 1));
       out.bass.push({
         t: s * STEP_BEATS,
-        dur: cfg.bass.dur,
+        dur: drive.dur,
         midi: cfg.tonic - 24 + chord.root + interval,
         vel: velocity(s, rand01(seed, motif, CH.bass, s, 2)),
       });
     }
   }
 
-  const chordIndex = nearestScaleIndex(cfg.scale, chord.root);
-
-  // melody: a walk through the scale. Every candidate slot has a fixed pitch
-  // whether or not it sounds, so adding notes never changes existing ones.
+  // melody
   d = layerDensity('melody', intensity);
-  if (d !== null && cfg.melody.phrase) {
-    out.melody.push(...phraseMelody(cfg, cfg.melody.phrase, barIndex, seed, d));
-  } else if (d !== null) {
-    const m = cfg.melody;
-    const home = chordIndex + pick(m.starts, rand01(seed, motif, CH.melody, 99));
-    let idx = home;
-    let first = true;
-    for (let s = 0; s < STEPS_PER_BAR; s++) {
-      if (m.steps[s] >= X) continue;
-      if (!first) idx += pick(m.moves, rand01(seed, motif, CH.melody, s, 1));
-      first = false;
-      idx = reflect(idx, chordIndex - 3, chordIndex + cfg.scale.length + 2);
-      if (!plays(m.steps[s], d, rand01(seed, motif, CH.melody, s))) continue;
-      out.melody.push({
-        t: s * STEP_BEATS,
-        dur: m.dur,
-        midi: cfg.tonic + 12 * m.octave + scaleSemitone(cfg.scale, idx),
-        vel: velocity(s, rand01(seed, motif, CH.melody, s, 2)),
-      });
-    }
-  }
+  if (d !== null) out.melody.push(...phraseMelody(cfg, cfg.melody.phrase, barIndex, seed, d));
 
-  // details: an arpeggio of the current chord above the melody, or (older moods) high ornaments on scale notes
+  // details: an arpeggio of the current chord above the melody
   d = layerDensity('details', intensity);
-  const arp = cfg.details.arp;
-  if (d !== null && arp) {
+  const arp = cfg.details;
+  if (d !== null) {
     // chord root at or just above `low`, so the arpeggio stays in one high register whatever the chord
     const rootMidi = arp.low + pc(cfg.tonic + chord.root - arp.low);
     const stepsPerNote = STEPS_PER_BAR / arp.pattern.length;
@@ -344,18 +296,6 @@ export function generateBar(barIndex: number, seed: number, intensity: number, m
         vel: velocity(s, rand01(seed, motif, CH.details, s, 2)) * arp.gain,
       });
     });
-  } else if (d !== null) {
-    const dt = cfg.details;
-    for (let s = 0; s < STEPS_PER_BAR; s++) {
-      if (!plays(dt.steps[s], d, rand01(seed, motif, CH.details, s))) continue;
-      const idx = chordIndex + pick(dt.offsets, rand01(seed, motif, CH.details, s, 1));
-      out.details.push({
-        t: s * STEP_BEATS,
-        dur: dt.dur,
-        midi: cfg.tonic + 12 * dt.octave + scaleSemitone(cfg.scale, idx),
-        vel: velocity(s, rand01(seed, motif, CH.details, s, 2)) * 0.8,
-      });
-    }
   }
 
   return out;

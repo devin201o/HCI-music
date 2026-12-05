@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MOODS } from '../../config/mappings';
+import { moodConfig } from '../../config/moodSpace';
 import { deleteRegion, paintRegion, resizeRegion } from '../../model/edits';
 import type { MoodRegion } from '../../model/types';
 import { clamp } from '../../model/types';
@@ -48,7 +48,7 @@ export function MoodLayer({ px, width, height, active }: LaneProps & { height: n
     });
   };
 
-  const def = MOODS[doc.defaultMood];
+  const def = moodConfig(doc.defaultMood);
   const labelY = height - 7;
   return (
     <g className={`mood-layer${active ? ' active' : ''}`}>
@@ -67,7 +67,7 @@ export function MoodLayer({ px, width, height, active }: LaneProps & { height: n
       {doc.regions.map((r) => {
         const x = r.start * px;
         const w = (r.end - r.start) * px;
-        const cfg = MOODS[r.mood];
+        const cfg = moodConfig(r.mood);
         const selected = selection?.kind === 'region' && selection.id === r.id;
         return (
           <g key={r.id} className={`mood-region${selected ? ' selected' : ''}`}>
@@ -107,7 +107,7 @@ export function MoodLayer({ px, width, height, active }: LaneProps & { height: n
           y={0}
           width={Math.abs(paint.b - paint.a) * px}
           height={height}
-          fill={MOODS[moodTool].color}
+          fill={moodConfig(moodTool).color}
         />
       )}
     </g>
