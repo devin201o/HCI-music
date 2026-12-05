@@ -4,9 +4,10 @@ import { LAYERS } from '../config/mappings';
 import { deleteMarker, deletePoint, deleteRegion } from '../model/edits';
 import { useStore } from '../state/store';
 import { SuggestionsBar } from './SuggestionsBar';
+import { ToolRail } from './ToolRail';
+import { TopBar } from './TopBar';
 import { Toolbar } from './Toolbar';
 import { saveProject } from './saveProject';
-import { Transport } from './Transport';
 import { VideoPane } from './VideoPane';
 import { Timeline } from './timeline/Timeline';
 
@@ -67,8 +68,8 @@ export function App() {
   useKeyboard();
   return (
     <div className="app">
+      <TopBar />
       <header className="top">
-        <h1>Arc Score</h1>
         <p className="tagline">
           Shape the emotional arc; the music follows. Higher curve = more layers:{' '}
           <span className="ladder">
@@ -77,13 +78,17 @@ export function App() {
           </span>
         </p>
       </header>
-      <section className="stage">
-        <VideoPane />
-      </section>
-      <Transport />
-      <SuggestionsBar />
-      <Toolbar />
-      <Timeline />
+      <div className="workspace">
+        <ToolRail />
+        <main className="main">
+          <section className="stage">
+            <VideoPane />
+          </section>
+          <SuggestionsBar />
+          <Toolbar />
+          <Timeline />
+        </main>
+      </div>
       <footer className="help">
         <b>Space</b> play/pause · <b>Click</b> a lane to add · <b>Drag</b> to move or paint · <b>Double-click</b> or <b>Delete</b> to
         remove · <b>Ctrl+Z</b> / <b>Ctrl+Shift+Z</b> undo/redo · <b>Ctrl+wheel</b> zoom

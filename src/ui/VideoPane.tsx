@@ -2,13 +2,14 @@ import { useEffect, useRef } from 'react';
 import { cancelAutoDraft, runAutoDraft } from '../analysis/run';
 import { player } from '../audio/instance';
 import { useStore } from '../state/store';
+import { pickVideo } from './loadVideo';
+import { Transport } from './Transport';
 
 export function VideoPane() {
   const video = useStore((s) => s.video);
   const expected = useStore((s) => s.expectedVideoName);
   const muted = useStore((s) => s.videoMuted);
   const ref = useRef<HTMLVideoElement>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
   const store = useStore.getState;
 
   // Hand the element to the player: from here on it is the master clock.
@@ -21,14 +22,6 @@ export function VideoPane() {
     player.attachVideo(ref.current);
     return () => player.attachVideo(null);
   }, [video]);
-
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    player.pause();
-    store().setVideo({ url: URL.createObjectURL(file), name: file.name });
-  };
 
   return (
     <div className="video-pane">
@@ -61,12 +54,12 @@ export function VideoPane() {
                 ? `This project was made with "${expected}". Select it again to continue with the picture.`
                 : 'Load a clip to score it, or work on the blank timeline below.'}
             </p>
-            <button className="primary" onClick={() => fileInput.current?.click()}>Load video…</button>
+            <button className="primary" onClick={pickVideo}>Load video…</button>
           </div>
         )}
+        <Transport />
       </div>
       <div className="video-controls">
-        <button onClick={() => fileInput.current?.click()}>{video ? 'Change video…' : 'Load video…'}</button>
         {video && (
           <>
             <span className="dim file-name" title={video.name}>{video.name}</span>
@@ -84,7 +77,6 @@ export function VideoPane() {
             </button>
           </>
         )}
-        <input ref={fileInput} type="file" accept="video/*" hidden onChange={onFile} />
       </div>
     </div>
   );
