@@ -40,7 +40,7 @@ interface AppState {
 
   zoom: number;
   markerTool: MarkerType;
-  curveTool: 'edit' | 'draw';
+  curveTool: 'edit' | 'draw' | 'mood';
   moodTool: Mood;
   /** Custom moods made this session (ones already used in the project are shown too). */
   customMoods: Mood[];
@@ -216,7 +216,7 @@ export const useStore = create<AppState>((set, get) => ({
   addCustomMood: (mood) => {
     const name = mood.split('@')[0].toLowerCase();
     const others = get().customMoods.filter((m) => m.split('@')[0].toLowerCase() !== name);
-    set({ customMoods: [...others, mood], moodTool: mood });
+    set({ customMoods: [...others, mood], moodTool: mood, curveTool: 'mood' });
   },
 }));
 

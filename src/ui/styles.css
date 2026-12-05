@@ -85,6 +85,59 @@ input.num {
   font: inherit;
 }
 
+/* --------------------------------------------------------------- top bar */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 8px;
+  background: #101216;
+  border-bottom: 1px solid #000;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.topbar-brand {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  padding: 0 12px 0 4px;
+  margin-right: 4px;
+  border-right: 1px solid var(--line);
+}
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.topbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 6px;
+}
+.topbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 4px;
+  padding: 3px 9px;
+  color: #c9ced9;
+}
+.topbar-btn:hover:not(:disabled) {
+  background: #262a33;
+  border-color: transparent;
+  color: #fff;
+}
+.topbar-icon {
+  display: flex;
+  font-size: 17px;
+}
+
 /* ---------------------------------------------------------------- header */
 
 .top {
@@ -106,6 +159,65 @@ input.num {
   color: var(--curve);
 }
 
+/* ------------------------------------------------------------- tool rail */
+
+.workspace {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+}
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tool-rail {
+  flex: 0 0 66px;
+  padding: 6px 5px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+}
+.rail-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 40px;
+}
+.rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 2px;
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
+}
+.rail-btn.chip {
+  border-left-width: 1px;
+  border-top: 3px solid var(--chip);
+}
+.rail-icon {
+  display: flex;
+  font-size: 18px;
+  line-height: 1;
+}
+.rail-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 2px 0;
+}
+.rail-label {
+  color: var(--dim);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
 /* ----------------------------------------------------------------- video */
 
 .stage {
@@ -118,15 +230,66 @@ input.num {
   gap: 6px;
 }
 .video-frame {
-  height: 26vh;
-  min-height: 150px;
-  max-height: 340px;
+  /* Fill whatever height the top bar, toolbar and timeline leave (~470px), never smaller than before */
+  height: max(45vh, calc(100vh - 470px));
+  min-height: 200px;
+  max-width: 100%;
   aspect-ratio: 16 / 9;
   background: #000;
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
   display: flex;
+  position: relative;
+}
+/* Transport bar overlaid on the bottom of the video, media-player style */
+.video-frame .transport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  gap: 10px;
+  row-gap: 4px;
+  padding: 22px 10px 7px;
+  border-top: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.78) 45%);
+  color: #fff;
+}
+.video-frame .transport .field {
+  color: rgba(255, 255, 255, 0.75);
+}
+.video-frame .transport .dim {
+  color: rgba(255, 255, 255, 0.6);
+}
+.video-frame .transport input[type='range'] {
+  width: 80px;
+}
+/* Volume: vertical slider pinned to the right edge of the video */
+.video-frame .transport {
+  padding-right: 52px;
+}
+.video-frame .transport .volume-field {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 6px 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.video-frame .transport .volume-field input[type='range'] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 18px;
+  height: 90px;
+  margin: 0;
+}
+.video-frame .transport button:not(.play-btn) {
+  background: rgba(37, 41, 50, 0.85);
+}
+.video-frame .video-empty {
+  padding-bottom: 56px;
 }
 .video-frame video {
   width: 100%;
@@ -512,24 +675,49 @@ svg.lane .ghost text {
   fill: #8a3a34;
 }
 
-.mood-lane {
-  background: #191b21;
+.mood-layer {
+  pointer-events: none;
+}
+.mood-layer.active {
+  pointer-events: auto;
   cursor: crosshair;
 }
-.region rect:first-of-type {
-  opacity: 0.8;
+.mood-fill {
+  opacity: 0.05;
+  transition: opacity 0.15s;
 }
-.region text {
-  fill: #101114 !important;
-  font-weight: 600;
+.mood-layer.active .mood-fill {
+  opacity: 0.22;
 }
-.region.selected rect:first-of-type {
+.mood-layer:not(.active) .mood-label,
+.mood-layer:not(.active) .mood-bg {
+  opacity: 0.5;
+}
+.mood-layer.active .mood-fill:hover {
+  opacity: 0.3;
+}
+.mood-layer.active .mood-region.selected .mood-fill {
+  opacity: 0.34;
   stroke: #fff;
-  stroke-width: 2;
-  opacity: 1;
+  stroke-width: 1.5;
+}
+.mood-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.mood-hint {
+  font-size: 10.5px;
+}
+.intensity-lane.tool-mood {
+  cursor: crosshair;
+}
+.intensity-lane.tool-mood .curve-point,
+.intensity-lane.tool-mood .ghost {
+  pointer-events: none;
 }
 .paint-preview {
-  opacity: 0.5;
+  opacity: 0.4;
   pointer-events: none;
   stroke: #fff;
   stroke-dasharray: 4 3;
@@ -648,6 +836,21 @@ svg.lane .ghost text {
   border-radius: 6px;
   z-index: 20;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Material UI icons inside transport buttons */
+.transport button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.transport button svg {
+  font-size: 18px;
+}
+.volume-icon {
+  display: flex;
+  font-size: 16px;
 }
 
 /* ------------------------------------------------------------ mood space */
