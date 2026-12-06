@@ -1,4 +1,5 @@
 import { TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
+import type { PromptPhrase } from './revisePhrases';
 import { BadLlmReply, outputText, structuredLlm, type LlmEnv } from './structuredLlm';
 
 export interface ScoreContext {
@@ -6,6 +7,7 @@ export interface ScoreContext {
   bpm: number;
   lengthTicks: number;
   tracks: { id: string }[];
+  phrases?: PromptPhrase[];
 }
 
 export class InvalidPatch extends Error {}
@@ -20,9 +22,13 @@ const SCORE_ONLY = `Return an object with a tracks array of {id, body}, listing 
 const PHRASES = `Return an object with a phrases array. Work one phrase at a time: phrases play in sequence; the part bodies within a phrase play in parallel from its start. Keep the number of phrases small. Use one block for a short or continuous idea; split at real musical turns or picture cues, not mechanically at every bar.
 Each phrase has length (a string of one or more durations, e.g. "w h e"; use w h q e s t, optionally dotted or triplet), parts (an array of {id, body}), and mood ({start: {v, a, t}, mid: {v, a, t} or null}). For example, a two-beat phrase could be {"length":"h","parts":[{"id":"Clarinet","body":"D4 e v62 Eb4 e v55 F4 q v60"}],"mood":{"start":{"v":-0.15,"a":-0.30,"t":0.45},"mid":null}}.
 The phrase lengths must add to lengthTicks. Check that each part body fills its own phrase exactly. Use the same set of edited track IDs in every phrase; a track omitted from all phrases stays unchanged, and a silent part uses rests. Keep protected notes and cue onsets at their original positions across the whole window. If a note must sustain across a phrase boundary, end the first part with a tie and begin the next part on that track with the matching continuation, e.g. 'F4 q~' then 'F4 q'.
-Each mood point predicts what the revised ensemble (including unedited tracks) will express, not what the music induces or just what the target asks for. Use parent_mood to calibrate, not as the answer. Give a start point for each phrase and a mid point only for a meaningful development halfway through it. Do not write offsets or a separate mood lane. The app resolves the anchors from the phrase lengths, interpolates between points, and holds the final point through the edit end.`;
+Each mood point predicts what the revised ensemble (including unedited tracks) will express, not what the music induces or just what the target asks for. Use the input phrase moods (or parent_mood when provided) to calibrate, not as the answer. Give a start point for each phrase and a mid point only for a meaningful development halfway through it. Do not write offsets or a separate mood lane. The app resolves the anchors from the phrase lengths, interpolates between points, and holds the final point through the edit end.`;
 
-type JointContext = { parentMood: unknown };
+const EDIT_PHRASES = `score.phrases shows the current take, including the full phrases that intersect the selection and any immediately neighboring phrases. Read each as a musical gesture: use the name, ensemble parts, and its start/mid mood to understand what it is doing. Preserve the setup, payoff, and cue timing unless the target calls for a change. Existing phrase boundaries are useful guides, not additional locks.
+A phrase's referenceCues and originalNotes describe its original dramatic role, not what a previously revised take necessarily sounds like. referenceCues use atTick relative to the edit start. Use them to understand what the music sets up or answers; follow the current notes and mood to judge the current take. Descriptions of sound effects are picture context, not a request to reproduce them.
+Each input phrase's startTick and endTick are relative to the edit start. Only [0, lengthTicks) is writable, even if a phrase extends beyond it; readOnly phrases are context only. Return replacement blocks for the painted range, never for the entire input phrase unless it fits the range. Each input part body starts at that phrase's startTick; carryIn lists pitches already sounding there, not fresh attacks. Some parts instead have exact event rows [onset, duration, velocity, pitches] relative to the phrase start, to preserve overlapping notes. Track-level crossing and reserved remain relative to the edit start and are authoritative.`;
+
+type JointContext = { parentMood?: unknown };
 interface EditProposal {
   tracks: Record<string, string | string[]>;
   phraseLengths?: number[];
@@ -31,8 +37,8 @@ interface EditProposal {
 
 export function buildEditPrompt(intent: EditRequest, score: ScoreContext, reference: unknown, repair?: string, joint?: JointContext) {
   return [
-    { role: 'system', content: `${SYSTEM}\n${joint ? PHRASES : SCORE_ONLY}` },
-    { role: 'user', content: JSON.stringify({ target: intent.target, reference, score, ...(joint ? {
+    { role: 'system', content: `${SYSTEM}\n${joint ? PHRASES : SCORE_ONLY}${score.phrases ? `\n${EDIT_PHRASES}` : ''}` },
+    { role: 'user', content: JSON.stringify({ target: intent.target, ...(!score.phrases ? { reference } : {}), score, ...(joint ? {
       length_quarters: score.lengthTicks / score.ppq, parent_mood: joint.parentMood,
     } : {}), ...(repair ? {
       repair: `The previous proposal was rejected: ${repair}. Recompute and return a complete valid replacement.`,

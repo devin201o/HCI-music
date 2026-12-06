@@ -5,7 +5,7 @@ export class ReviseHttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-export interface TakeFiles { midi: string; wav: string; directory?: string; assessments?: RevisionMoodSpan[] }
+export interface TakeFiles { midi: string; wav: string; directory?: string; assessments?: RevisionMoodSpan[]; phraseMap?: string }
 export type StagedTake = TakeFiles & { directory: string };
 export class AssessmentFailed extends Error {
   constructor(readonly take: StagedTake, message: string) { super(message); }

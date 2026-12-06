@@ -9,7 +9,7 @@ const axes = ['valence', 'arousal', 'tension'] as const;
 const seconds = (tick: number) => tick / TICKS_PER_SECOND;
 type Bounds = Pick<RevisionMoodSpan, 'startTick' | 'endTick'>;
 
-function sample(frames: MoodFrame[], time: number): MoodFrame {
+export function sampleMoodFrame(frames: MoodFrame[], time: number): MoodFrame {
   const index = frames.findIndex((frame) => frame.time_seconds >= time);
   const first = frames[0], last = frames.at(-1)!;
   const edge = index === 0 ? first : index < 0 ? last : frames[index];
@@ -31,8 +31,8 @@ export function surroundingMood(reference: MoodTrajectory, assessments: readonly
     const span = [...assessments].reverse().find((s) => seconds(s.startTick) <= start && start < seconds(s.endTick));
     const frames = span?.keyframes ?? reference.keyframes;
     return { start_seconds: start, end_seconds_exclusive: end, source: span ? `${span.source} take` : 'original reference',
-      keyframes: [sample(frames, start), ...frames.filter((f) => f.time_seconds > start && f.time_seconds < end)],
-      end_left_limit: sample(frames, end) };
+      keyframes: [sampleMoodFrame(frames, start), ...frames.filter((f) => f.time_seconds > start && f.time_seconds < end)],
+      end_left_limit: sampleMoodFrame(frames, end) };
   });
 }
 

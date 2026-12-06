@@ -13,6 +13,7 @@ import { analyzeTake, CONTEXT_SECONDS, surroundingMood } from './analyzeTake';
 import { InvalidPatch, proposeEdit, type ScoreContext } from './reviseAgent';
 import { checkModel } from './structuredLlm';
 import { ReviseAudit, errorDetails } from './reviseAudit';
+import { phrasePrompt, splicePhraseMap, type PhraseBlock, type PhraseSpan } from './revisePhrases';
 import { AssessmentFailed, ReviseHttpError, ReviseJobs, type RunEdit } from './reviseJobs';
 
 const exec = promisify(execFile);
@@ -93,6 +94,8 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const renderer = join(root, '.revise', 'renderer', 'render-take.mjs');
   const llm = { key: env.LLM_API_KEY, model: env.LLM_MODEL, baseUrl: env.LLM_BASE_URL || 'https://openrouter.ai/api/v1' };
   const jointMood = env.REVISE_MOOD_MODE !== 'assessed';
+  const phraseAware = jointMood && env.REVISE_PHRASE_CONTEXT !== 'off';
+  const phraseSources = ['composition_phrases_with_semantic_content.txt', 'composition_phrases.txt'];
   const analysisLlm = { ...llm, model: env.LLM_ANALYSIS_MODEL || 'openrouter/google/gemini-4-hydrogen' };
   const setup = 'Run pnpm prepare:revise to install the revision tools and score.';
   const reference = async () => {
@@ -124,26 +127,35 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
       [join(root, 'scripts', 'revise', script), ...args], 15_000, attempt);
     let modelMs = 0, validationMs = 0, renderMs = 0, analysisMs = 0;
     const prior = parent.assessments ?? [];
-    const saveTake = async (assessment: RevisionMoodSpan) => {
+    const saveTake = async (assessment: RevisionMoodSpan, phrases?: PhraseSpan[]) => {
       signal.throwIfAborted();
       const assessments = [...prior, assessment];
       await writeFile(join(directory, 'trajectory.json'), JSON.stringify(assessments));
+      const phraseMap = phrases && join(directory, 'phrases.json');
+      if (phraseMap) await writeFile(phraseMap, JSON.stringify(phrases));
       await log(assessment.source === 'predicted' ? 'edit.predicted' : 'edit.assessed', { assessment });
       signal.throwIfAborted();
-      return { directory, midi, wav, assessments };
+      return { directory, midi, wav, assessments, phraseMap };
     };
     const reviseAndRender = async () => {
-      const { stdout } = await py('inspect_score.py', [parent.midi, String(startTick), String(endTick)]).catch(() => {
+      const phraseArgs = !phraseAware ? [] : parent.phraseMap ? ['--phrase-map', parent.phraseMap]
+        : baseRevision === BASE_REVISION ? phraseSources.flatMap((file) => ['--phrase-source', join(root, file)]) : [];
+      const { stdout } = await py('inspect_score.py', [parent.midi, String(startTick), String(endTick), ...phraseArgs]).catch(() => {
         throw new Error('Could not read the current MIDI passage. Check the revision setup.');
       });
-      const score: ScoreContext = JSON.parse(stdout);
+      const { phraseMap, phraseContext, phraseWarning, ...score } = JSON.parse(stdout) as ScoreContext & {
+        phraseMap?: PhraseSpan[]; phraseContext?: PhraseBlock[]; phraseWarning?: string;
+      };
       const ref = await reference();
       const from = Math.max(0, startTick / TICKS_PER_SECOND - 4);
       const to = Math.min(ref.duration_seconds, endTick / TICKS_PER_SECOND + 4);
       const cues = ref.keyframes.filter((k) => k.time_seconds >= from && k.time_seconds <= to);
-      const joint = jointMood ? { parentMood: surroundingMood(ref, prior, from, to) } : undefined;
+      if (phraseContext) score.phrases = phrasePrompt(phraseContext, intent, ref, prior);
+      if (phraseAware) await log('edit.phrase_context', { blocks: phraseContext?.length ?? 0, warning: phraseWarning });
+      const joint = jointMood ? { parentMood: score.phrases ? undefined : surroundingMood(ref, prior, from, to) } : undefined;
       let repair: string | undefined;
       let prediction: RevisionMoodSpan | undefined;
+      let phrases: PhraseSpan[] | undefined;
       for (let attempt = 1; attempt <= 2; ++attempt) {
         signal.throwIfAborted();
         try {
@@ -162,6 +174,9 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
             throw new Error('Could not apply the patch. Check the revision tools.');
           } finally { validationMs += performance.now() - validating; }
           prediction = proposal.prediction;
+          if (phraseAware && proposal.phraseLengths) {
+            phrases = splicePhraseMap(phraseMap ?? [], intent, proposal.phraseLengths);
+          }
           repair = undefined;
           break;
         } catch (err) {
@@ -182,13 +197,13 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
       } catch {
         throw new Error('The revised score could not be rendered. The current take has not changed.');
       } finally { renderMs = performance.now() - renderingAt; }
-      return prediction;
+      return { prediction, phrases };
     };
     const bounds = { startTick, endTick };
     try {
       if (!staged) {
-        const prediction = await reviseAndRender();
-        if (prediction) return await saveTake(prediction);
+        const { prediction, phrases } = await reviseAndRender();
+        if (prediction) return await saveTake(prediction, phrases);
       }
       signal.throwIfAborted();
       progress('analyzing');

@@ -68,6 +68,14 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
   };
 
   const pending = view.pending;
+  const canReset = !!(view.canUndo || view.canRedo || pending || view.failure);
+  const resetToBaseline = () => {
+    if (!window.confirm('Restore the original score and mood trajectory? All edits and undo/redo history will be discarded. Your video will stay loaded.')) return;
+    setDraft(null);
+    setShowReference(false);
+    setPickingMood(false);
+    session.reset('reset to baseline');
+  };
   const latest = view.paints.at(-1);
   const moodSource = view.assessments.at(-1)?.source;
   const shown = draft ?? pending?.paint ?? view.failure?.paint ?? latest;
@@ -122,6 +130,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
           {pending ? <button onClick={() => session.cancel()}>Cancel</button> : view.failure && <button onClick={session.retry}>{view.failure.retryAnalysis ? 'Retry analysis' : 'Retry'}</button>}
           <button disabled={!view.canUndo} onClick={() => session.step(-1)}>Undo</button>
           <button disabled={!view.canRedo} onClick={() => session.step(1)}>Redo</button>
+          <button type="button" disabled={!canReset} onClick={resetToBaseline}>Reset to baseline</button>
         </div>
       </section>
       <Timeline readOnly trajectoryView={{ applied: view.assessments, preview: draft ?? pending?.paint, showReference,
