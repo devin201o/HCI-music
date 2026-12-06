@@ -150,7 +150,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           const started = performance.now();
           const proposal = await proposeEdit(llm, intent, score, cues, signal,
             (event, data) => log(event, { attempt, ...data }), repair, joint).finally(() => { modelMs += performance.now() - started; });
-          const patch = { startTick, endTick, tracks: proposal.tracks };
+          const patch = { startTick, endTick, tracks: proposal.tracks, phraseLengths: proposal.phraseLengths };
           await log('edit.proposed_patch', { attempt, patch, prediction: proposal.prediction });
           await writeFile(patchPath, JSON.stringify(patch));
           const validating = performance.now();

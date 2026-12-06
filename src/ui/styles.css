@@ -1018,6 +1018,9 @@ svg.lane .ghost text {
 .revise-mood .ms-wheel { width: 154px; margin: 11px auto; }
 .revise-mood .ms-label { font-size: 10px; }
 .revise-mood .ms-coordinate { font-size: 11px; }
+.revise-mood-picker { width: 100%; margin-top: 8px; }
+.revise-mood-picker[aria-pressed='true'] { border-color: var(--accent); background: #293955; }
+.intensity-lane.reference-only.mood-picking { cursor: crosshair; outline: 2px solid var(--accent); outline-offset: -2px; }
 .revise-bar {
   display: flex;
   align-items: center;

@@ -21,15 +21,12 @@ class Note:
     velocity: int
 
 
-def parse_body(body: str, ppq: int, length: int) -> list[Note]:
+def parse_part(body: str, ppq: int, cursor: int, notes: list[Note], tied: dict[int, Note]):
     """Small, strict subset of v2: no headers, controller messages or implicit padding."""
     if not isinstance(body, str):
         raise ValueError('body must be compact notation text')
     tokens = iter(re.findall(r'[()]|[^\s()]+', body))
     token = next(tokens, None)
-    cursor = 0
-    notes = []
-    tied = {}
     while token is not None:
         if token == '(':
             pitches = []
@@ -69,10 +66,27 @@ def parse_body(body: str, ppq: int, length: int) -> list[Note]:
             chord[pitch] = note
         tied = chord if tie else {}
         cursor = end  # Explicit rests count, including silence after the final release.
+    return cursor, tied
+
+
+def parse_body(body: str | list[str], ppq: int, length: int, phrase_lengths: list[int] | None = None) -> list[Note]:
+    notes: list[Note] = []
+    tied: dict[int, Note] = {}
+    cursor = 0
+    if phrase_lengths is None:
+        cursor, tied = parse_part(body, ppq, cursor, notes, tied)
+        if not tied and cursor != length:
+            raise ValueError(f'body occupies {cursor} ticks; expected {length}')
+    else:
+        if not isinstance(body, list) or len(body) != len(phrase_lengths):
+            raise ValueError('expected one body per phrase')
+        for i, (part, size) in enumerate(zip(body, phrase_lengths), 1):
+            start = cursor
+            cursor, tied = parse_part(part, ppq, cursor, notes, tied)
+            if cursor - start != size:
+                raise ValueError(f'phrase {i} body occupies {cursor - start} ticks; expected {size}')
     if tied:
         raise ValueError('tie extends past the patch')
-    if cursor != length:
-        raise ValueError(f'body occupies {cursor} ticks; expected {length}')
     return notes
 
 
@@ -141,12 +155,17 @@ def replace_track(track, start, end, notes):
 def splice(base: mido.MidiFile, patch: dict) -> mido.MidiFile:
     if base.type != 1:
         raise ValueError('expected a type-1 score with a conductor track')
-    if not isinstance(patch, dict) or patch.keys() != {'startTick', 'endTick', 'tracks'}:
-        raise ValueError('expected startTick, endTick and tracks')
+    if not isinstance(patch, dict) or patch.keys() - {'phraseLengths'} != {'startTick', 'endTick', 'tracks'}:
+        raise ValueError('expected startTick, endTick, tracks and optional phraseLengths')
     start, end, bodies = patch['startTick'], patch['endTick'], patch['tracks']
     last = max((sum(msg.time for msg in track) for track in base.tracks), default=0)
     if type(start) is not int or type(end) is not int or not 0 <= start < end <= last:
         raise ValueError(f'expected an integer tick interval within [0, {last}]')
+    phrase_lengths = patch.get('phraseLengths')
+    if 'phraseLengths' in patch and (not isinstance(phrase_lengths, list) or not phrase_lengths
+                                     or any(type(size) is not int or size <= 0 for size in phrase_lengths)
+                                     or sum(phrase_lengths) != end - start):
+        raise ValueError('phrase lengths must be positive ticks and sum to the patch length')
     if not isinstance(bodies, dict) or not bodies:
         raise ValueError('expected at least one track body')
     ids = {t.name: i for i, t in enumerate(base.tracks[1:], 1)}
@@ -157,7 +176,7 @@ def splice(base: mido.MidiFile, patch: dict) -> mido.MidiFile:
         if name not in ids:
             raise ValueError(f'unknown instrument track: {name!r}')
         try:
-            notes = parse_body(body, base.ticks_per_beat, end - start)
+            notes = parse_body(body, base.ticks_per_beat, end - start, phrase_lengths)
             candidate.tracks[ids[name]] = replace_track(base.tracks[ids[name]], start, end, notes)
         except ValueError as e:
             raise ValueError(f'{name}: {e}') from e

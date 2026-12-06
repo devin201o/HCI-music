@@ -10,7 +10,7 @@ import { auditRevise } from '../reviseAuditClient';
 import { useDoc, useStore } from '../../state/store';
 import { IntensityLane } from './IntensityLane';
 import { MarkerLane } from './MarkerLane';
-import { TrajectoryLayer, type TrajectoryView } from './TrajectoryLayer';
+import { moodAtTime, TrajectoryLayer, type TrajectoryView } from './TrajectoryLayer';
 import type { MoodTrajectory } from '../../model/trajectory';
 import type { LaneProps } from './drag';
 import { drag, formatTime } from './drag';
@@ -138,8 +138,23 @@ function Playhead({ px, scroller }: { px: number; scroller: React.RefObject<HTML
 }
 
 function ReferenceLane({ px, width, trajectory, view }: LaneProps & { trajectory?: MoodTrajectory; view?: TrajectoryView }) {
+  const picking = !!view?.pickMood;
+  const pick = (time: number) => {
+    const mood = trajectory && moodAtTime(trajectory, time, view);
+    if (mood) view?.pickMood?.(mood, time);
+  };
   return (
-    <svg width={width} height={INTENSITY_H} className="lane intensity-lane reference-only" onPointerDown={(e) => seekDrag(e, px, 'reference lane')}>
+    <svg width={width} height={INTENSITY_H} className={`lane intensity-lane reference-only${picking ? ' mood-picking' : ''}`}
+      onPointerDown={picking ? undefined : (e) => seekDrag(e, px, 'reference lane')}
+      onClick={picking ? (e) => pick((e.clientX - e.currentTarget.getBoundingClientRect().left) / px) : undefined}
+      role={picking ? 'button' : undefined} tabIndex={picking ? 0 : undefined}
+      aria-label={picking ? 'Pick mood at the playhead with Enter, or click a time on the trajectory' : undefined}
+      onKeyDown={picking ? (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        e.stopPropagation();
+        pick(player.now());
+      } : undefined}>
       {trajectory && <TrajectoryLayer px={px} width={width} trajectory={trajectory} view={view} />}
     </svg>
   );
@@ -197,6 +212,7 @@ export function Timeline({ readOnly = false, paintLane, trajectoryView }: {
   const lane: LaneProps = { px, width };
   const bodyH = VIDEO_H + (readOnly ? 0 : MARKER_H) + INTENSITY_H + (paintLane ? PAINT_H : 0);
   const markerTool = useStore((s) => s.markerTool);
+  const moodSource = trajectoryView?.showReference ? undefined : trajectoryView?.applied.at(-1)?.source;
 
   return (
     <div className="timeline">
@@ -213,7 +229,8 @@ export function Timeline({ readOnly = false, paintLane, trajectoryView }: {
         )}
         <div className="tl-head intensity-head" style={{ height: INTENSITY_H }}>
           <span className="head-title" title={doc.moodTrajectory ? 'Color: mood. Dashed line: tension.' : undefined}>{trajectoryView ? 'Mood trajectory' : 'Intensity'}</span>
-          {readOnly && <span className="dim small">{trajectoryView?.applied.length && !trajectoryView.showReference ? 'assessed mood' : 'mood reference'} · dashed line: tension</span>}
+          {readOnly && <span className="dim small">{trajectoryView?.pickMood ? 'click to pick mood'
+            : `${moodSource ? `${moodSource} mood` : 'mood reference'} · dashed line: tension`}</span>}
           {!readOnly && LAYER_ORDER.map((l) => (
             <span key={l} className="threshold-label" style={{ top: intensityY(LAYERS[l].threshold) - 13 }}>
               + {LAYERS[l].label.toLowerCase()} <b>{LAYERS[l].threshold.toFixed(1)}</b>

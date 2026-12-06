@@ -1,4 +1,5 @@
 import { useId, useMemo } from 'react';
+import type { MoodPoint } from '../../config/moodSpace';
 import { TICKS_PER_SECOND, type RevisionMoodSpan, type Paint } from '../../model/revise';
 import type { MoodTrajectory } from '../../model/trajectory';
 import { trajectoryStops } from '../moodPalette';
@@ -10,6 +11,31 @@ export interface TrajectoryView {
   applied: readonly RevisionMoodSpan[];
   preview?: Paint;
   showReference: boolean;
+  pickMood?: (point: MoodPoint, timeSeconds: number) => void;
+}
+
+function visibleSpans(view?: TrajectoryView) {
+  return view && !view.showReference ? view.applied : [];
+}
+
+export function moodAtTime(trajectory: MoodTrajectory, time: number, view?: TrajectoryView): MoodPoint | undefined {
+  if (!(time >= 0 && time <= trajectory.duration_seconds)) return;
+  const spans = visibleSpans(view);
+  let frames = trajectory.keyframes;
+  // The last drawn span wins; each span ends just before its right edge.
+  for (let i = spans.length - 1; i >= 0; --i) {
+    const span = spans[i];
+    if (time >= span.startTick / TICKS_PER_SECOND && time < span.endTick / TICKS_PER_SECOND) {
+      frames = span.keyframes;
+      break;
+    }
+  }
+  const index = frames.findIndex((frame) => frame.time_seconds >= time);
+  const right = index === -1 ? frames.at(-1)! : frames[index];
+  const left = index > 0 ? frames[index - 1] : right;
+  const f = left === right ? 0 : (time - left.time_seconds) / (right.time_seconds - left.time_seconds);
+  const mix = (a: number, b: number) => a + (b - a) * f;
+  return { v: mix(left.valence, right.valence), a: mix(left.arousal, right.arousal), t: mix(left.tension, right.tension) };
 }
 
 export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { trajectory: MoodTrajectory; view?: TrajectoryView }) {
@@ -25,7 +51,7 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
     `${end * px},${y(frames[frames.length - 1].tension)}`,
   ].join(' ');
 
-  const applied = view && !view.showReference ? view.applied : [];
+  const applied = visibleSpans(view);
   const preview = view && !view.showReference ? view.preview : undefined;
   const xAt = (tick: number) => tick / TICKS_PER_SECOND * px;
 

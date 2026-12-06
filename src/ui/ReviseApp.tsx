@@ -22,6 +22,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
   const [target, setTarget] = useState<MoodPoint>({ v: 0, a: 0, t: 0.35 });
   const [draft, setDraft] = useState<Paint | null>(null);
   const [showReference, setShowReference] = useState(false);
+  const [pickingMood, setPickingMood] = useState(false);
   const [metadata, setMetadata] = useState<{ video: string; seconds: number }>();
   const video = useStore((s) => s.video?.url ?? '');
   const lastVideo = useRef(video);
@@ -32,6 +33,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
       lastVideo.current = video;
       setDraft(null);
       setShowReference(false);
+      setPickingMood(false);
       session.reset(video ? 'video changed' : 'video removed');
       if (!video) useStore.getState().setVideoDuration(referenceEnd, true);
     }
@@ -39,7 +41,10 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && session.getSnapshot().pending) { session.cancel('escape'); return; }
+      if (e.key === 'Escape') {
+        if (pickingMood) { setPickingMood(false); return; }
+        if (session.getSnapshot().pending) { session.cancel('escape'); return; }
+      }
       if ((e.target as Element | null)?.closest('button,input,textarea,select,a,[contenteditable]')) return;
       if (e.code === 'Space') {
         e.preventDefault();
@@ -53,12 +58,13 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [session]);
+  }, [session, pickingMood]);
 
-  const changeTarget = (change: Partial<MoodPoint>, source: string) => {
+  const changeTarget = (change: Partial<MoodPoint>, source: string, timeSeconds?: number) => {
     const next = { ...target, ...change };
-    auditRevise('mood.change', { source, previous: target, target: next });
+    auditRevise('mood.change', { source, previous: target, target: next, timeSeconds });
     setTarget(next);
+    setPickingMood(false);
   };
 
   const pending = view.pending;
@@ -82,6 +88,9 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
               onChange={(e) => changeTarget({ t: Number(e.target.value) }, 'tension slider')} />
             <span>{target.t.toFixed(2)}</span>
           </label>
+          <button type="button" className="revise-mood-picker" aria-pressed={pickingMood}
+            onClick={() => setPickingMood(!pickingMood)}>Pick from trajectory</button>
+          {pickingMood && <p className="ms-note" role="status">Click the Mood trajectory row. Esc cancels.</p>}
         </aside>
       </section>
       <section className="revise-bar" aria-label="Revision status and history">
@@ -115,7 +124,8 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
           <button disabled={!view.canRedo} onClick={() => session.step(1)}>Redo</button>
         </div>
       </section>
-      <Timeline readOnly trajectoryView={{ applied: view.assessments, preview: draft ?? pending?.paint, showReference }} paintLane={(lane) => (
+      <Timeline readOnly trajectoryView={{ applied: view.assessments, preview: draft ?? pending?.paint, showReference,
+        pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }} paintLane={(lane) => (
         <PaintLane key={`${video}:${view.revision}`} {...lane} view={view} limit={limit} target={target}
           draft={draft} onDraft={setDraft} onSubmit={(paint, strokeId) => void session.submit(paint, { strokeId })} />
       )} />
