@@ -8,7 +8,7 @@ import mido
 from splice import absolute, note_pairs
 
 
-def inspect(base, start, end):
+def inspect(base, start, end, context=None):
     if base.ticks_per_beat != 480:
         raise ValueError('Revise requires a 480 PPQ score.')
     tempos = [(tick, msg.tempo) for track in base.tracks for tick, msg in absolute(track)
@@ -16,7 +16,7 @@ def inspect(base, start, end):
     if tempos != [(0, 500000)]:
         raise ValueError('Revise requires a constant 120 BPM score.')
 
-    context = base.ticks_per_beat * 8
+    context = base.ticks_per_beat * 8 if context is None else context
     tracks = []
     for track in base.tracks[1:]:
         events = list(absolute(track))
@@ -51,5 +51,5 @@ def inspect(base, start, end):
 
 
 if __name__ == '__main__':
-    path, start, end = sys.argv[1:]
-    print(json.dumps(inspect(mido.MidiFile(path), int(start), int(end)), separators=(',', ':')))
+    path, start, end, *context = sys.argv[1:]
+    print(json.dumps(inspect(mido.MidiFile(path), int(start), int(end), *(int(t) for t in context)), separators=(',', ':')))

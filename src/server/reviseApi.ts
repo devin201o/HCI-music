@@ -9,9 +9,11 @@ import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 import { BASE_REVISION, GRID_TICKS, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest } from '../model/revise';
 import { parseTrajectory } from '../model/trajectory';
+import { analyzeTake, CONTEXT_SECONDS, surroundingMood } from './analyzeTake';
 import { InvalidPatch, proposeEdit, type ScoreContext } from './reviseAgent';
+import { checkModel } from './structuredLlm';
 import { ReviseAudit, errorDetails } from './reviseAudit';
-import { ReviseHttpError, ReviseJobs, type RunEdit } from './reviseJobs';
+import { AssessmentFailed, ReviseHttpError, ReviseJobs, type RunEdit } from './reviseJobs';
 
 const exec = promisify(execFile);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -90,19 +92,20 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const pyEnv = { ...process.env, PYTHONPATH: join(root, 'text-to-midi', 'src'), PYTHONDONTWRITEBYTECODE: '1' };
   const renderer = join(root, '.revise', 'renderer', 'render-take.mjs');
   const llm = { key: env.LLM_API_KEY, model: env.LLM_MODEL, baseUrl: env.LLM_BASE_URL || 'https://openrouter.ai/api/v1' };
+  const analysisLlm = { ...llm, model: env.LLM_ANALYSIS_MODEL || 'openrouter/google/gemini-4-hydrogen' };
   const setup = 'Run pnpm prepare:revise to install the revision tools and score.';
   const reference = async () => {
     try { return parseTrajectory(JSON.parse(await readFile(referenceFile, 'utf8'))); }
     catch { throw new ReviseHttpError(503, setup); }
   };
 
-  const run: RunEdit = async (intent, parent, signal, rendering) => {
+  const run: RunEdit = async (intent, parent, signal, progress, staged) => {
     const { startTick, endTick, sessionId, requestId, baseRevision } = intent;
     const ids = { sessionId, requestId, baseRevision };
     const log = (event: string, data: object) => audit.append(event, { ...ids, ...data });
-    await log('edit.start', { intent, parentMidi: parent.midi });
-    const directory = await mkdtemp(join(tmpdir(), 'arc-revise-take-'));
-    const midi = join(directory, 'score.mid'), wav = join(directory, 'score.wav');
+    await log(staged ? 'analysis.retry' : 'edit.start', { intent, parentMidi: parent.midi });
+    const directory = staged?.directory ?? await mkdtemp(join(tmpdir(), 'arc-revise-take-'));
+    const midi = staged?.midi ?? join(directory, 'score.mid'), wav = staged?.wav ?? join(directory, 'score.wav');
     const patchPath = join(directory, 'patch.json');
     const command = async (stage: string, executable: string, args: string[], timeout: number, attempt?: number) => {
       await log('worker.start', { stage, attempt, executable, args, timeout });
@@ -118,8 +121,8 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
     };
     const py = (script: string, args: string[], attempt?: number) => command(script, python,
       [join(root, 'scripts', 'revise', script), ...args], 15_000, attempt);
-    let modelMs = 0, validationMs = 0, renderMs = 0;
-    try {
+    let modelMs = 0, validationMs = 0, renderMs = 0, analysisMs = 0;
+    const reviseAndRender = async () => {
       const { stdout } = await py('inspect_score.py', [parent.midi, String(startTick), String(endTick)]).catch(() => {
         throw new Error('Could not read the current MIDI passage. Check the revision setup.');
       });
@@ -154,7 +157,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
       }
       if (repair) throw new Error(`The agent could not fit a valid edit: ${repair}`);
       signal.throwIfAborted();
-      rendering();
+      progress('rendering');
       const renderingAt = performance.now();
       try {
         await command('render', process.execPath, [renderer, midi, wav], 90_000);
@@ -164,19 +167,50 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
       } catch {
         throw new Error('The revised score could not be rendered. The current take has not changed.');
       } finally { renderMs = performance.now() - renderingAt; }
+    };
+    const bounds = { startTick, endTick };
+    try {
+      if (!staged) await reviseAndRender();
       signal.throwIfAborted();
-      return { directory, midi, wav };
+      progress('analyzing');
+      const analyzingAt = performance.now();
+      try {
+        const start = startTick / TICKS_PER_SECOND, end = endTick / TICKS_PER_SECOND;
+        const audioOrigin = Math.max(0, start - CONTEXT_SECONDS);
+        const audioEnd = Math.min(SCORE_END_TICK / TICKS_PER_SECOND, end + CONTEXT_SECONDS);
+        const excerpt = join(directory, 'analysis.wav');
+        const { stdout } = await py('inspect_score.py', [midi, String(startTick), String(endTick), String(CONTEXT_SECONDS * TICKS_PER_SECOND)]);
+        await command('analysis.excerpt', 'ffmpeg', ['-v', 'error', '-nostdin', '-y', '-ss', String(audioOrigin), '-i', wav,
+          '-t', String(audioEnd - audioOrigin), '-ar', '24000', '-c:a', 'pcm_s16le', excerpt], 15_000);
+        const ref = await reference();
+        const prior = parent.assessments ?? [];
+        const assessment = await analyzeTake(analysisLlm, bounds, JSON.parse(stdout), await readFile(excerpt), {
+          audioOrigin, audioEnd,
+          before: surroundingMood(ref, prior, audioOrigin, start),
+          after: surroundingMood(ref, prior, end, Math.min(audioEnd, ref.duration_seconds)),
+        }, signal, (event, data) => log(event, { stage: 'analysis', ...data }));
+        const assessments = [...prior, assessment];
+        await writeFile(join(directory, 'trajectory.json'), JSON.stringify(assessments));
+        await log('edit.assessed', { assessment });
+        signal.throwIfAborted();
+        return { directory, midi, wav, assessments };
+      } catch (err) {
+        signal.throwIfAborted();
+        await log('analysis.failed', { error: errorDetails(err) });
+        const detail = err instanceof Error ? err.message : 'Unknown error.';
+        throw new AssessmentFailed({ directory, midi, wav }, `Mood analysis failed. The current take is unchanged. ${detail.slice(0, 240)}`);
+      } finally { analysisMs += performance.now() - analyzingAt; }
     } catch (err) {
-      await rm(directory, { recursive: true, force: true });
+      if (!(err instanceof AssessmentFailed)) await rm(directory, { recursive: true, force: true });
       audit.record(signal.aborted ? 'edit.aborted' : 'edit.failed', { ...ids, error: errorDetails(err) });
       if (err instanceof Error && ['AbortError', 'TimeoutError'].includes(err.name) && !signal.aborted) {
         throw new Error('The revision model timed out. Try again or paint a shorter range.');
       }
       throw err;
     } finally {
-      const timing = { modelMs: Math.round(modelMs), validationMs: Math.round(validationMs), renderMs: Math.round(renderMs) };
+      const timing = { modelMs: Math.round(modelMs), validationMs: Math.round(validationMs), renderMs: Math.round(renderMs), analysisMs: Math.round(analysisMs) };
       audit.record('edit.timings', { ...ids, ...timing });
-      console.info(`[revise ${requestId}] model ${timing.modelMs}ms · validate ${timing.validationMs}ms · render ${timing.renderMs}ms`);
+      console.info(`[revise ${requestId}] model ${timing.modelMs}ms · validate ${timing.validationMs}ms · render ${timing.renderMs}ms · analyze ${timing.analysisMs}ms`);
     }
   };
 
@@ -184,7 +218,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
     name: 'revise-api',
     configureServer(server) {
       const jobs = new ReviseJobs(baselineFiles, run);
-      audit.record('server.start', { model: llm.model, configured: Boolean(llm.key && llm.model) });
+      audit.record('server.start', { model: llm.model, analysisModel: analysisLlm.model, configured: Boolean(llm.key && llm.model) });
       server.httpServer?.once('close', () => {
         audit.record('server.close');
         void jobs.close().catch(console.error);
@@ -230,6 +264,8 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           if (method === 'POST' && resource === 'jobs' && path.length === 1) {
             const raw = await body(req, 4096, (data) => { requestBody = data; });
             if (!llm.key || !llm.model) throw new ReviseHttpError(503, 'Set LLM_API_KEY and LLM_MODEL in .env and restart the dev server.');
+            try { checkModel(llm.model); checkModel(analysisLlm.model); }
+            catch (err) { throw new ReviseHttpError(503, (err as Error).message); }
             await Promise.all([access(python), access(renderer), access(baselineFiles.midi)]).catch(() => {
               throw new ReviseHttpError(503, setup);
             });
@@ -238,6 +274,9 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
               throw new ReviseHttpError(503, 'Could not write the revision audit log. Check .revise/revise.log permissions.');
             });
             return json(202, jobs.submit(intent));
+          }
+          if (resource === 'jobs' && path.length === 4 && path[3] === 'retry-analysis' && method === 'POST' && validId(a) && validId(b)) {
+            return json(202, jobs.retryAnalysis(a, b));
           }
           if (resource === 'jobs' && path.length === 3 && validId(a) && validId(b)) {
             if (method === 'GET') return json(200, jobs.status(a, b));

@@ -1,19 +1,24 @@
 import { rm } from 'node:fs/promises';
-import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../model/revise';
+import { BASE_REVISION, REVISE_API, type AssessedSpan, type EditRequest, type EditStatus } from '../model/revise';
 
 export class ReviseHttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-export interface TakeFiles { midi: string; wav: string; directory?: string }
+export interface TakeFiles { midi: string; wav: string; directory?: string; assessments?: AssessedSpan[] }
+export type StagedTake = TakeFiles & { directory: string };
+export class AssessmentFailed extends Error {
+  constructor(readonly take: StagedTake, message: string) { super(message); }
+}
 export type RunEdit = (intent: EditRequest, parent: TakeFiles, signal: AbortSignal,
-  rendering: () => void) => Promise<TakeFiles>;
+  progress: (phase?: 'rendering' | 'analyzing') => void, staged?: StagedTake) => Promise<TakeFiles>;
 
 interface Job {
   intent: EditRequest;
   controller: AbortController;
   status: EditStatus;
   files?: TakeFiles;
+  staged?: StagedTake;
   done?: Promise<void>;
 }
 interface Session {
@@ -21,7 +26,7 @@ interface Session {
   jobs: Map<string, Job>;
   cancelled: Set<string>;
 }
-const running = (job: Job) => job.status.phase === 'revising' || job.status.phase === 'rendering';
+const running = (job: Job) => job.status.phase === 'revising' || job.status.phase === 'rendering' || job.status.phase === 'analyzing';
 const cleanup = async (files?: TakeFiles) => {
   if (files?.directory) await rm(files.directory, { recursive: true, force: true });
 };
@@ -50,29 +55,68 @@ export class ReviseJobs {
       if (JSON.stringify(existing.intent) !== JSON.stringify(intent)) throw new ReviseHttpError(409, 'Request ID already used for a different edit.');
       return existing.status;
     }
-    const parent = baseRevision === BASE_REVISION ? this.baseline : session.jobs.get(baseRevision)?.files;
-    if (!parent) throw new ReviseHttpError(409, 'That take is no longer available. Reload the video to start again.');
-    if ([...session.jobs.values()].some(running)) throw new ReviseHttpError(409, 'Finish or cancel the previous revision first.');
-    if (this.active >= 2) throw new ReviseHttpError(429, 'The renderer is busy. Try again in a moment.');
+    const parent = this.parent(session, baseRevision);
+    this.requireIdle(session);
     if (session.jobs.size >= 32) throw new ReviseHttpError(429, 'This session reached its edit limit. Load the video again to start fresh.');
     const job: Job = { intent, controller: new AbortController(), status: { phase: 'revising' } };
     session.jobs.set(requestId, job);
+    return this.start(job, parent);
+  }
+
+  retryAnalysis(sessionId: string, requestId: string) {
+    const session = this.sessions.get(sessionId);
+    const job = session?.jobs.get(requestId);
+    if (!session || session.closed || !job) throw new ReviseHttpError(404, 'Revision no longer available.');
+    if (job.status.phase === 'analyzing' || job.status.phase === 'ready') return job.status;
+    if (job.status.phase !== 'failed' || !job.staged) throw new ReviseHttpError(409, 'No rendered take to analyze.');
+    this.requireIdle(session);
+    const parent = this.parent(session, job.intent.baseRevision);
+    const staged = job.staged;
+    job.staged = undefined;
+    job.controller = new AbortController();
+    job.status = { phase: 'analyzing' };
+    return this.start(job, parent, staged);
+  }
+
+  private parent(session: Session, revision: string) {
+    const parent = revision === BASE_REVISION ? this.baseline : session.jobs.get(revision)?.files;
+    if (!parent) throw new ReviseHttpError(409, 'That take is no longer available. Reload the video to start again.');
+    return parent;
+  }
+
+  private requireIdle(session: Session) {
+    if ([...session.jobs.values()].some(running)) throw new ReviseHttpError(409, 'Finish or cancel the previous revision first.');
+    if (this.active >= 2) throw new ReviseHttpError(429, 'The revision service is busy. Try again in a moment.');
+  }
+
+  private start(job: Job, parent: TakeFiles, staged?: StagedTake) {
     this.active++;
-    job.done = this.execute(job, parent);
+    job.done = this.execute(job, parent, staged);
     return job.status;
   }
 
-  private async execute(job: Job, parent: TakeFiles) {
+  private async execute(job: Job, parent: TakeFiles, staged?: StagedTake) {
     try {
-      const files = await this.run(job.intent, parent, job.controller.signal, () => {
-        if (running(job)) job.status = { phase: 'rendering' };
-      });
-      if (!running(job)) { await cleanup(files); return; }
+      const files = await this.run(job.intent, parent, job.controller.signal, (phase = 'rendering') => {
+        if (running(job)) job.status = { phase };
+      }, staged);
+      const assessment = files.assessments?.at(-1);
+      if (!running(job) || !assessment) {
+        await cleanup(files);
+        if (running(job)) throw new Error('Revision did not produce an assessment.');
+        return;
+      }
       job.files = files;
       const { requestId, sessionId } = job.intent;
-      job.status = { phase: 'ready', revision: requestId, audioUrl: `${REVISE_API}/takes/${sessionId}/${requestId}.wav` };
+      job.status = { phase: 'ready', revision: requestId, audioUrl: `${REVISE_API}/takes/${sessionId}/${requestId}.wav`, assessment };
     } catch (err) {
-      if (running(job)) job.status = { phase: 'failed', error: err instanceof Error ? err.message : 'Revision failed.' };
+      if (err instanceof AssessmentFailed) {
+        if (!running(job)) await cleanup(err.take);
+        else {
+          job.staged = err.take;
+          job.status = { phase: 'failed', error: err.message, retryAnalysis: true };
+        }
+      } else if (running(job)) job.status = { phase: 'failed', error: err instanceof Error ? err.message : 'Revision failed.' };
     } finally {
       this.active--;
     }
@@ -111,7 +155,7 @@ export class ReviseJobs {
     await Promise.all(jobs.map((job) => job.done));
     session.jobs.clear();
     session.cancelled.clear();
-    await Promise.all(jobs.map((job) => cleanup(job.files)));
+    await Promise.all(jobs.map((job) => cleanup(job.files ?? job.staged)));
   }
 
   async close() {

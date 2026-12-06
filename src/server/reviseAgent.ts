@@ -1,6 +1,5 @@
 import type { EditRequest } from '../model/revise';
-import type { LlmEnv } from './placeMood';
-import { errorDetails } from './reviseAudit';
+import { BadLlmReply, outputText, structuredLlm, type LlmEnv } from './structuredLlm';
 
 export interface ScoreContext {
   ppq: number;
@@ -26,7 +25,7 @@ export function buildEditPrompt(intent: EditRequest, score: ScoreContext, refere
 }
 
 export function readEditReply(reply: unknown, ids: string[]): Record<string, string> {
-  const content = (reply as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
+  const content = outputText(reply);
   if (typeof content !== 'string' || content.length > 40_000) throw new InvalidPatch('The agent gave no usable JSON patch.');
   let raw: { tracks?: unknown };
   try { raw = JSON.parse(content); }
@@ -50,50 +49,19 @@ export function readEditReply(reply: unknown, ids: string[]): Record<string, str
 export async function proposeEdit(env: LlmEnv, intent: EditRequest, score: ScoreContext, reference: unknown,
   signal: AbortSignal, log: (event: string, data: object) => Promise<void>, repair?: string) {
   const ids = score.tracks.map((track) => track.id);
-  const endpoint = new URL(`${env.baseUrl.replace(/\/$/, '')}/chat/completions`);
-  const payload = {
-    model: env.model,
-    messages: buildEditPrompt(intent, score, reference, repair),
-    response_format: { type: 'json_schema', json_schema: { name: 'score_patch', strict: true, schema: {
-      type: 'object', additionalProperties: false, required: ['tracks'], properties: { tracks: {
-        type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'body'], properties: {
-          id: { type: 'string', enum: ids }, body: { type: 'string' },
-        } },
+  const schema = {
+    type: 'object', additionalProperties: false, required: ['tracks'], properties: { tracks: {
+      type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'body'], properties: {
+        id: { type: 'string', enum: ids }, body: { type: 'string' },
       } },
-    } } },
+    } },
   };
-  // Keep the full payload and exact returned body, including rejected and repair attempts.
-  // No authorization headers or provider credentials belong in this record.
-  await log('llm.request', { method: 'POST', url: endpoint.origin + endpoint.pathname, payload });
-  let response: Response;
-  let raw = '';
-  const at = performance.now();
   try {
-    response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.key}` },
-      signal: AbortSignal.any([signal, AbortSignal.timeout(55_000)]),
-      body: JSON.stringify(payload),
-    });
-    const reader = response.body?.getReader();
-    if (reader) {
-      const decoder = new TextDecoder();
-      for (;;) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        raw += decoder.decode(chunk.value, { stream: true });
-      }
-      raw += decoder.decode();
-    }
+    const reply = await structuredLlm(env, buildEditPrompt(intent, score, reference, repair), 'score_patch', schema,
+      { signal, timeout: 55_000, log });
+    return readEditReply(reply, ids);
   } catch (err) {
-    await log('llm.transport_error', { elapsedMs: Math.round(performance.now() - at), rawPartial: raw, error: errorDetails(err) });
+    if (err instanceof BadLlmReply) throw new InvalidPatch(err.message);
     throw err;
   }
-  await log('llm.response', { status: response.status, elapsedMs: Math.round(performance.now() - at),
-    contentType: response.headers.get('content-type'), providerRequestId: response.headers.get('x-request-id'), raw });
-  if (!response.ok) throw new Error(`The revision model returned HTTP ${response.status}. Check LLM settings and access.`);
-  let reply: unknown;
-  try { reply = JSON.parse(raw); }
-  catch { throw new InvalidPatch('The provider response was not valid JSON.'); }
-  return readEditReply(reply, ids);
 }

@@ -1,4 +1,4 @@
-import { REVISE_API, type EditRequest, type EditStatus } from '../model/revise';
+import { AnalysisRetryError, REVISE_API, type EditRequest, type EditStatus } from '../model/revise';
 import { reviseAuditHeaders } from './reviseAuditClient';
 
 const job = (intent: EditRequest) => `${REVISE_API}/jobs/${intent.sessionId}/${intent.requestId}`;
@@ -15,26 +15,35 @@ async function status(res: Response): Promise<EditStatus> {
   return json;
 }
 
-export async function requestRevision(intent: EditRequest, signal: AbortSignal, onProgress: (status: EditStatus) => void) {
-  signal = AbortSignal.any([signal, AbortSignal.timeout(220_000)]);
+export async function requestRevision(intent: EditRequest, signal: AbortSignal, onProgress: (status: EditStatus) => void, analysisRetry = false) {
+  signal = AbortSignal.any([signal, AbortSignal.timeout(360_000)]);
   const send = () => fetch(`${REVISE_API}/jobs`, {
     method: 'POST',
     headers: { ...reviseAuditHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify(intent),
     signal,
   });
-  let result = await status(await send().catch(() => send())); // Same request ID if the POST response was lost.
-  while (result.phase === 'revising' || result.phase === 'rendering') {
+  const get = () => fetch(job(intent), { headers: reviseAuditHeaders(), signal });
+  const start = analysisRetry
+    ? fetch(`${job(intent)}/retry-analysis`, { method: 'POST', headers: reviseAuditHeaders(), signal }).catch(get)
+    : send().catch(send); // Same request ID if the POST response was lost.
+  let result = await status(await start);
+  while (result.phase === 'revising' || result.phase === 'rendering' || result.phase === 'analyzing') {
     onProgress(result);
-    await wait(450, signal);
-    result = await status(await fetch(job(intent), { headers: reviseAuditHeaders(), signal }));
+    await wait(600, signal);
+    result = await status(await get());
   }
-  if (result.phase === 'failed') throw new Error(result.error);
+  if (result.phase === 'failed') {
+    if (result.retryAnalysis) throw new AnalysisRetryError(result.error);
+    throw new Error(result.error);
+  }
   if (result.phase !== 'ready') throw new Error('Revision cancelled or unavailable.');
   if (result.revision !== intent.requestId || result.audioUrl !== `${REVISE_API}/takes/${intent.sessionId}/${intent.requestId}.wav`) {
     throw new Error('The revision response did not match this paint stroke.');
   }
-  return result.audioUrl;
+  if (result.assessment?.startTick !== intent.startTick || result.assessment.endTick !== intent.endTick
+    || !result.assessment.keyframes?.length) throw new Error('This take did not include the assessed trajectory.');
+  return result;
 }
 
 export const cancelRevision = (intent: EditRequest) => {

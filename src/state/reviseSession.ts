@@ -1,22 +1,24 @@
-import { BASE_REVISION, type EditRequest, type EditStatus, type Paint } from '../model/revise';
+import { AnalysisRetryError, BASE_REVISION, type AssessedSpan, type EditRequest, type EditStatus, type Paint, type ReadyTake } from '../model/revise';
 
 interface Take<Audio> {
   revision: string;
   audio: Audio;
   paints: Paint[];
+  assessments: AssessedSpan[];
 }
-export type EditPhase = 'revising' | 'rendering' | 'loading';
+export type EditPhase = 'revising' | 'rendering' | 'analyzing' | 'loading';
 interface Pending { paint: Paint; phase: EditPhase }
 export interface ReviseView {
   paints: Paint[];
   revision: string;
+  assessments: AssessedSpan[];
   pending?: Pending;
-  failure?: { paint: Paint; error: string; requestId: string };
+  failure?: { paint: Paint; error: string; requestId: string; retryAnalysis?: true };
   canUndo: boolean;
   canRedo: boolean;
 }
 interface Ports<Audio> {
-  request(intent: EditRequest, signal: AbortSignal, onProgress: (status: EditStatus) => void): Promise<string>;
+  request(intent: EditRequest, signal: AbortSignal, onProgress: (status: EditStatus) => void, analysisRetry?: boolean): Promise<ReadyTake>;
   prepare(url: string, signal: AbortSignal): Promise<Audio>;
   select(audio: Audio): void;
   discard(audio: Audio): void;
@@ -35,15 +37,15 @@ export class ReviseSession<Audio> {
   private listeners = new Set<() => void>();
 
   constructor(baseline: Audio, private ports: Ports<Audio>) {
-    this.stack = [{ revision: BASE_REVISION, audio: baseline, paints: [] }];
+    this.stack = [{ revision: BASE_REVISION, audio: baseline, paints: [], assessments: [] }];
     this.view = this.snapshot();
     ports.select(baseline);
   }
 
   private get active() { return this.stack[this.index]; }
   private snapshot(pending?: Pending, failure?: ReviseView['failure']): ReviseView {
-    const { revision, paints } = this.active;
-    return { revision, paints, pending, failure, canUndo: this.index > 0, canRedo: this.index < this.stack.length - 1 };
+    const { revision, paints, assessments } = this.active;
+    return { revision, paints, assessments, pending, failure, canUndo: this.index > 0, canRedo: this.index < this.stack.length - 1 };
   }
   getSnapshot = () => this.view;
   auditContext = () => ({ sessionId: this.sessionId, revision: this.active.revision, pending: this.view.pending?.phase,
@@ -57,31 +59,32 @@ export class ReviseSession<Audio> {
     this.listeners.forEach((listener) => listener());
   }
 
-  submit = async (paint: Paint, source: { strokeId?: string; retryOf?: string } = {}) => {
+  submit = async (paint: Paint, source: { strokeId?: string; retryOf?: string; analysisRetryOf?: string } = {}) => {
     if (this.inflight || paint.startTick >= paint.endTick) {
       this.ports.audit?.('edit.not_submitted', { paint, source, busy: !!this.inflight });
       return;
     }
-    const intent = { ...paint, sessionId: this.sessionId, requestId: crypto.randomUUID(), baseRevision: this.active.revision };
+    const intent = { ...paint, sessionId: this.sessionId, requestId: source.analysisRetryOf ?? crypto.randomUUID(), baseRevision: this.active.revision };
     const abort = new AbortController();
     const flight = { intent, abort };
     this.inflight = flight;
-    this.publish({ paint, phase: 'revising' });
-    this.ports.audit?.('edit.submit', { intent, source });
+    this.publish({ paint, phase: source.analysisRetryOf ? 'analyzing' : 'revising' });
+    this.ports.audit?.(source.analysisRetryOf ? 'edit.retry_analysis' : 'edit.submit', { intent, source });
     try {
-      const audioUrl = await this.ports.request(intent, abort.signal, (status) => {
-        if (this.inflight === flight && status.phase === 'rendering' && this.view.pending?.phase !== 'rendering') {
-          this.publish({ paint, phase: 'rendering' });
-          this.ports.audit?.('edit.rendering', { intent });
+      const { audioUrl, assessment } = await this.ports.request(intent, abort.signal, ({ phase }) => {
+        if (this.inflight === flight && (phase === 'rendering' || phase === 'analyzing') && this.view.pending?.phase !== phase) {
+          this.publish({ paint, phase });
+          this.ports.audit?.(`edit.${phase}`, { intent });
         }
-      });
+      }, !!source.analysisRetryOf);
       if (this.inflight !== flight) return;
       this.publish({ paint, phase: 'loading' });
       this.ports.audit?.('edit.loading', { intent, audioUrl });
       const audio = await this.ports.prepare(audioUrl, abort.signal);
       if (this.inflight !== flight) { this.ports.discard(audio); return; }
       this.ports.select(audio);
-      const take = { audio, revision: intent.requestId, paints: [...this.active.paints, paint] };
+      const take = { audio, revision: intent.requestId, paints: [...this.active.paints, paint],
+        assessments: [...this.active.assessments, assessment] };
       const dropped = this.stack.splice(this.index + 1);
       this.stack.push(take);
       this.index++;
@@ -92,9 +95,10 @@ export class ReviseSession<Audio> {
     } catch (err) {
       if (this.inflight !== flight) return;
       this.inflight = undefined;
-      this.ports.cancel(intent);
+      const retryAnalysis = err instanceof AnalysisRetryError;
+      if (!retryAnalysis) this.ports.cancel(intent);
       const error = err instanceof Error ? err.message : 'Revision failed.';
-      this.publish(undefined, { paint, error, requestId: intent.requestId });
+      this.publish(undefined, { paint, error, requestId: intent.requestId, ...(retryAnalysis ? { retryAnalysis: true } : {}) });
       this.ports.audit?.('edit.failed', { intent, error });
     }
   };
@@ -110,7 +114,9 @@ export class ReviseSession<Audio> {
 
   cancel = (source = 'cancel button') => { this.abort(source); this.publish(); };
   retry = () => {
-    if (this.view.failure) void this.submit(this.view.failure.paint, { retryOf: this.view.failure.requestId });
+    const failure = this.view.failure;
+    if (failure) void this.submit(failure.paint, failure.retryAnalysis
+      ? { analysisRetryOf: failure.requestId } : { retryOf: failure.requestId });
   };
 
   step = (dir: -1 | 1, source = 'button') => {

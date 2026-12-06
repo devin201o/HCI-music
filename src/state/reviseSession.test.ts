@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { EditRequest, EditStatus, Paint } from '../model/revise';
+import type { EditRequest, EditStatus, Paint, ReadyTake } from '../model/revise';
 import { ReviseSession } from './reviseSession';
 
 function deferred<T>() {
@@ -10,8 +10,12 @@ function deferred<T>() {
 }
 const paint: Paint = { startTick: 240000, endTick: 252480, target: { v: -0.1, a: -0.7, t: 0.72 } };
 
+const assessment = { startTick: paint.startTick, endTick: paint.endTick,
+  keyframes: [{ time_seconds: 250, valence: 0.25, arousal: -0.25, tension: 0.5 }] };
+const ready = (audioUrl: string): ReadyTake => ({ phase: 'ready', revision: 'fixture', audioUrl, assessment });
+
 function setup() {
-  const proposal = deferred<string>(), prepared = deferred<string>();
+  const proposal = deferred<ReadyTake>(), prepared = deferred<string>();
   const ports = {
     request: vi.fn((_intent: EditRequest, _signal: AbortSignal, progress: (status: EditStatus) => void) => {
       progress({ phase: 'rendering' });
@@ -35,13 +39,13 @@ describe('Revise session', () => {
     expect(ports.request).toHaveBeenCalledTimes(1);
     expect(session.getSnapshot().pending?.phase).toBe('rendering');
     expect(session.getSnapshot().paints).toEqual([]);
-    proposal.resolve('candidate.wav');
+    proposal.resolve(ready('candidate.wav'));
     await Promise.resolve();
     expect(session.getSnapshot().pending?.phase).toBe('loading');
     expect(ports.select.mock.calls).toEqual([['baseline.wav']]);
     prepared.resolve('candidate.wav');
     await editing;
-    expect(session.getSnapshot()).toMatchObject({ paints: [paint], canUndo: true, canRedo: false });
+    expect(session.getSnapshot()).toMatchObject({ paints: [paint], assessments: [assessment], canUndo: true, canRedo: false });
     session.step(-1);
     expect(ports.select).toHaveBeenLastCalledWith('baseline.wav');
     expect(session.getSnapshot().paints).toEqual([]);
@@ -54,7 +58,7 @@ describe('Revise session', () => {
   it('does not apply a late take after cancel, even during audio preparation', async () => {
     const { session, ports, proposal, prepared } = setup();
     const editing = session.submit(paint);
-    proposal.resolve('candidate.wav');
+    proposal.resolve(ready('candidate.wav'));
     await Promise.resolve();
     session.cancel();
     prepared.resolve('candidate.wav');
@@ -84,7 +88,7 @@ describe('Revise session', () => {
 
   it('parents edits on the selected take, drops the redo branch, and resets on video replacement', async () => {
     const { session, ports, proposal, prepared } = setup();
-    proposal.resolve('url');
+    proposal.resolve(ready('url'));
     prepared.resolve('take-A');
     await session.submit(paint);
     const first = ports.request.mock.calls[0][0];

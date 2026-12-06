@@ -213,7 +213,7 @@ export function Timeline({ readOnly = false, paintLane, trajectoryView }: {
         )}
         <div className="tl-head intensity-head" style={{ height: INTENSITY_H }}>
           <span className="head-title" title={doc.moodTrajectory ? 'Color: mood. Dashed line: tension.' : undefined}>{trajectoryView ? 'Mood trajectory' : 'Intensity'}</span>
-          {readOnly && <span className="dim small">{trajectoryView?.applied.length && !trajectoryView.showReference ? 'applied mood targets' : 'mood reference'} · dashed line: tension</span>}
+          {readOnly && <span className="dim small">{trajectoryView?.applied.length && !trajectoryView.showReference ? 'assessed mood' : 'mood reference'} · dashed line: tension</span>}
           {!readOnly && LAYER_ORDER.map((l) => (
             <span key={l} className="threshold-label" style={{ top: intensityY(LAYERS[l].threshold) - 13 }}>
               + {LAYERS[l].label.toLowerCase()} <b>{LAYERS[l].threshold.toFixed(1)}</b>

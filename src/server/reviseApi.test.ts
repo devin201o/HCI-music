@@ -11,7 +11,9 @@ const intent: EditRequest = {
   startTick: 240000, endTick: 252480, target: { v: -0.05, a: -0.45, t: 0.65 },
 };
 const baseline = { midi: '/base.mid', wav: '/base.wav' };
-const candidate = { midi: '/candidate.mid', wav: '/candidate.wav' };
+const candidate = { midi: '/candidate.mid', wav: '/candidate.wav', assessments: [{
+  startTick: 240000, endTick: 252480, keyframes: [{ time_seconds: 250, valence: 0, arousal: 0, tension: 0.5 }],
+}] };
 const next = '33333333-3333-4333-8333-333333333333';
 
 describe('paint request and reply contracts', () => {

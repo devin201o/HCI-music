@@ -37,17 +37,17 @@ This renders the MIDI once into `public/wizard/score.wav` and copies the traject
 
 ## Paint to revise
 
-Open **`/?mode=revise`** in the Vite dev server. Upload an MP4, choose a point on the mood wheel and set its tension. Drag across the **Paint Mood** row and release. The agent edits that span of the **current** score. You can keep watching or seek during revision and rendering; the take switches at the current video time when the new audio is ready. Only then does its mood target recolor the passage and update the dashed tension trace. **Show reference** compares the original trajectory without changing playback. **Cancel** or **Esc** discards a pending edit. **Undo** and **Redo** switch between stored takes without another model call. Replacing the video starts from the original take.
+Open **`/?mode=revise`** in the Vite dev server. Upload an MP4, choose a point on the mood wheel and set its tension. Drag across the **Paint Mood** row and release. The agent edits that span of the **current** score. You can keep watching or seek during revision and rendering; the take switches at the current video time when the new audio is ready. Gemini assesses the rendered passage first, using the revised notes, a short WAV excerpt, and the parent take’s assessed mood on either side. The assessed color and dashed tension trace switch with the audio. **Show reference** compares the original without changing playback. **Cancel** or **Esc** discards a pending edit. **Undo** and **Redo** switch between stored takes without another model call. Replacing the video starts from the original take.
 
 ```sh
-# Requires Node, pnpm, uv, composition.mid and trajectory.json.
+# Requires Node, pnpm, uv, ffmpeg, composition.mid and trajectory.json.
 # If text-to-midi/ is absent, see scripts/revise/README.md for the pinned converter.
 pnpm prepare:revise
-cp -n .env.example .env  # set LLM_API_KEY, LLM_MODEL and optionally LLM_BASE_URL
+cp -n .env.example .env  # configure the gateway and API key
 pnpm dev
 ```
 
-Use an OpenAI-compatible model that supports JSON Schema structured output. The dev server sends the mood coordinates, nearby symbolic notes, and reference descriptions to the model; the video stays in the browser. Only validated patches are rendered. The original score and Wizard assets are never overwritten. Revise takes are local to the current video session and don't survive a server restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
+The dev server sends the target and symbolic score to `chatgpt/gpt-6.1-terra`. It sends a rendered audio excerpt, revised notes, and neighboring mood assessments (but **not** the target) to `openrouter/google/gemini-4-hydrogen`. The video stays in the browser. Only validated patches are rendered, and **Retry analysis** reuses the rendered audio without another edit call. The original score and Wizard assets are never overwritten. Revise takes are local to the current video session and don't survive a server restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
 
 ### Revise audit log
 

@@ -65,7 +65,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
   const latest = view.paints.at(-1);
   const shown = draft ?? pending?.paint ?? view.failure?.paint ?? latest;
   const status = draft ? 'Release to revise' : pending ? {
-    revising: 'Revising…', rendering: 'Rendering…', loading: 'Loading take…',
+    revising: 'Revising…', rendering: 'Rendering…', analyzing: 'Analyzing mood…', loading: 'Loading take…',
   }[pending.phase] : view.failure ? 'Revision failed' : latest ? `Take ${view.paints.length + 1} active` : 'Original take active';
 
   return (
@@ -89,7 +89,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
           <div>
             <div role="status" aria-live={draft ? 'off' : 'polite'} aria-atomic="true">
               <b>{status}</b>{shown && <> <span className="revise-swatch" style={{ background: wheelColor(shown.target.v, shown.target.a) }} />
-                <span className="revise-time">{paintLabel(shown)}</span> <span className="dim">· tension {shown.target.t.toFixed(2)}</span></>}
+                <span className="revise-time">{paintLabel(shown)}</span> <span className="dim">· target tension {shown.target.t.toFixed(2)}</span></>}
             </div>
             <div className="dim revise-detail">
               {pending ? 'You can keep watching or seek in the current take.' : view.failure && !draft ? <>
@@ -106,12 +106,12 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
               auditRevise('trajectory.show_reference', { showReference: !showReference });
               setShowReference(!showReference);
             }}>Show reference</button>
-          {pending ? <button onClick={() => session.cancel()}>Cancel</button> : view.failure && <button onClick={session.retry}>Retry</button>}
+          {pending ? <button onClick={() => session.cancel()}>Cancel</button> : view.failure && <button onClick={session.retry}>{view.failure.retryAnalysis ? 'Retry analysis' : 'Retry'}</button>}
           <button disabled={!view.canUndo} onClick={() => session.step(-1)}>Undo</button>
           <button disabled={!view.canRedo} onClick={() => session.step(1)}>Redo</button>
         </div>
       </section>
-      <Timeline readOnly trajectoryView={{ applied: view.paints, preview: draft ?? pending?.paint, showReference }} paintLane={(lane) => (
+      <Timeline readOnly trajectoryView={{ applied: view.assessments, preview: draft ?? pending?.paint, showReference }} paintLane={(lane) => (
         <PaintLane key={`${video}:${view.revision}`} {...lane} view={view} limit={limit} target={target}
           draft={draft} onDraft={setDraft} onSubmit={(paint, strokeId) => void session.submit(paint, { strokeId })} />
       )} />

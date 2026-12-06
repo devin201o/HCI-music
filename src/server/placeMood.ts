@@ -8,16 +8,11 @@ import { MOOD_POINTS } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
 import { lookupMoodWord } from '../config/moodWords';
 import { clamp } from '../model/types';
+import { outputText, structuredLlm, type LlmEnv } from './structuredLlm';
 
 export interface PlacedMood extends MoodPoint {
   name: string;
   reason: string;
-}
-
-export interface LlmEnv {
-  key: string;
-  baseUrl: string;
-  model: string;
 }
 
 const EXAMPLES = ['nostalgic', 'dreamy', 'grief', 'eerie', 'angry', 'playful', 'determined', 'mysterious'];
@@ -63,7 +58,7 @@ export function buildRequest(text: string, model: string) {
 
 /** Read a chat-completions reply into a clamped point. Throws a readable Error if it is not one. */
 export function parseReply(reply: unknown, fallbackName: string): PlacedMood {
-  const content = (reply as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
+  const content = outputText(reply);
   if (typeof content !== 'string') throw new Error('The model sent no answer.');
   let raw: Record<string, unknown>;
   try {
@@ -90,12 +85,6 @@ export function parseReply(reply: unknown, fallbackName: string): PlacedMood {
 }
 
 export async function placeMood(text: string, env: LlmEnv): Promise<PlacedMood> {
-  const res = await fetch(`${env.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.key}` },
-    body: JSON.stringify(buildRequest(text, env.model)),
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new Error(`LLM request failed (${res.status}).`);
-  return parseReply(await res.json(), text.trim().slice(0, 24));
+  const reply = await structuredLlm(env, buildRequest(text, env.model).messages, 'mood_point', SCHEMA, { timeout: 10_000 });
+  return parseReply(reply, text.trim().slice(0, 24));
 }

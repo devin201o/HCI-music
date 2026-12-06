@@ -1,13 +1,13 @@
 import { useId, useMemo } from 'react';
-import { paintLabel, TICKS_PER_SECOND, type Paint } from '../../model/revise';
+import { TICKS_PER_SECOND, type AssessedSpan, type Paint } from '../../model/revise';
 import type { MoodTrajectory } from '../../model/trajectory';
-import { trajectoryStops, wheelColor } from '../moodPalette';
+import { trajectoryStops } from '../moodPalette';
 import type { LaneProps } from './drag';
 import { formatTime } from './drag';
 import { INTENSITY_H } from './geometry';
 
 export interface TrajectoryView {
-  applied: readonly Paint[];
+  applied: readonly AssessedSpan[];
   preview?: Paint;
   showReference: boolean;
 }
@@ -31,7 +31,7 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
 
   return (
     <g className="trajectory-layer" aria-label={applied.length
-      ? 'Mood trajectory with applied mood targets. Color shows valence and arousal; the dashed line shows tension.'
+      ? 'Mood trajectory assessed from the rendered take. Color shows valence and arousal; the dashed line shows tension.'
       : 'Mood reference: color shows valence and arousal; the dashed line shows tension.'}>
       <defs>
         <linearGradient id={gradient}>
@@ -58,15 +58,40 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
           </g>
         );
       })}
-      {/* In overlaps the most recently committed target covers the older target. */}
-      {applied.map((paint, i) => {
-        const left = xAt(paint.startTick), right = xAt(paint.endTick);
-        const { v, a, t } = paint.target;
+      {/* Opaque spans preserve the parent outside the edit, including discontinuities at the edges. */}
+      {applied.map(({ startTick, endTick, keyframes, limitations }, i) => {
+        const start = startTick / TICKS_PER_SECOND, end = endTick / TICKS_PER_SECOND;
+        const left = start * px, right = end * px;
+        const id = `${gradient}-assessment-${i}`;
+        const colors = trajectoryStops(keyframes);
+        const assessedTension = keyframes.map((frame) => `${frame.time_seconds * px},${y(frame.tension)}`);
+        assessedTension.push(`${right},${y(keyframes.at(-1)!.tension)}`);
         return (
           <g key={i} className="trajectory-applied">
-            <title>{`Applied mood target · ${paintLabel(paint)} — V ${v.toFixed(2)} · A ${a.toFixed(2)} · T ${t.toFixed(2)}`}</title>
-            <rect x={left} width={right - left} height={INTENSITY_H} fill={wheelColor(v, a)} />
-            <line className="trajectory-tension" x1={left} x2={right} y1={y(t)} y2={y(t)} />
+            <defs>
+              <linearGradient id={id}>
+                {colors.map((stop, j) => <stop key={j} offset={(stop.time - start) / (end - start)} stopColor={stop.color} />)}
+                <stop offset={1} stopColor={colors.at(-1)!.color} />
+              </linearGradient>
+            </defs>
+            <rect x={left} width={right - left} height={INTENSITY_H} fill={`url(#${id})`} />
+            <polyline className="trajectory-tension" points={assessedTension.join(' ')} />
+            {keyframes.map((frame, j) => {
+              const before = j === 0 ? start : (keyframes[j - 1].time_seconds + frame.time_seconds) / 2;
+              const after = j === keyframes.length - 1 ? end : (frame.time_seconds + keyframes[j + 1].time_seconds) / 2;
+              const uncertain = frame.uncertain_axes?.join(', ');
+              return (
+                <g key={frame.time_seconds}>
+                  {uncertain && <circle className="trajectory-uncertain" cx={frame.time_seconds * px} cy={4} r={1.5} />}
+                  <rect x={before * px} width={(after - before) * px} height={INTENSITY_H} fill="transparent">
+                    <title>{[
+                      `Estimated mood · ${formatTime(frame.time_seconds)} — V ${frame.valence} · A ${frame.arousal} · T ${frame.tension}`,
+                      frame.description, frame.musical_evidence, uncertain && `Uncertain: ${uncertain}`, ...(limitations ?? []),
+                    ].filter(Boolean).join('\n')}</title>
+                  </rect>
+                </g>
+              );
+            })}
           </g>
         );
       })}

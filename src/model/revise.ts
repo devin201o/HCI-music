@@ -1,5 +1,6 @@
 import type { MoodPoint } from '../config/moodSpace';
 import { clamp } from './types';
+import type { MoodFrame } from './trajectory';
 
 export const REVISE_API = '/api/revise';
 export const TICKS_PER_SECOND = 960; // 120 BPM at 480 PPQ
@@ -19,10 +20,18 @@ export interface EditRequest extends Paint {
   requestId: string;
   baseRevision: string;
 }
+export interface AssessedSpan {
+  startTick: number;
+  endTick: number;
+  keyframes: MoodFrame[];
+  limitations?: string[];
+}
+export interface ReadyTake { phase: 'ready'; revision: string; audioUrl: string; assessment: AssessedSpan }
+export class AnalysisRetryError extends Error {}
 export type EditStatus =
-  | { phase: 'revising' | 'rendering' }
-  | { phase: 'ready'; revision: string; audioUrl: string }
-  | { phase: 'failed'; error: string }
+  | { phase: 'revising' | 'rendering' | 'analyzing' }
+  | ReadyTake
+  | { phase: 'failed'; error: string; retryAnalysis?: true }
   | { phase: 'cancelled' };
 
 export function paintBounds(anchorSec: number, endSec: number, limitSec: number) {
