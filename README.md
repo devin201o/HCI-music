@@ -68,6 +68,8 @@ All of these live in one file, [`src/config/mappings.ts`](src/config/mappings.ts
 
 ### Mood
 
+Open **+ Mood** to place a word or scene, or drag on the color wheel. Valence increases to the right and arousal increases upwards. Hue marks direction; saturation increases from a neutral center to the strongest mood in that direction. The coordinate sliders also work with the keyboard. Tension (settled → unsettled) is a separate control, not brightness. The wheel does not change the timeline intensity curve.
+
 | Mood | Scale | Feel | Sound |
 |---|---|---|---|
 | Calm | C major pentatonic | sparse, long notes, chords change every 2 bars | soft sine and triangle, slow attack |
@@ -78,6 +80,10 @@ All of these live in one file, [`src/config/mappings.ts`](src/config/mappings.ts
 
 Mood changes scale, chords, timbre and pattern. It never changes tempo; there
 is one global tempo (60 to 180 bpm, default 110).
+
+### Mood reference
+
+Choose **Mood reference** in the top bar to paste trajectory JSON or try the included cartoon example. The import expects `duration_seconds` and a `keyframes` array with increasing `time_seconds`, `valence`, `arousal`, and `tension`. The reference uses wheel colors as the Intensity lane background, a dashed tension line near the bottom, and dots for keyframes with uncertain axes. Hover in the lane for frame details. It is saved with the project but never changes the generated music. Without a video, importing a longer reference extends the timeline; with video, timestamps stay aligned to the clip without rescaling.
 
 ### Markers
 

@@ -1,20 +1,12 @@
 import { useRef, useState } from 'react';
-import { customMoodId, moodAt, moodConfig, moodPoint } from '../config/moodSpace';
+import { customMoodId, moodAt } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
 import { lookupMoodWord } from '../config/moodWords';
 import type { PlacedMood } from '../server/placeMood';
-import { MOOD_NAMES } from '../model/types';
+import { MoodWheel } from './MoodWheel';
 import type { Mood } from '../model/types';
 import { useStore } from '../state/store';
 
-const SIZE = 240;
-const toX = (v: number) => ((v + 1) / 2) * SIZE;
-const toY = (a: number) => ((1 - a) / 2) * SIZE;
-
-/**
- * Make a custom mood: type a word to place it, or click/drag on the pad (valence across, arousal up)
- * and set tension. The preview shows which ingredients that point picks.
- */
 export function MoodSpace({ customs }: { customs: Mood[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState('');
@@ -26,13 +18,6 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
   const [placed, setPlaced] = useState({ label: '', reason: '' });
   const preview = moodAt(point);
   const label = placed.label || name.trim().slice(0, 24);
-
-  const place = (e: React.PointerEvent<SVGSVGElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const v = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-    const a = Math.max(-1, Math.min(1, 1 - ((e.clientY - r.top) / r.height) * 2));
-    setPoint((p) => ({ ...p, v, a }));
-  };
 
   // Ask the LLM (dev server, see vite.config.ts); without a key or on any failure, use the word list.
   const find = async () => {
@@ -67,23 +52,6 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
     dialog.current?.close();
   };
 
-  const dot = (mood: Mood, key: string) => {
-    const p = moodPoint(mood);
-    const cfg = moodConfig(mood);
-    return (
-      <g key={key}>
-        <circle cx={toX(p.v)} cy={toY(p.a)} r={5} fill={cfg.color} />
-        <text
-          x={toX(p.v) + (p.v > 0.3 ? -7 : 7)}
-          y={toY(p.a) + 4}
-          textAnchor={p.v > 0.3 ? 'end' : 'start'}
-          className="ms-label"
-        >
-          {cfg.label}
-        </text>
-      </g>
-    );
-  };
 
   return (
     <>
@@ -93,6 +61,7 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
       <dialog
         ref={dialog}
         className="mood-space"
+        aria-label="Create a mood"
         onClick={(e) => {
           // the backdrop and the dialog's own padding both report the dialog as target: close only outside its box
           const r = e.currentTarget.getBoundingClientRect();
@@ -100,6 +69,7 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
           if (e.target === e.currentTarget && outside) e.currentTarget.close();
         }}
       >
+        <h2>Mood wheel</h2>
         <form method="dialog" className="ms-row" onSubmit={(e) => { e.preventDefault(); find(); }}>
           <input
             value={name}
@@ -110,39 +80,25 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
           <button type="submit" disabled={busy}>{busy ? 'Placing…' : 'Find'}</button>
         </form>
         {llmError && <p className="ms-note">LLM not used ({llmError}), so the word list was used.</p>}
-        {unknown && <p className="ms-note">Could not place that. Place it on the pad instead.</p>}
+        {unknown && <p className="ms-note">Could not place that. Place it on the wheel instead.</p>}
         {placed.reason && <p className="ms-note">{placed.reason}</p>}
 
-        <svg
-          width={SIZE}
-          height={SIZE}
-          className="ms-pad"
-          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); place(e); }}
-          onPointerMove={(e) => e.buttons && place(e)}
-        >
-          <line x1={SIZE / 2} y1={0} x2={SIZE / 2} y2={SIZE} className="ms-axis" />
-          <line x1={0} y1={SIZE / 2} x2={SIZE} y2={SIZE / 2} className="ms-axis" />
-          <text x={4} y={SIZE / 2 - 4} className="ms-axis-label">sad</text>
-          <text x={SIZE - 4} y={SIZE / 2 - 4} textAnchor="end" className="ms-axis-label">happy</text>
-          <text x={SIZE / 2 + 4} y={12} className="ms-axis-label">energetic</text>
-          <text x={SIZE / 2 + 4} y={SIZE - 4} className="ms-axis-label">still</text>
-          {MOOD_NAMES.map((m) => dot(m, m))}
-          {customs.map((m) => dot(m, m))}
-          <circle cx={toX(point.v)} cy={toY(point.a)} r={8} fill="none" stroke="var(--text)" strokeWidth={2} />
-        </svg>
+        <MoodWheel point={point} customs={customs} onChange={(plane) => setPoint((p) => ({ ...p, ...plane }))} />
 
-        <label className="ms-row">
-          <span>settled</span>
+        <label className="ms-coordinate ms-tension">
+          <span>Tension</span>
           <input
             type="range"
             min={0}
             max={1}
-            step={0.05}
+            step={0.01}
+            aria-label="Tension: settled to unsettled"
             value={point.t}
             onChange={(e) => setPoint((p) => ({ ...p, t: Number(e.target.value) }))}
           />
-          <span>unsettled</span>
+          <span>{point.t.toFixed(2)}</span>
         </label>
+        <p className="ms-note">Settled → unsettled. Timeline intensity is independent.</p>
 
         <p className="ms-note">
           Sounds like: {preview.hint}.

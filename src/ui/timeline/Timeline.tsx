@@ -185,7 +185,7 @@ export function Timeline() {
           <span className="dim small">click to add {MARKERS[markerTool].label.toLowerCase()}</span>
         </div>
         <div className="tl-head intensity-head" style={{ height: INTENSITY_H }}>
-          <span className="head-title">Intensity</span>
+          <span className="head-title" title={doc.moodTrajectory ? "Background: mood reference. Dashed line near the bottom: reference tension." : undefined}>Intensity</span>
           {LAYER_ORDER.map((l) => (
             <span key={l} className="threshold-label" style={{ top: intensityY(LAYERS[l].threshold) - 13 }}>
               + {LAYERS[l].label.toLowerCase()} <b>{LAYERS[l].threshold.toFixed(1)}</b>

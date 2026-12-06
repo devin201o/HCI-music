@@ -1,3 +1,5 @@
+import type { MoodTrajectory } from './trajectory';
+
 export const MOOD_NAMES = ['calm', 'uneasy', 'tense', 'triumphant', 'sad'] as const;
 export type BuiltinMood = (typeof MOOD_NAMES)[number];
 /** A built-in mood name, or a custom mood id `name@valence,arousal,tension` (see config/moodSpace.ts). */
@@ -46,6 +48,8 @@ export interface ProjectDoc {
   curve: CurvePoint[];
   markers: Marker[];
   regions: MoodRegion[];
+  /** Optional visual reference; never consumed by the music engine. */
+  moodTrajectory?: MoodTrajectory;
   segments: Record<string, SegmentState>;
 }
 

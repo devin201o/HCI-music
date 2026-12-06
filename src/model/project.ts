@@ -1,5 +1,6 @@
 import { TEMPO } from '../config/mappings';
 import { sortCurve } from './curve';
+import { parseTrajectory } from './trajectory';
 import { isMood } from '../config/moodSpace';
 import type { LayerName, Marker, Mood, MoodRegion, ProjectDoc, SegmentState, Settings } from './types';
 import { LAYER_NAMES, MARKER_TYPES, clamp, defaultSettings, uid } from './types';
@@ -113,6 +114,7 @@ export function parseProject(text: string): ProjectFile {
       curve: sortCurve(curve),
       markers,
       regions,
+      ...(d.moodTrajectory === undefined ? {} : { moodTrajectory: parseTrajectory(d.moodTrajectory) }),
       segments,
     },
   };

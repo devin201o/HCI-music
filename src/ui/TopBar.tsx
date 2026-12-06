@@ -8,6 +8,7 @@ import { player } from '../audio/instance';
 import { parseProject } from '../model/project';
 import { useStore } from '../state/store';
 import { saveProject } from './saveProject';
+import { TrajectoryImport } from './TrajectoryImport';
 
 /** Slim application bar across the top: project file actions and undo/redo. */
 export function TopBar() {
@@ -54,6 +55,7 @@ export function TopBar() {
         <button className="topbar-btn" onClick={saveProject} title="Save the project as a JSON file (Ctrl+S)">
           <span className="topbar-icon"><SaveIcon fontSize="inherit" /></span>Save
         </button>
+        <TrajectoryImport />
         <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={onLoad} />
       </div>
       <div className="topbar-sep" />
