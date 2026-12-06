@@ -1,11 +1,18 @@
 import { useId, useMemo } from 'react';
+import { paintLabel, TICKS_PER_SECOND, type Paint } from '../../model/revise';
 import type { MoodTrajectory } from '../../model/trajectory';
-import { trajectoryStops } from '../moodPalette';
+import { trajectoryStops, wheelColor } from '../moodPalette';
 import type { LaneProps } from './drag';
 import { formatTime } from './drag';
 import { INTENSITY_H } from './geometry';
 
-export function TrajectoryLayer({ trajectory, px, width }: LaneProps & { trajectory: MoodTrajectory }) {
+export interface TrajectoryView {
+  applied: readonly Paint[];
+  preview?: Paint;
+  showReference: boolean;
+}
+
+export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { trajectory: MoodTrajectory; view?: TrajectoryView }) {
   const gradient = useId();
   const frames = trajectory.keyframes;
   const end = trajectory.duration_seconds;
@@ -18,8 +25,14 @@ export function TrajectoryLayer({ trajectory, px, width }: LaneProps & { traject
     `${end * px},${y(frames[frames.length - 1].tension)}`,
   ].join(' ');
 
+  const applied = view && !view.showReference ? view.applied : [];
+  const preview = view && !view.showReference ? view.preview : undefined;
+  const xAt = (tick: number) => tick / TICKS_PER_SECOND * px;
+
   return (
-    <g className="trajectory-layer" aria-label="Mood reference: background color shows valence and arousal; the dashed line near the bottom shows tension.">
+    <g className="trajectory-layer" aria-label={applied.length
+      ? 'Mood trajectory with applied mood targets. Color shows valence and arousal; the dashed line shows tension.'
+      : 'Mood reference: color shows valence and arousal; the dashed line shows tension.'}>
       <defs>
         <linearGradient id={gradient}>
           {stops.map((stop, i) => <stop key={i} offset={stop.time / end} stopColor={stop.color} />)}
@@ -45,6 +58,21 @@ export function TrajectoryLayer({ trajectory, px, width }: LaneProps & { traject
           </g>
         );
       })}
+      {/* In overlaps the most recently committed target covers the older target. */}
+      {applied.map((paint, i) => {
+        const left = xAt(paint.startTick), right = xAt(paint.endTick);
+        const { v, a, t } = paint.target;
+        return (
+          <g key={i} className="trajectory-applied">
+            <title>{`Applied mood target · ${paintLabel(paint)} — V ${v.toFixed(2)} · A ${a.toFixed(2)} · T ${t.toFixed(2)}`}</title>
+            <rect x={left} width={right - left} height={INTENSITY_H} fill={wheelColor(v, a)} />
+            <line className="trajectory-tension" x1={left} x2={right} y1={y(t)} y2={y(t)} />
+          </g>
+        );
+      })}
+      {preview && <rect className="trajectory-preview" pointerEvents="none"
+        x={xAt(preview.startTick)} y={1}
+        width={xAt(preview.endTick - preview.startTick)} height={INTENSITY_H - 2} />}
     </g>
   );
 }

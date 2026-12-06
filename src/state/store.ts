@@ -66,7 +66,7 @@ interface AppState {
   setUserDuration: (seconds: number) => void;
 
   setVideo: (video: { url: string; name: string } | null) => void;
-  setVideoDuration: (seconds: number) => void;
+  setVideoDuration: (seconds: number, fixed?: boolean) => void;
   setVideoMuted: (muted: boolean) => void;
   setAnalysis: (a: AnalysisState) => void;
   setDraft: (thumbs: Thumb[], cuts: number[], suggestions: Suggestion[]) => void;
@@ -170,10 +170,11 @@ export const useStore = create<AppState>((set, get) => ({
   },
   // The video dictates the timeline length. This is not an undo step: undoing
   // it would leave a timeline that no longer matches the clip.
-  setVideoDuration: (seconds) => {
+  setVideoDuration: (seconds, fixed = false) => {
     const { history } = get();
     if (Math.abs(history.present.duration - seconds) < 0.01) return;
-    set({ history: initHistory(setDuration(history.present, seconds)), gestureBase: null });
+    const doc = fixed ? { ...history.present, duration: seconds } : setDuration(history.present, seconds);
+    set({ history: initHistory(doc), gestureBase: null });
   },
   setVideoMuted: (videoMuted) => set({ videoMuted }),
   setAnalysis: (analysis) => set({ analysis }),

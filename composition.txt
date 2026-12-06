@@ -1,0 +1,611 @@
+@tempo 120
+@time 4/4
+@ppq 480
+
+[Clarinet]
+@channel 0
+@program 71
+@volume 102
+@pan 54
+r h E4 e F#4 e G#4 e A4 e B4 q C#5 q
+D5 s E5 s F#5 s G#5 s A5 s B5 s C#6 s D6 s E6 q r q
+E5 e A5 e G#5 e F#5 e E5 e C#5 e A4 q
+B4 e C#5 e D5 e E5 e F#5 e G#5 e A5 q
+E5 e A5 e G#5 e F#5 e E5 e C#5 e A4 e B4 e
+C#5 e D5 e E5 e F#5 e G#5 s A5 s B5 s C#6 s B5 s A5 s G#5 s F#5 s
+F5 s E5 s Eb5 s D5 s Db5 s C5 s B4 s Bb4 s A4 e r q. r h
+G4 e r e B4 e r e D5 e E5 e D5 e r e
+C5 e r e A4 e r e B4 e G4 e D4 e r e
+G4 e A4 e B4 e D5 e E5 e r e G5 e r e
+F#5 e r e D5 e r e G5 e r e r q
+B4 e r e D5 e r e E5 e D5 e B4 e A4 e G4 e r e D5 e r e
+E5 e F#5 e G5 e A5 e B5 e A5 e G5 e F#5 e G5 e A5 e B5 q
+G5 e r e B5 e r e
+r w Eb5 e r e F#5 e r e G5 q A5 q
+Bb5 s r s Bb5 e r q C5 s Db5 s D5 s Eb5 s E5 s F5 s F#5 s G5 s G#5 e A5 e r q
+Bb5 s r s Bb5 e r q F5 e Eb5 e D5 e Db5 e C5 e B4 e Bb4 e A4 e Ab4 e G4 e r q
+G5 e Gb5 e F5 e E5 e Eb5 e D5 e Db5 e C5 e B4 s C5 s Db5 s D5 s Eb5 s E5 s F5 s F#5 s G5 e r q.
+Bb5 s r s Bb5 e r q A5 e G#5 e G5 e F#5 e F5 e E5 e Eb5 e D5 e Db5 e C5 e r q
+D5 s Eb5 s E5 s F5 s F#5 s G5 s G#5 s A5 s Bb5 e B5 e C6 e Db6 e D6 e r e C6 e r e
+Bb5 s r s Bb5 e r q Ab5 s G5 s Gb5 s F5 s E5 s Eb5 s D5 s Db5 s
+r w r w
+F#5 e v48 G5 e v46 F#5 e v48 G5 e v46 F#5 e v50 G5 e v48 F#5 q v45 r h
+G5 e v48 Ab5 e v46 G5 e v48 Ab5 e v46 G5 e v52 Ab5 e v48 G5 h v44 r q
+D4 s Eb4 s E4 s F4 s F#4 s G4 s G#4 s A4 s C6 s v95 r e. Bb5 s v92 r e. G4 s Ab4 s A4 s Bb4 s B4 s C5 s Db5 s D5 s
+Eb5 e r e E5 e r e F5 e Gb5 e G5 e r e Ab5 e A5 e Bb5 e r e
+B5 s C6 s Db6 s D6 s Eb6 s E6 s F6 s F#6 s G6 e r e F#6 e F6 e E6 e Eb6 e D6 e Db6 e
+C6 e B5 e Bb5 e A5 e Ab5 e G5 e Gb5 e F5 e E5 q Eb5 q
+r w r h r w r h r w r h
+E3 h v58 F3 q v60 r h.
+F#3 h v62 G3 q v65 r h.
+Ab3 h v64 G3 q v62 F#3 h. v58
+r w r h r w r h
+D6 e v110 C#6 e v108 C6 e v95 r e r w
+r w r h
+F5 e v90 Gb5 e G5 e Ab5 e A5 q v96 Bb5 h v100
+B5 s C6 s Db6 s D6 s Eb6 s E6 s F6 s F#6 s G6 h v106 G#6 h v108
+A6 q v112 Ab6 q G6 q Gb6 q F6 h v114
+E6 e Eb6 e D6 e Db6 e C6 e B5 e Bb5 e A5 e Ab5 h v112
+G5 s Gb5 s F5 s E5 s Eb5 s D5 s Db5 s C5 s B4 s Bb4 s A4 s Ab4 s G4 s Gb4 s F4 s E4 s Eb4 h v98
+D4 e Db4 e C4 e r e r h
+r w r w r w
+r w r w
+C5 e v68 r e E5 e r e G5 e r e E5 e r e r h
+r w r h
+Eb5 e v72 r e Gb5 e r e Ab5 e r e r h.
+r w
+r w r w
+G4 e v85 Ab4 e A4 e Bb4 e B4 e C5 e Db5 e D5 e Eb5 e E5 e F5 e F#5 e
+G5 s Ab5 s A5 s Bb5 s B5 s C6 s Db6 s D6 s Eb6 e E6 e F6 e r e
+r h Bb4 e v90 Db5 e D5 e F5 e r h G5 e F5 e D5 e Bb4 e
+r q F5 e E5 e Eb5 e D5 e r h
+Bb4 e Db5 e D5 e F5 e G5 e Ab5 e A5 e Bb5 e r h
+F4 e v75 r e Ab4 e r e G4 e F4 e r h.
+F4 e v82 Ab4 e G4 e F4 e Bb5 s v100 r s Bb5 e r q r h
+Bb5 s v105 r s Bb5 e r q F5 e E5 e Eb5 e D5 e Db5 e C5 e B4 e Bb4 e
+A4 s Bb4 s B4 s C5 s Db5 s D5 s Eb5 s E5 s F5 e r e Gb5 e G5 e Ab5 q
+A5 e v80 Bb5 e A5 e Bb5 e A5 e Bb5 e A5 e Bb5 e A5 e Bb5 e A5 e Bb5 e
+B5 e v90 C6 e B5 e C6 e B5 e C6 e B5 e C6 e Db6 q D6 q
+Eb6 s E6 s F6 s F#6 s G6 s Ab6 s A6 s Bb6 s B6 q v110 C7 q v115
+r h r w r h
+Bb5 s v105 r s Bb5 e r e G5 e v96 A5 e B5 e C6 q v102 G5 e E5 e C5 q
+D5 e E5 e F5 e G5 e A5 e B5 e C6 h
+G5 e A5 e B5 e C6 e C6 h r h
+D4 e v82 F4 e A4 e G4 e F4 e E4 e D4 e r e r h
+Eb4 e v88 Gb4 e Bb4 e Ab4 e Gb4 e F4 e Eb4 e r e r h
+E4 e v94 G4 e B4 e A4 e G#5 e A5 e G#5 e A5 e G#5 e A5 e G#5 e A5 e
+F5 e v100 Gb5 e G5 e Ab5 e A5 e Bb5 e B5 e C6 e Db6 q D6 q
+Eb6 s E6 s F6 s F#6 s G6 s Ab6 s A6 s Bb6 s B6 q v108 C7 q v112 r h
+C6 s B5 s Bb5 s A5 s Ab5 s G5 s Gb5 s F5 s G5 s Ab5 s A5 s Bb5 s B5 s C6 s Db6 s D6 s Eb6 e E6 e F6 e F#6 e
+G6 s Ab6 s A6 s Bb6 s A6 s Ab6 s G6 s Gb6 s F6 s Gb6 s G6 s Ab6 s A6 s Bb6 s B6 s C7 s B6 e Bb6 e A6 e Ab6 e
+G6 e v114 Ab6 e A6 e Bb6 e B6 e C7 e B6 e Bb6 e A6 e Ab6 e G6 e Gb6 e
+F6 s E6 s Eb6 s D6 s Db6 s C6 s B5 s Bb5 s A5 s Ab5 s G5 s Gb5 s F5 s E5 s Eb5 s D5 s Db5 e C5 e B4 e Bb4 e
+A4 s Ab4 s G4 s Gb4 s F4 s E4 s Eb4 s D4 s Db4 e v112 r e r q
+r w r w r w r h r w r h
+D4 e v44 Eb4 e v42 D4 e v44 Eb4 e v42 D4 e v46 Eb4 e v44 D4 e v42 Eb4 e v40 D4 h v38
+E6 q v78 Eb6 q D6 q Db6 q C6 q B5 q
+Bb5 q v82 A5 q Ab5 q G5 q Gb5 q F5 q
+E5 q v86 Eb5 q D5 q Db5 q C5 e B4 e Bb4 e A4 e Ab4 e G4 e Gb4 e F4 e
+r h
+r w r w r h
+E3 e v38 r e F3 e r e F#3 e r e G3 e r e r h
+r w
+Eb6 e v114 D6 e v110 r q r h r w
+E5 q. v84 F5 e E5 q. Eb5 e D5 h v78
+Db5 q. v82 D5 e Db5 q. C5 e B4 h v80
+C5 q v86 Db5 q D5 q Eb5 q E5 h v92
+F5 q v96 Gb5 q G5 q Ab5 q A5 h v102
+Bb5 e v108 A5 e Ab5 e G5 e Gb5 e F5 e E5 e Eb5 e D5 h v110
+C5 e v74 Db5 e C5 e B4 e Bb4 e A4 e Ab4 e G4 e Gb4 h v68
+F6 h v112
+A5 s v110 r s A5 s v110 r s A5 e v112 r q r h
+r w r h
+Eb5 e v84 r e D5 e r e Db5 e r e C5 e r e r h
+B4 e v70 r e Bb4 e r e r w
+C5 e v68 r e D5 e r e r q Eb5 e r e C5 e r e r q
+B4 q v74 Bb4 q A4 q Ab4 q G4 h v78
+F#4 e v88 G4 e Ab4 e A4 e Bb4 e B4 e C5 e Db5 e D5 h v95
+Eb5 e v102 E5 e F5 e F#5 e G5 q v108 Ab5 q v112
+r h
+Bb5 q v102 F5 e G5 e A5 e Bb5 e C6 q Bb5 q A5 q
+G5 e A5 e Bb5 e C6 e D6 q Bb5 q F5 q r q
+G5 e A5 e Bb5 q r q F4 s G4 s A4 s Bb4 s C5 s D5 s E5 s F5 s
+Bb5 s v106 r s Bb5 e r q G5 e Gb5 e F5 e E5 e Eb5 e D5 e Db5 e C5 e
+B4 s C5 s Db5 s D5 s Eb5 s E5 s F5 s F#5 s G5 e r e Ab5 e A5 e Bb5 q
+Bb5 s v106 r s Bb5 e r q A5 e Ab5 e G5 e Gb5 e F5 e E5 e Eb5 e D5 e
+Db5 s D5 s Eb5 s E5 s F5 s F#5 s G5 s Ab5 s A5 e r e Bb5 e B5 e C6 q
+Bb5 s v108 r s Bb5 e r q C6 e B5 e Bb5 e A5 e Ab5 e G5 e Gb5 e F5 e
+E5 e Eb5 e D5 e Db5 e C5 e B4 e Bb4 e A4 e Bb5 s v105 r s Bb5 e r q
+r q G5 e v90 r e r q Ab5 e r e r q A5 e r e
+r q Bb5 e v96 r e B5 e r e C6 e r e Db6 e r e D6 e r e
+Eb6 e v102 E6 e F6 e F#6 e G6 q v108 Ab6 q v112
+r h r w
+r w r w r w r h r w r h
+E3 h v76 F3 h v82 F#3 h v88
+G3 h v94 Ab3 h v100
+r h r w r h
+r w r h r w
+E6 e v112 C6 e v108 r q
+Eb5 e v96 r e E5 e r e F5 e r e Gb5 e r e G5 e Ab5 e A5 e r e
+Bb5 e v90 A5 e Ab5 e G5 e Gb5 e F5 e E5 e Eb5 e D5 q Db5 q
+Bb5 s v108 r s Bb5 e r e Bb5 s v108 r s Bb5 e r e C5 s D5 s E5 s F5 s G5 s A5 s B5 s C6 s D6 e E6 e F6 e G6 e
+Ab6 e v110 G6 e Gb6 e F6 e E6 e r q. r h
+C5 q v66 F5 h v70 E5 q G5 h v68
+F5 q A5 h v72 G5 q Bb5 h v70
+A5 q C6 h v74 Bb5 q G5 h v70
+F5 h. v66 r q
+A5 s v104 r s A5 e v104 r e E5 e v94 F#5 e G#5 e
+E5 e v110 A5 e G#5 e F#5 e E5 e C#5 e A4 q B4 e C#5 e D5 e E5 e F#5 e G#5 e A5 q
+E5 e v112 A5 e G#5 e F#5 e E5 e C#5 e A4 e B4 e C#5 e D5 e E5 e F#5 e
+G#5 s v114 A5 s B5 s C#6 s B5 s A5 s G#5 s F#5 s E5 e F#5 e G#5 e A5 e
+B5 e v115 C#6 e D6 e E6 e
+A4 s v112 C#5 s E5 s G#5 s A5 e v118 r e
+
+[Brass]
+@channel 1
+@program 61
+@volume 100
+@pan 74
+(E3 G#3 B3) h v72 (F#3 A#3 C#4) h v84 (G#3 B3 D4 E4) h v96
+(E3 G#3 B3 D4) q v102 r q (E3 G#3 B3 D4) e v105 r e (E3 G#3 B3 D4) q v108
+r q (A3 C#4 E4) e v95 r e r q (A3 C#4 E4) e v95 r e
+r q (D4 F#4 A4) e v96 r e r q (E3 G#3 B3 D4) e v98 r e
+r q (A3 C#4 E4) e v96 r e r q (F#3 A3 C#4) e v96 r e
+(D3 F#3 A3) q v98 (E3 G#3 B3) q v100 (E3 G#3 B3 D4) h v104
+r h (C3 Db3 F#3 G3) q v108 r q r h
+r w r w
+r h (G3 B3 D4) e v86 r e (D3 F#3 A3 C4) e v86 r e
+r h (G3 B3 D4) e v88 r e r q.
+r w r h
+(C4 E4 G4) q v88 (D4 F#4 A4) q v92 (G3 B3 D4) q v94 (A3 C4 E4) q v96 (D3 F#3 A3 C4) h v100
+(G3 B3 D4) e v102 r e (G4 B4 D5) e v104 r e
+(C2 Gb2 Bb2 Eb3) w v78
+(Db2 G2 B2 E3) h v90 (D2 Ab2 C3 F3) h v102
+r h (C4 E4 G4 Bb4) e v102 r e (C4 E4 G4 Bb4) e v102 r e (Db4 F4 Ab4 B4) q v104 r q
+r h (Db4 F4 Ab4 B4) e v104 r e (Db4 F4 Ab4 B4) e v104 r e (D4 F#4 A4 C5) q v106 r q
+(D4 F#4 A4 C5) e v106 r e r q (Eb4 G4 Bb4 Db5) e v108 r e r q (E4 G#4 B4 D5) h v108
+r h (E4 G#4 B4 D5) e v108 r e (E4 G#4 B4 D5) e v108 r e (F4 A4 C5 Eb5) q v110 r q
+(F4 A4 C5 Eb5) q v110 r q (Gb4 Bb4 Db5 E5) q v112 r q (G4 B4 D5 F5) h v114
+r h (F#3 C4 F4) q v112 (E3 Bb3 Eb4) q v100
+r w r w
+r w r w r w
+r w r h
+r q (G3 B3 D4) e v90 r e r q (Ab3 C4 Eb4) e v92 r e r h
+(A3 C#4 E4) q v96 r q (Bb3 D4 F4) q v100 r q (B3 D#4 F#4) h v104
+(C3 Gb3 Bb3) h v92 (Db3 G3 B3) h v102 (D3 Ab3 C4) h v110
+(C2 Gb2 C3) w v72 (C2 Gb2 C3) h v70
+(Db2 G2 Db3) w v76 (Db2 G2 Db3) h v74
+(C2 Gb2 B2) w v80 (C2 Gb2 B2) h v78
+(D2 Ab2 C3) w v82 (D2 Ab2 C3) h v80
+(Eb2 A2 Db3 F3) w v86 (Eb2 A2 Db3 F3) h v84
+(E2 Bb2 D3 Gb3) w v90 (E2 Bb2 D3 Gb3) h v88
+(C2 F#2 B2 F3) w v84 (C2 F#2 B2 F3) h v80
+(B1 F2 Bb2 E3) w v68 (B1 F2 Bb2 E3) h v64
+(C3 Db3 F#3 G3 C4) q v116 r q (B2 C3 F3 Gb3) h v94 r h
+(C2 F#2 B2) w v76 (C2 F#2 B2) h v72
+(Db2 G2 C3 F#3) h v88 (D2 Ab2 Db3 G3) h v96 (Eb2 A2 D3 Ab3) h v104
+(E2 Bb2 Eb3 A3) h v106 (F2 B2 E3 Bb3) h v110 (Gb2 C3 F3 B3) h v114
+(G2 Db3 Gb3 C4) h v115 (Ab2 D3 G3 Db4) h v118 (A2 Eb3 Ab3 D4) h v120
+(Bb2 E3 A3 Eb4) q v122 r q (B2 F3 Bb3 E4) q v122 r q (C3 Gb3 B3 F4) h v124
+(C3 Gb3 B3) h v116 (B2 F3 Bb3) h v112 (Bb2 E3 A3) h v108
+(A2 Eb3 Ab3) q v100 r q (Ab2 D3 G3) q v88 r q
+r w r w r w
+r w r w r w r w r w r w r w r h
+(C2 F#2 B2) h v96 (Db2 G2 C3) h v98 (C2 F#2 B2) h v100 (D2 Ab2 Db3) h v102
+(Eb2 A2 D3) w v106 (E2 Bb2 Eb3) h v110
+(F2 B2 E3) h v112 (Gb2 C3 F3) q v116 r q
+(Bb3 D4 F4 Ab4) q. v102 (Bb3 D4 F4 Ab4) e v100 r q (C4 E4 G4 Bb4) q v104 (F3 A3 C4 Eb4) q. v100 (Bb3 D4 F4 Ab4) e v104 r h
+(Eb3 G3 Bb3 Db4) q. v102 (Eb3 G3 Bb3 Db4) e v100 r q (F3 A3 C4 Eb4) q v104 (Bb3 D4 F4 Ab4) h v106
+(Bb3 D4 F4 Ab4) q v104 (C4 E4 G4 Bb4) q v106 (Db4 F4 Ab4 B4) q v108 (F3 A3 C4 Eb4) q v104 (Bb3 D4 F4) h v106
+(F2 C3 Ab3) q v84 r q (F2 C3 Ab3) q v84 r q (G2 Db3 Bb3) q v88 r q
+(Ab2 D3 B3) q v92 r q (A2 Eb3 C4) q v96 r q (Bb2 E3 Db4) q v100 r q
+r h (C4 F#4 B4) e v106 r e (C4 F#4 B4) e v106 r e (Db4 G4 C5) q v108 r q
+(D4 Ab4 Db5) q v108 r q (Eb4 A4 D5) q v110 r q (E4 Bb4 Eb5) h v112
+(C3 Gb3 Bb3 E4) w v94 (Db3 G3 B3 F4) h v102
+(D3 Ab3 C4 Gb4) w v106 (Eb3 A3 Db4 G4) h v112
+(E3 Bb3 D4 Ab4) h v116 (F3 B3 Eb4 A4) h v120
+(C2 Db2 Gb2 G2 C3) h v124
+(C2 Gb2 C3) h v96 (C2 Gb2) h v74 r h
+r q (C4 E4 G4 C5) q v108 (G3 B3 D4 G4) q v104 (C4 E4 G4 C5) h v110 (F4 A4 C5 F5) q v110 (G4 B4 D5 G5) q v112
+(C4 E4 G4 C5) h v112 (A3 C4 E4 A4) q v106 (F3 A3 C4 F4) q v108 (G3 B3 D4 G4) h v110
+(C4 E4 G4 C5) h. v114 r q r h
+(D3 F3 A3) q v86 r q (D3 F3 A3) q v86 r q (D3 F3 A3) q v88 r q
+(Eb3 Gb3 Bb3) q v90 r q (Eb3 Gb3 Bb3) q v92 r q (Eb3 Gb3 Bb3) q v94 r q
+(E3 G3 B3) q v96 r q (E3 G3 B3) q v98 r q (E3 G3 B3) q v100 r q
+(F3 Ab3 C4) q v104 r q (F#3 A3 C#4) q v108 r q (G3 Bb3 D4) h v112
+(Ab3 B3 Eb4) h v114 (A3 C4 E4) h v116 (Bb3 Db4 F4) h v118
+(B3 D4 F#4) q v114 r q (C4 Eb4 G4) q v116 r q (Db4 E4 Ab4) q v118 r q
+(D4 F4 A4) q v118 r q (Eb4 Gb4 Bb4) q v120 r q (E4 G4 B4) q v120 r q
+(F4 Ab4 C5) e v122 r e (Gb4 A4 Db5) e v122 r e (G4 Bb4 D5) q v122 r q (Ab4 B4 Eb5) h v124
+(A4 C5 E5) q v124 r q (Bb4 Db5 F5) q v124 r q (B4 D5 F#5) h v124
+(C4 Gb4 B4) h v120 (C2 Gb2 C3) q v124 r q
+(C3 F#3 B3) q v112 r q (Db3 G3 C4) q v112 r q (C3 F#3 B3) q v112 r q (B2 F3 Bb3) q v112 r q
+(C3 F#3 B3) q v110 r q (Eb3 A3 D4) q v110 r q (C3 F#3 B3) h v112
+(C2 Gb2 C3) q v102 r q (C2 Gb2 B2) w v86
+(B1 F2 Bb2) w v56 (B1 F2 Bb2) h v48
+(C2 F#2) w v52 (C2 F#2) h v50
+(B1 F2) w v54 (B1 F2) h v52
+(Bb1 E2) w v56 (Bb1 E2) h v54
+r h
+r w r w r w r w r w r w r h
+(C3 Db3 F#3 G3 C4) q v122 r q (B2 C3 F3 Gb3 B3) q v116 r q (C3 Db3 F#3 G3) q v118 r q (Bb2 B2 E3 F3) q v114 r q
+(E3 F3 Bb3 B3) h v94 (Eb3 E3 A3 Bb3) h v90 (D3 Eb3 Ab3 A3) h v88
+(Db3 D3 G3 Ab3) h v90 (C3 Db3 Gb3 G3) h v92 (B2 C3 F3 Gb3) h v94
+(C2 Gb2 B2 F3) w v98 (Db2 G2 C3 Gb3) h v106
+(D2 Ab2 Db3 G3) w v112 (Eb2 A2 D3 Ab3) h v116
+(E2 Bb2 Eb3 A3) w v120 (F2 B2 E3 Bb3) h v122
+(C3 F#3 B3) h v74 (B2 F3 Bb3) h v70 (Bb2 E3 A3) h v66
+r h
+r h (E4 F4 Bb4 B4) h v118
+(F4 Gb4 B4 C5) w v118 (E4 F4 Bb4 B4) h v116
+(Eb4 E4 A4 Bb4) q v104 r q (D4 Eb4 Ab4 A4) q v98 r q (Db4 D4 G4 Ab4) q v90 r q
+(C4 Db4 Gb4) e v82 r q. (B3 C4 F4) e v76 r q. r h
+r w r h
+(C3 F#3 B3) h v84 (B2 F3 Bb3) h v88 (Bb2 E3 A3) h v92
+(A2 Eb3 Ab3) q v102 r q (Bb2 E3 A3) q v106 r q (B2 F3 Bb3) q v110 r q
+(C3 Gb3 B3) q v114 r q (Db3 G3 C4) q v118 r q
+(C2 Gb2 C3) q v122 r q
+(Bb3 D4 F4 Bb4) q. v108 (Bb3 D4 F4 Bb4) e v106 (C4 E4 G4 C5) q v108 (F3 A3 C4 F4) q v106 (Bb3 D4 F4 Bb4) h v110
+(Eb4 G4 Bb4 Eb5) q v108 (D4 F4 Bb4 D5) q v108 (C4 E4 G4 C5) q v108 (F3 A3 C4 F4) q v108 (Bb3 D4 F4 Bb4) h v110
+(Bb3 D4 F4 Bb4) h v110 (F3 A3 C4 F4) q v108 r q r h
+r h (Bb3 D4 F4 Ab4) e v106 r e (Bb3 D4 F4 Ab4) e v106 r e (C4 E4 G4 Bb4) q v108 r q
+(Db4 F4 Ab4 B4) q v108 r q (D4 F#4 A4 C5) q v110 r q (Eb4 G4 Bb4 Db5) q v110 r q
+r h (Eb4 G4 Bb4 Db5) e v110 r e (Eb4 G4 Bb4 Db5) e v110 r e (E4 G#4 B4 D5) q v112 r q
+(F4 A4 C5 Eb5) q v112 r q (Gb4 Bb4 Db5 E5) q v112 r q (G4 B4 D5 F5) q v114 r q
+r h (G4 B4 D5 F5) e v112 r e (G4 B4 D5 F5) e v112 r e (Ab4 C5 Eb5 Gb5) q v114 r q
+(G4 B4 D5 F5) q v112 r q (F4 A4 C5 Eb5) q v110 r q r h
+(Bb3 D4 F4) e v102 r q. (C4 E4 G4) e v102 r q. (D4 F#4 A4) e v104 r q.
+(Eb4 G4 Bb4) q v106 r q (E4 G#4 B4) q v108 r q (F4 A4 C5) q v110 r q
+(F#4 A#4 C#5) e v112 r e (G4 B4 D5) e v112 r e (Ab4 C5 Eb5) q v114 (A4 C#5 E5) q v116
+(C2 Db2 Gb2 G2 C3) h v124
+(C2 Gb2 C3) h v90 r h
+(C2 Gb2 C3) w v58 (Db2 G2 Db3) w v62
+(D2 Ab2 D3) w v68 (D2 Ab2 D3) h v72
+(Eb2 A2 Eb3) w v78 (Eb2 A2 Eb3) h v82
+(E2 Bb2 E3 A3) w v88 (F2 B2 F3 Bb3) h v94
+(Gb2 C3 Gb3 B3) h v102 (G2 Db3 G3 C4) h v112
+(C2 Db2 Gb2 G2 C3) q v122 r q
+(C2 F#2 B2) h v92 r w
+(C3 F#3 B3) q v108 r h. (Db3 G3 C4) q v108 r q
+(C3 F#3 B3) q v110 r q (B2 F3 Bb3) q v110 r q
+r h
+(C4 F#4 B4) e v110 r e (Db4 G4 C5) e v110 r e (D4 Ab4 Db5) e v112 r e r q (Eb4 A4 D5) e v112 r e r q
+(E4 Bb4) q v104 (Eb4 A4) q v100 (D4 Ab4) q v96 (C4 Gb4) q v92 (B3 F4) q v88 (Bb3 E4) q v84
+r h (C4 E4 G4 Bb4) e v110 r e (C4 E4 G4 Bb4) e v110 r e (Db4 F4 Ab4 B4) q v112 r q
+(D4 F#4 A4 C5) q v112 r q (C2 Gb2 C3) q v120 r q r h
+r w r w r w r w r w r h
+r q (E3 G#3 B3 D4) q v106
+r q (A3 C#4 E4) e v106 r e r q (A3 C#4 E4) e v106 r e r q (D4 F#4 A4) e v108 r e r q (E3 G#3 B3 D4) e v108 r e
+r q (A3 C#4 E4) e v108 r e r q (F#3 A3 C#4) e v108 r e (D3 F#3 A3) q v110 (E3 G#3 B3) q v112
+(A3 C#4 E4) q v112 (B3 D4 F#4) q v114 (C#4 E4 A4) q v116 (D4 F#4 B4) q v116
+(E3 G#3 B3 D4) h v118
+r q (A3 C#4 E4 A4) q v120
+
+[Pizzicato]
+@channel 2
+@program 45
+@volume 98
+@pan 44
+r w r h E2 q v90 G#2 q B2 q E3 q
+A2 q v96 E3 q A2 q E3 q
+D3 q v96 A2 q E3 q B2 q
+A2 q v96 E3 q F#2 q C#3 q
+D3 q v96 E3 q E2 h v100
+r h C2 q v104 r q r h
+G2 q v86 D3 q B2 q D3 q
+A2 q v86 D3 q G2 q D3 q
+G2 q v88 D3 q C3 q E3 q
+D3 q v88 A2 q G2 q D3 q
+G2 q v88 B2 q C3 q D3 q G2 q D3 q
+C3 q v92 D3 q B2 q E3 q A2 q D3 q
+G2 e v96 r e G3 e v98 r e
+C2 h v74 r h Db2 h v82 D2 h v90
+C3 e v96 G2 e C3 e G2 e Db3 e Ab2 e Db3 e Ab2 e
+D3 e v96 A2 e D3 e A2 e Eb3 e Bb2 e Eb3 e Bb2 e
+E3 e v98 B2 e E3 e B2 e F3 e C3 e F3 e C3 e
+F#3 e v100 C#3 e F#3 e C#3 e G3 e D3 e G3 e D3 e
+Ab3 e v102 Eb3 e A3 e E3 e Bb3 e F3 e
+B3 e v102 F#3 e C4 q v98 r h
+r w r w
+C3 q v46 r h. r w C3 q v46 r h.
+D3 e v88 A2 e D3 e A2 e Eb3 e Bb2 e
+E3 e v90 B2 e F3 e C3 e F#3 e C#3 e
+G3 e v94 D3 e Ab3 e Eb3 e A3 e E3 e
+Bb3 q v98 B3 q C4 q Db4 q D4 h v100
+C2 q v72 r h. r h
+Db2 q v74 r h. r h
+C2 q v76 r h. r h
+D2 q v78 r h. r h
+Eb2 q v80 r h. r h
+E2 q v82 r h. r h
+C2 q v78 r h. r h
+B1 q v64 r h. r h
+C2 q v108 r q r w
+C2 q v74 r h. r h
+Db2 q v84 r q D2 q v88 r q Eb2 q v92 r q
+E2 q v94 r q F2 q v96 r q Gb2 q v98 r q
+G2 q v100 r q Ab2 q v102 r q A2 q v104 r q
+Bb2 q v106 r q B2 q v108 r q C3 h v110
+C2 e v104 Gb2 e C2 e Gb2 e B1 e F2 e B1 e F2 e Bb1 e E2 e Bb1 e E2 e
+A1 q v94 r q Ab1 q v84 r q
+r w r w r w
+C3 e v72 r e G2 e r e C3 e r e G2 e r e C3 e r e G2 e r e C3 e r e G2 e r e
+C3 e v74 r e G2 e r e C3 e r e G2 e r e C3 e r e G2 e r e
+C3 e v76 r e Gb2 e r e C3 e r e Ab2 e r e C3 e r e Gb2 e r e
+C3 e v78 r e Ab2 e r e B2 e r e F2 e r e Bb2 e r e E2 e r e
+A2 q v74 r q Ab2 q v72 r q
+C2 q v92 Gb2 q C2 q Gb2 q Db2 q G2 q D2 q Ab2 q
+Eb2 q v96 A2 q E2 q Bb2 q F2 q B2 q
+Gb2 q v100 C3 q G2 q v104 r q
+Bb2 q v94 D3 q F3 q G3 q Bb2 q D3 q F3 q G3 q
+Eb2 q v94 G2 q Bb2 q C3 q F2 q A2 q
+Bb2 q v96 D3 q F3 q F2 q Bb2 q F2 q
+F2 e v84 C3 e F2 e C3 e F2 e C3 e F2 e C3 e G2 e Db3 e G2 e Db3 e
+Ab2 e v90 D3 e A2 e Eb3 e Bb2 e E3 e Bb2 e E3 e C3 e Gb3 e C3 e Gb3 e
+C3 e v98 G2 e C3 e G2 e Db3 e Ab2 e Db3 e Ab2 e D3 e A2 e D3 e A2 e
+Eb3 e v100 Bb2 e E3 e B2 e F3 e C3 e F#3 e C#3 e G3 q v102 Ab3 q
+C2 q v86 r q Gb2 q v86 r q C2 q v86 r q
+Db2 q v92 r q G2 q v92 r q Db2 q v92 r q
+D2 q v98 Ab2 q Eb2 q A2 q
+C2 h v116
+C2 q v86 r q r w
+r q C3 q v98 G2 q C3 q G2 q F2 q G2 q
+C3 q v98 A2 q F2 q G2 q C3 q G2 q
+C3 h v102 r w
+D2 e v86 A2 e D2 e A2 e D2 e A2 e D2 e A2 e D2 e A2 e D2 e A2 e
+Eb2 e v90 Bb2 e Eb2 e Bb2 e Eb2 e Bb2 e Eb2 e Bb2 e Eb2 e Bb2 e Eb2 e Bb2 e
+E2 e v94 B2 e E2 e B2 e E2 e B2 e E2 e B2 e E2 e B2 e E2 e B2 e
+F2 e v98 C3 e F#2 e C#3 e G2 e D3 e G2 e D3 e Ab2 e Eb3 e A2 e E3 e
+Bb2 q v102 F2 q B2 q F#2 q C3 q G2 q
+Db3 e v104 Ab2 e D3 e A2 e Eb3 e Bb2 e E3 e B2 e F3 e C3 e F#3 e C#3 e
+G3 e v106 D3 e Ab3 e Eb3 e A3 e E3 e Bb3 e F3 e B3 e F#3 e C4 e G3 e
+Db4 e v108 Ab3 e D4 e A3 e Eb4 e Bb3 e E4 e B3 e F4 e C4 e F#4 e C#4 e
+G4 e v108 D4 e Gb4 e Db4 e F4 e C4 e E4 e B3 e Eb4 e Bb3 e D4 e A3 e
+C3 q v110 Gb2 q C2 q v116 r q
+C2 q v104 r q Db2 q v104 r q C2 q v104 r q B1 q v104 r q
+C2 q v102 r q Eb2 q v102 r q C2 q v104 r q
+C2 q v96 r q r w
+r w r h
+C2 q v52 r h. r h
+B1 q v52 r h. r h
+Bb1 q v52 r h. r h
+F2 q v46 r q
+E2 e v46 r q. G2 e v46 r q. Bb2 e v48 r q. A2 e v46 r q.
+E2 e v46 r q. G2 e v46 r q. B2 e v48 r q. Bb2 e v46 r q.
+E2 e v48 r q. A2 e v48 r q. C3 e v50 r q.
+B2 e v52 r e C3 e v54 r e C#3 e v56 r e D3 e v58 r e
+C2 q v116 r q B1 q v110 r q C2 q v112 r q Bb1 q v108 r q
+E2 q v86 r q Eb2 q v84 r q D2 q v82 r q
+Db2 q v84 r q C2 q v86 r q B1 q v88 r q
+C2 q v92 r q Gb2 q v92 r q Db2 q v94 r q
+D2 q v98 r q Ab2 q v98 r q Eb2 q v100 r q
+E2 q v104 r q Bb2 q v104 r q F2 q v106 r q
+C2 q v68 r q B1 q v64 r q Bb1 q v60 r q
+r h
+r h E2 q v108 r q
+F2 q v108 r q E2 q v106 r q Eb2 q v104 r q
+D2 e v94 r q. Db2 e v90 r q. C2 e v86 r q.
+B1 e v78 r q. Bb1 e v74 r q. r h
+C2 q v68 r q D2 q v68 r q Eb2 q v68 r q
+B1 q v76 r q Bb1 q v80 r q A1 q v84 r q
+Ab1 q v92 r q A1 q v96 r q Bb1 q v100 r q
+B1 q v106 r q C2 q v110 r q
+C2 q v116 r q
+Bb2 q v100 F2 q C3 q F2 q Bb2 q F2 q
+Eb2 q v100 Bb2 q C3 q F2 q Bb2 q F2 q
+Bb2 q v102 F2 q Bb2 q v102 r q r h
+Bb2 e v98 F2 e Bb2 e F2 e C3 e G2 e C3 e G2 e Db3 e Ab2 e Db3 e Ab2 e
+D3 e v100 A2 e Eb3 e Bb2 e E3 e B2 e F3 e C3 e F#3 e C#3 e G3 e D3 e
+Eb3 e v100 Bb2 e Eb3 e Bb2 e E3 e B2 e E3 e B2 e F3 e C3 e F3 e C3 e
+F#3 e v102 C#3 e G3 e D3 e Ab3 e Eb3 e A3 e E3 e Bb3 e F3 e B3 e F#3 e
+G3 e v104 D3 e G3 e D3 e Ab3 e Eb3 e Ab3 e Eb3 e A3 e E3 e A3 e E3 e
+G3 e v102 D3 e F3 e C3 e Eb3 e Bb2 e D3 e A2 e C3 q r q
+Bb2 e v94 r q. C3 e v94 r q. D3 e v96 r q.
+Eb3 q v98 r q E3 q v100 r q F3 q v102 r q
+F#3 e v104 r e G3 e v104 r e Ab3 q v106 A3 q v108
+C2 h v118
+C2 q v86 r q r h
+C2 h v56 r h Db2 h v60 r h
+D2 h v64 r h D2 q v66 r q
+Eb2 h v70 r h Eb2 q v72 r q
+E2 h v78 r h F2 q v82 r q
+Gb2 q v88 r q G2 q v96 r q
+C2 q v116 r q
+C2 q v88 r q r w
+C2 q v102 r h. Db2 q v102 r q
+C2 q v104 r q B1 q v104 r q
+r h
+C3 e v100 r e Db3 e r e D3 e r e r q Eb3 e r e r q
+E3 q v92 Eb3 q D3 q C3 q B2 q Bb2 q
+C3 e v104 G2 e C3 e G2 e Db3 e Ab2 e Db3 e Ab2 e D3 e A2 e D3 e A2 e
+Eb3 e v106 Bb2 e E3 e B2 e C2 q v116 r q r h
+F2 q v64 (A3 C4) q v58 (A3 C4) q v58 C3 q v64 (G3 Bb3) q v58 (G3 Bb3) q v58
+D2 q v64 (A3 D4) q v58 (A3 D4) q v58 G2 q v64 (Bb3 D4) q v58 (Bb3 D4) q v58
+C2 q v64 (G3 Bb3) q v58 (G3 Bb3) q v58 C2 q v64 (G3 Bb3) q v58 (G3 Bb3) q v58
+F2 q v64 (A3 C4) q v58 (A3 C4) q v58 r q
+r q E2 q v96
+A2 q v106 E3 q A2 q E3 q D3 q v106 A2 q E3 q B2 q
+A2 q v108 E3 q F#2 q C#3 q D3 q v108 E3 q
+A2 q v110 B2 q C#3 q D3 q
+E3 q v112 E2 q
+r q A2 q v116
+
+[Glockenspiel]
+@channel 3
+@program 9
+@volume 94
+@pan 86
+r w r h E6 q v86 G#6 q B6 q E7 q
+E6 e v94 A6 e r q E6 e C#6 e A5 q
+r h F#6 e v94 G#6 e A6 q
+E6 e v96 A6 e r q E6 e C#6 e A5 q
+r h G#6 s v98 A6 s B6 s C#7 s B6 s A6 s G#6 s F#6 s
+r w r h
+r w r w r w r w r w r h
+E6 q v86 F#6 q G6 q A6 q B6 h v92
+G6 e v94 r e B6 e v96 r e
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+C6 e v84 G5 e E6 e G5 e D6 e G5 e B5 e G5 e C6 e v84 G5 e E6 e G5 e D6 e G5 e B5 e G5 e
+C6 e v86 G5 e E6 e G5 e D6 e G5 e B5 e G5 e C6 e v86 G5 e E6 e G5 e
+C6 e v88 Gb5 e Eb6 e Gb5 e D6 e Ab5 e B5 e Ab5 e C6 e v88 Gb5 e Eb6 e Gb5 e
+C6 e v90 Ab5 e E6 e Ab5 e B5 e F5 e D6 e F5 e Bb5 e v90 E5 e Db6 e E5 e
+A5 q v84 E6 q Ab5 q v80 D6 q
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r w r w r w r w r w r w
+r w r w r w r w r h
+E6 e v102 A6 e G#6 e F#6 e E6 e C#6 e A5 q B5 e C#6 e D6 e E6 e F#6 e G#6 e A6 q
+E6 e v104 A6 e G#6 e F#6 e E6 e C#6 e A5 q C#6 e D6 e E6 e F#6 e
+G#6 s v108 A6 s B6 s C#7 s B6 s A6 s G#6 s F#6 s E6 e F#6 e G#6 e A6 e
+B6 e v110 C#7 e D7 e E7 e
+E6 s v106 F#6 s G#6 s A6 s A6 q v116
+
+[Drums]
+@channel 9
+@program 0
+@volume 96
+@pan 64
+D2 e v65 D2 e v70 D2 e v75 D2 e v80 (C2 C#3) q v104 r q D2 e v85 D2 e v90 D2 e v95 D2 e v100
+D2 q v96 D2 q v100 D2 q v104 (C2 C#3) q v110
+C2 q v92 (D2 F#2) q v88 C2 q v92 (D2 F#2) q v88
+C2 q v92 (D2 F#2) q v88 C2 q v94 (D2 C#3) q v98
+C2 q v94 (D2 F#2) q v90 C2 q v94 (D2 F#2) q v90
+C2 q v96 D2 q v96 D2 e v96 D2 e v98 D2 e v100 D2 e v102
+r h (C2 F2 C#3) q v118 r q r h
+C2 q v74 F#2 q v68 D2 q v76 F#2 q v68
+C2 q v74 F#2 q v68 D2 q v76 F#2 q v68
+C2 q v76 F#2 q v70 D2 q v78 F#2 q v70
+C2 q v76 F#2 q v70 D2 q v78 F#2 q v70
+C2 q v76 F#2 q v70 D2 q v78 F#2 q v70 C2 q v76 D2 q v78
+C2 q v80 D2 q v82 C2 q v82 D2 q v84 D2 e v84 D2 e v86 D2 e v88 D2 e v90
+(C2 C#3) e v98 r e (C2 D2) e v96 r e
+F2 q v72 r h. F2 q v80 r q F2 q v88 F2 q v96
+C2 e v94 F#2 e D2 e F#2 e C2 e v94 F#2 e D2 e F#2 e C2 e v96 F#2 e D2 e F#2 e C2 e v96 F#2 e D2 e F#2 e
+C2 e v96 F#2 e D2 e F#2 e C2 e v96 F#2 e D2 e F#2 e C2 e v98 F#2 e D2 e F#2 e C2 e v98 F#2 e D2 e F#2 e
+(C2 C#3) q v104 D2 e v96 D2 e v96 C2 e v98 F#2 e D2 e F#2 e C2 e v98 F#2 e D2 e F#2 e C2 e v100 D2 e C2 e D2 e
+C2 e v100 F#2 e D2 e F#2 e C2 e v100 F#2 e D2 e F#2 e C2 e v102 D2 e C2 e D2 e C2 e v102 D2 e (D2 C#3) q v106
+D2 s v96 D2 s D2 s D2 s D2 s D2 s D2 s D2 s C2 e v104 D2 e C2 e D2 e C2 e v106 D2 e (D2 C#3) q v108
+C2 e v104 D2 e (C2 C#3) q v110 r h
+r w r w
+r w r w r w
+E5 e v82 F5 e E5 e F5 e E5 e F5 e E5 e F5 e E5 q v84 F5 q
+E5 e v86 F5 e D2 e v84 E5 e F5 e D2 e E5 e F5 e D2 q v88 r q
+D2 s v84 D2 s D2 s D2 s E5 e v90 F5 e D2 s v88 D2 s D2 s D2 s E5 e v92 F5 e D2 e v94 D2 e D2 e D2 e
+F2 q v94 F2 q v98 F2 q v102 F2 q v106 (C2 F2) h v110
+r w r h
+E5 q v82 r q E5 q v84 r q E5 q v82 r q
+E5 q v86 r q C#2 q v86 r q E5 q v86 r q
+E5 q v88 r q C#2 q v88 r q E5 q v88 r q
+E5 q v92 r q C#2 q v92 r q E5 q v94 C#2 q v94
+r w r h r w r h r w r h
+(C2 F2 C#3) q v120 r q r w
+C#2 e v68 r q. C#2 e v70 r q. r h
+F2 q v84 F2 q v88 F2 q v92 F2 q v96 F2 q v100 F2 q v104
+F2 e v98 F2 e F2 e F2 e F2 e v102 F2 e F2 e F2 e F2 e v106 F2 e F2 e F2 e
+F2 e v108 A2 e F2 e A2 e F2 e v112 A2 e F2 e A2 e (C2 F2) q v116 (C2 F2) q v118
+(C2 F2 C#3) q v122 D2 e v110 D2 e (C2 A2 C#3) q v122 D2 e v112 D2 e (C2 F2 C#3) h v124
+F2 s v108 A2 s F2 s A2 s G2 s F2 s A2 s F2 s F2 s v110 A2 s F2 s A2 s G2 s F2 s A2 s F2 s (C2 F2 C#3) q v118 A2 q v110
+F2 e v100 A2 e G2 q v90 F2 q v80 r q
+r w r w r w
+r q A5 e v64 r e r q E5 e v62 r e r q A5 e v64 r e r q E5 e v62 r e
+r q A5 e v66 r e r q E5 e v64 r e r q A5 e v66 r e
+r q A5 e v68 r e r q E5 e v66 r e r q A5 e v68 r e
+r q A5 e v70 r e r q E5 e v68 r e r q A5 e v70 r e
+r q E5 q v64 r h
+C#2 e v84 E5 e C#2 e E5 e C#2 e v88 E5 e C#2 e E5 e C#2 s v90 E5 s C#2 s E5 s C#2 s v92 E5 s C#2 s E5 s C#2 e v94 E5 e C#2 e E5 e
+D2 e v96 D2 e D2 e v98 D2 e D2 e v100 D2 e D2 e v102 D2 e D2 e v104 D2 e D2 e v106 D2 e
+D2 e v108 D2 e D2 e v112 D2 e (C2 C#3) q v116 r q
+C2 q v94 D#3 q v88 (D2 D#3) q v96 D#3 q v88 C2 q v94 D#3 q v88 (D2 D#3) q v96 D#3 q v88
+C2 q v94 D#3 q v88 (D2 D#3) q v96 D#3 q v88 C2 q v96 (D2 D#3) q v98
+C2 q v96 D#3 q v90 (D2 D#3) q v98 D#3 q v90 (C2 C#3) q v102 r q
+C2 q v86 F#2 q v78 D2 q v88 F#2 q v78 C2 q v88 F#2 q v80
+C2 q v90 F#2 q v82 D2 q v92 F#2 q v84 D2 e v94 D2 e D2 e v96 D2 e
+(C2 C#3) q v108 D2 e v98 D2 e C2 e v100 D2 e C2 e D2 e C2 e v102 D2 e C2 e D2 e
+D2 s v98 D2 s D2 s D2 s D2 s v100 D2 s D2 s D2 s C2 e v104 D2 e C2 e D2 e (C2 F2) h v106
+F2 q v88 r q F2 q v92 r q F2 q v96 r q
+F2 q v100 F2 q v102 F2 q v104 F2 q v106 F2 q v108 F2 q v110
+F2 e v110 F2 e F2 e v114 F2 e F2 e v118 F2 e F2 e v120 F2 e
+(C2 F2 C#3 A3) h v127
+F2 q v98 A2 q v86 F2 q v74 r q r h
+r q (C2 C#3) q v108 D2 q v96 C2 q v100 D2 q v98 C2 q v100 D2 q v100
+(C2 C#3) q v108 D2 q v98 C2 q v100 D2 q v100 C2 q v102 D2 q v104
+(C2 C#3) h v112 r w
+C2 q v86 F#2 q v78 D2 q v88 F#2 q v78 C2 q v88 F#2 q v80
+C2 q v90 F#2 q v82 D2 q v92 F#2 q v84 C2 q v92 F#2 q v84
+C2 q v94 D2 q v94 C2 q v96 D2 q v96 C2 q v98 D2 q v98
+D2 e v98 D2 e D2 e v100 D2 e D2 e v102 D2 e D2 e v104 D2 e D2 e v106 D2 e D2 e v108 D2 e
+(C2 C#3) q v114 D2 e v106 D2 e D2 e v108 D2 e D2 e v110 D2 e (C2 C#3) h v116
+D2 s v104 D2 s D2 s D2 s D2 s v106 D2 s D2 s D2 s C2 e v108 D2 e C2 e D2 e C2 e v110 D2 e C2 e D2 e
+D2 s v108 D2 s D2 s D2 s D2 s v110 D2 s D2 s D2 s F2 e v112 A2 e F2 e A2 e (C2 C#3) q v118 D2 q v114
+D2 s v112 D2 s D2 s D2 s D2 s v114 D2 s D2 s D2 s D2 s v116 D2 s D2 s D2 s D2 s v118 D2 s D2 s D2 s (C2 C#3) h v122
+F2 e v116 A2 e G2 e F2 e A2 e G2 e F2 e A2 e (C2 F2) q v120 (C2 F2) q v122
+F2 q v118 A2 q v118 (C2 F2 C#3) q v126 r q
+(C2 F2) q v112 r q (C2 F2) q v112 r q (C2 F2) q v112 r q (C2 F2) q v112 r q
+(C2 F2) q v110 r q (C2 F2) q v110 r q (C2 F2 C#3) q v114 r q
+(C2 F2) q v102 r q r w
+r w r h
+r w r h r w r h r w r h
+F2 q v48 r q
+r w r w r w r w r w r w r h
+(C2 F2 C#3 A3) q v126 r q (C2 D2) q v114 r q (C2 C#3) q v116 r q (C2 D2) q v112 r q
+r w r h r w r h
+F2 q v88 r q F2 q v92 r q F2 q v96 r q
+F2 e v98 F2 e F2 e v102 F2 e F2 e v104 F2 e F2 e v106 F2 e F2 e v108 F2 e F2 e v110 F2 e
+(C2 F2 C#3) q v120 F2 e v110 A2 e F2 e v112 A2 e F2 e v114 A2 e (C2 F2 C#3) h v122
+r w r h
+r h
+r h (C2 C#3) q v116 r q
+C2 q v110 D2 q v110 C2 q v112 D2 q v112 (C2 C#3) q v116 r q
+C#2 e v96 E5 e C#2 e v92 E5 e C#2 e v88 E5 e C#2 e v84 E5 e C#2 q v80 r q
+C#2 e v76 r e E5 e v74 r e C#2 e v70 r e r q. r h
+r w r h
+F2 q v82 r q F2 q v86 r q F2 q v90 r q
+(C2 C#2) q v98 E5 e v96 C#2 e (C2 C#2) q v102 E5 e v98 C#2 e (C2 C#2) q v106 E5 e v100 C#2 e
+D2 e v108 D2 e D2 e v112 D2 e D2 e v116 D2 e D2 e v120 D2 e
+(C2 F2 C#3) q v126 r q
+(C2 C#3) q v110 D2 q v98 C2 q v102 D2 q v100 C2 q v102 D2 q v102
+C2 q v102 D2 q v100 C2 q v102 D2 q v102 (C2 C#3) q v110 D2 q v102
+(C2 C#3) q v108 r q D2 q v100 r q r h
+C2 e v100 F#2 e D2 e F#2 e C2 e v102 F#2 e D2 e F#2 e C2 e v102 F#2 e D2 e F#2 e
+C2 e v102 F#2 e D2 e F#2 e C2 e v104 F#2 e D2 e F#2 e (C2 C#3) q v110 D2 q v104
+C2 e v104 F#2 e D2 e F#2 e C2 e v104 F#2 e D2 e F#2 e C2 e v106 F#2 e D2 e F#2 e
+C2 e v106 F#2 e D2 e F#2 e C2 e v106 F#2 e D2 e F#2 e (C2 C#3) q v112 D2 q v106
+C2 e v106 D2 e C2 e D2 e C2 e v108 D2 e C2 e D2 e C2 e v108 D2 e C2 e D2 e
+C2 e v106 D2 e C2 e D2 e (C2 C#3) q v112 D2 q v104 r h
+C2 e v96 r q. D2 e v96 r q. C2 e v98 r q.
+(C2 D2) q v102 r q (C2 D2) q v106 r q (C2 D2) q v110 r q
+D2 e v110 D2 e D2 e v112 D2 e D2 e v114 D2 e D2 e v118 D2 e
+(C2 F2 C#3 A3) h v127
+F2 q v92 r q r h
+r w r w r w r h r w r h
+F2 q v82 r q F2 q v88 r q F2 q v94 r q
+F2 e v98 F2 e F2 e v104 F2 e F2 e v110 F2 e F2 e v116 F2 e
+(C2 F2 C#3) q v124 r q
+F2 q v94 r q r w
+(C2 F2) q v108 r h. (C2 F2) q v108 r q
+(C2 F2) q v110 r q (C2 F2) q v110 r q
+(C2 C#3) q v114 r q
+D2 e v104 r e D2 e v104 r e D2 e v106 r e r q D2 e v106 r e r q
+F2 q v96 A2 q v92 G2 q v88 F2 q v84 r h
+C2 e v106 F#2 e D2 e F#2 e C2 e v108 F#2 e D2 e F#2 e C2 e v110 D2 e C2 e D2 e
+D2 e v112 D2 e D2 e v114 D2 e (C2 F2 C#3) q v122 r q r h
+r w r w r w r w r w r h
+r q D2 e v98 D2 e v104
+C2 q v104 (D2 F#2) q v100 C2 q v104 (D2 F#2) q v100 C2 q v106 (D2 F#2) q v102 C2 q v106 (D2 C#3) q v110
+C2 q v106 (D2 F#2) q v102 C2 q v106 (D2 F#2) q v102 C2 q v108 D2 q v108
+C2 e v108 D2 e C2 e D2 e C2 e v110 D2 e C2 e D2 e
+D2 e v112 D2 e D2 e v116 D2 e
+r q (C2 F2 C#3) q v124

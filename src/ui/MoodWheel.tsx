@@ -9,12 +9,12 @@ type Plane = Pick<MoodPoint, 'v' | 'a'>;
 export function MoodWheel({ point, customs, onChange }: {
   point: Plane;
   customs: Mood[];
-  onChange: (plane: Plane) => void;
+  onChange: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
 }) {
   const selected = toWheel(point.v, point.a);
   const place = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    onChange(fromWheel(2 * (event.clientX - box.left) / box.width - 1, 2 * (event.clientY - box.top) / box.height - 1));
+    onChange(fromWheel(2 * (event.clientX - box.left) / box.width - 1, 2 * (event.clientY - box.top) / box.height - 1), 'wheel');
   };
 
   return (
@@ -54,7 +54,7 @@ export function MoodWheel({ point, customs, onChange }: {
         <label className="ms-coordinate" key={axis}>
           <span>{axis === 'v' ? 'Valence' : 'Arousal'}</span>
           <input type="range" min={-1} max={1} step={0.01} value={point[axis]}
-            onChange={(e) => onChange({ v: point.v, a: point.a, [axis]: Number(e.target.value) })} />
+            onChange={(e) => onChange({ v: point.v, a: point.a, [axis]: Number(e.target.value) }, axis === 'v' ? 'valence slider' : 'arousal slider')} />
           <span>{point[axis].toFixed(2)}</span>
         </label>
       ))}

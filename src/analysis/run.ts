@@ -1,11 +1,11 @@
 import { useStore } from '../state/store';
-import { buildDraft } from './draft';
+import { buildDraft, cutTimes, detectCutIndices } from './draft';
 import { sampleFrames } from './frameSampler';
 
 let runId = 0;
 
-/** Analyse the loaded video and publish the result as suggestions. Never edits the project. */
-export async function runAutoDraft(): Promise<void> {
+/** Analyse the loaded video; preview-only mode skips all scoring suggestions. */
+export async function runAutoDraft({ previewOnly = false } = {}): Promise<void> {
   const store = useStore.getState();
   const video = store.video;
   if (!video) return;
@@ -21,10 +21,15 @@ export async function runAutoDraft(): Promise<void> {
       cancelled,
     );
     if (!samples || cancelled()) return;
-    const duration = useStore.getState().history.present.duration;
-    const draft = buildDraft(samples.times, samples.diffs, duration);
-    useStore.getState().setDraft(samples.thumbs, draft.cuts, draft.suggestions);
-    useStore.getState().setAnalysis({ status: 'done', progress: 1 });
+    const state = useStore.getState();
+    if (previewOnly) {
+      const indices = detectCutIndices(samples.times, samples.diffs);
+      state.setDraft(samples.thumbs, cutTimes(samples.times, indices), []);
+    } else {
+      const draft = buildDraft(samples.times, samples.diffs, state.history.present.duration);
+      state.setDraft(samples.thumbs, draft.cuts, draft.suggestions);
+    }
+    state.setAnalysis({ status: 'done', progress: 1 });
   } catch (err) {
     if (cancelled()) return;
     useStore.getState().setAnalysis({

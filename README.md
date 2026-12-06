@@ -20,9 +20,45 @@ npm test           # unit tests for the pure logic (Vitest)
 npm run build      # type-check and production build into dist/
 ```
 
-Everything runs in the browser. No backend, no samples, no AI model, no keys.
-Use desktop Chrome or Edge. Sound starts on the first press of Play (browsers
-block audio until then).
+The procedural editor works entirely in the browser without credentials. The optional mood lookup and the Revise mode use the local dev server. Use desktop Chrome or Edge; sound starts on the first press of Play.
+
+## Wizard of Oz demo
+
+The participant view at `/?mode=wizard` uses the same fixed soundtrack and mood gradient for every uploaded MP4. It samples video frames for timeline thumbnails and cut marks, but does not create scoring suggestions, call an LLM, or generate notes. The intensity lane is a read-only reference, and the volume control adjusts only the score.
+
+To install the score, use [FluidSynth](https://www.fluidsynth.org/) and a licensed General MIDI SoundFont:
+
+```sh
+pnpm prepare:wizard path/to/score.mid path/to/trajectory.json path/to/general-midi.sf2
+pnpm dev
+```
+
+This renders the MIDI once into `public/wizard/score.wav` and copies the trajectory to `public/wizard/trajectory.json`. To use an existing render, place the WAV and JSON at those paths instead. These assets are local and ignored by Git; prepare them **before** building a deployment. Open the printed local URL with `?mode=wizard`, upload an MP4 the browser supports (H.264 is a safe default), and press Play. The video is the clock: both assets start at zero with no retiming or looping. Short clips cut the score off; longer clips continue in silence after the soundtrack ends. Replace the video to restart from zero.
+
+## Paint to revise
+
+Open **`/?mode=revise`** in the Vite dev server. Upload an MP4, choose a point on the mood wheel and set its tension. Drag across the **Paint Mood** row and release. The agent edits that span of the **current** score. You can keep watching or seek during revision and rendering; the take switches at the current video time when the new audio is ready. Only then does its mood target recolor the passage and update the dashed tension trace. **Show reference** compares the original trajectory without changing playback. **Cancel** or **Esc** discards a pending edit. **Undo** and **Redo** switch between stored takes without another model call. Replacing the video starts from the original take.
+
+```sh
+# Requires Node, pnpm, uv, composition.mid and trajectory.json.
+# If text-to-midi/ is absent, see scripts/revise/README.md for the pinned converter.
+pnpm prepare:revise
+cp -n .env.example .env  # set LLM_API_KEY, LLM_MODEL and optionally LLM_BASE_URL
+pnpm dev
+```
+
+Use an OpenAI-compatible model that supports JSON Schema structured output. The dev server sends the mood coordinates, nearby symbolic notes, and reference descriptions to the model; the video stays in the browser. Only validated patches are rendered. The original score and Wizard assets are never overwritten. Revise takes are local to the current video session and don't survive a server restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
+
+### Revise audit log
+
+The dev server appends JSON Lines to **`.revise/revise.log`**. Each revision records the full prompt and raw provider response for both attempts, the proposed MIDI patch, worker output and validation errors, render timings, and HTTP results (including audio byte ranges, not the audio bytes). Browser entries include the painted range and mood, video metadata, playback and timeline actions, Cancel/Retry, and Undo/Redo with the playhead and active take. Only Revise is audited.
+
+```sh
+tail -f .revise/revise.log
+rg -F '<Log ref shown in the UI>' .revise/revise.log
+```
+
+`requestId` links a job to its `llm.request`, `llm.response`, and worker records. Inside `ui.actions` batches, `strokeId` joins a paint gesture to its submission, and `(clientId, seq)` identifies each action. Browser events are buffered during a stroke and retried if delivery fails while the tab is open; a tab crash or offline close can lose unsent events. Earlier actions cannot be reconstructed. The file keeps growing across restarts; archive it manually when needed. It is local, Git-ignored, and not served by Vite. Treat it as private: it contains filenames, musical context, and full model replies, but not media or Authorization headers.
 
 ## Using it
 

@@ -1,0 +1,11 @@
+{
+  "startTick": 240000,
+  "endTick": 252480,
+  "tracks": {
+    "Clarinet": "r w r h E3 e v38 r e F3 e r e F#3 e r e G3 e r e r w r h Eb6 e v114 D6 e v110 r w r h r q E5 q. v84 F5 e",
+    "Brass": "r w r w r w r w r h r q r e (C3 Db3 F#3 G3 C4) q v122 r q (B2 C3 F3 Gb3 B3) q v116 r q (C3 Db3 F#3 G3) q v118 r q r e",
+    "Pizzicato": "r q B1 q v110 r q C2 q v112 r q Bb1 q v108 r q E2 q v86 r q Eb2 q v84 r q D2 q v82 r q C#2 q v84 r q C2 q v86 r q B1 q v88 r q C2 q v92 r q F#2 q v92 r q C#2 q v94 r q D2 q v98",
+    "Glockenspiel": "r w r w r w r w r w r w r h",
+    "Drums": "r w r w r w r w r w r w r h"
+  }
+}

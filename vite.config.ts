@@ -3,6 +3,7 @@ import { loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { placeMood } from './src/server/placeMood';
+import { reviseApi } from './src/server/reviseApi';
 
 /**
  * POST /api/place-mood { text } -> { name, v, a, t, reason }. Dev server only: the LLM key stays in
@@ -35,10 +36,17 @@ function moodApi(env: Record<string, string>): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [react(), moodApi(loadEnv(mode, process.cwd(), ''))],
-  test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
-  },
-}));
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  return {
+    plugins: [react(), moodApi(env), reviseApi(env)],
+    server: {
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.revise/**'] },
+      watch: { ignored: ['**/.revise/**'] },
+    },
+    test: {
+      environment: 'node',
+      include: ['src/**/*.test.ts'],
+    },
+  };
+});

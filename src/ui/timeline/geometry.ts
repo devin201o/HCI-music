@@ -5,6 +5,7 @@ export const VIDEO_H = 54;
 export const MARKER_H = 48;
 export const INTENSITY_H = 150;
 export const MOOD_H = 34;
+export const PAINT_H = 40;
 export const SEGMENT_H = 30;
 export const LAYER_H = 24;
 

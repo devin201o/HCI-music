@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepare:wizard": "node scripts/prepare-wizard.mjs",
+    "prepare:revise": "bash scripts/revise/prepare.sh"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

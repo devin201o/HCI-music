@@ -550,16 +550,19 @@ svg.lane text,
   border-radius: 2px;
 }
 
-.trajectory-fill {
-  opacity: 0.4;
-}
 .trajectory-tension {
   fill: none;
-  stroke: var(--text);
+  stroke: var(--bg);
   stroke-width: 1.3;
   stroke-linejoin: round;
   stroke-dasharray: 3 3;
   opacity: 0.7;
+}
+.trajectory-preview {
+  fill: none;
+  stroke: #252837;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
 }
 .trajectory-uncertain {
   fill: #20202b;
@@ -623,6 +626,12 @@ svg.lane text,
   background: #191b21;
   cursor: copy;
 }
+.intensity-lane.reference-only {
+  cursor: pointer;
+}
+.intensity-head .small {
+  margin-top: 18px;
+}
 .intensity-lane.tool-draw {
   cursor: crosshair;
 }
@@ -640,6 +649,9 @@ svg.lane text,
   stroke: var(--curve);
   stroke-width: 2;
   pointer-events: none;
+}
+.intensity-lane:has(.trajectory-fill) .curve-line {
+  filter: drop-shadow(0 0 1px var(--bg));
 }
 .curve-point {
   fill: var(--bg);
@@ -967,6 +979,85 @@ svg.lane .ghost text {
   font-size: 12px;
   margin: 6px 0;
 }
+
+/* -------------------------------------------------------------- paint to revise */
+
+.revise-app { min-width: 720px; }
+.revise-badge {
+  color: #c6d9f5;
+  background: #232c3b;
+  border: 1px solid #354761;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.revise-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 246px;
+  gap: 16px;
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: 12px 14px 8px;
+  align-items: start;
+}
+.revise-stage .video-pane { justify-content: center; }
+.revise-stage .video-frame { height: auto; width: min(100%, 720px, 100vh); }
+.revise-mood {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 10px 13px;
+}
+.revise-mood h2 { margin: 0; font-size: 14px; }
+.revise-mood .ms-note { font-size: 11px; }
+.revise-mood .ms-wheel { width: 154px; margin: 11px auto; }
+.revise-mood .ms-label { font-size: 10px; }
+.revise-mood .ms-coordinate { font-size: 11px; }
+.revise-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-block: 1px solid var(--line);
+}
+.revise-readout, .revise-actions { display: flex; align-items: center; gap: 8px; }
+.revise-actions { flex-shrink: 0; }
+.revise-actions button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #293955;
+}
+.revise-detail { margin-top: 2px; font-size: 12px; user-select: text; }
+.revise-time { font-variant-numeric: tabular-nums; }
+.revise-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: 0 4px 0 8px;
+}
+.revise-spinner {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border-radius: 50%;
+  border: 2px solid #3a455b;
+  border-top-color: var(--accent);
+  animation: revise-spin 800ms linear infinite;
+}
+@keyframes revise-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .revise-spinner { animation: none; } }
+.paint-lane { background: #13151a; touch-action: none; }
+.paint-lane.enabled { cursor: crosshair; }
+.paint-editable { fill: #232833; }
+.paint-mark rect { fill-opacity: 0.29; stroke-width: 1.2; }
+.paint-mark.draft rect { fill-opacity: 0.48; }
+.paint-mark.pending rect { stroke-dasharray: 4 2; }
+.paint-mark.failed rect { fill-opacity: 0.1; stroke: #df958e; stroke-dasharray: 3 3; }
+.paint-lane .paint-mark text { fill: var(--text); }
 
 /* ------------------------------------------------------------ mood "More" menu */
 

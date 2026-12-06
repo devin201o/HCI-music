@@ -1,0 +1,8 @@
+{
+  "startTick": 240000,
+  "endTick": 252480,
+  "tracks": {
+    "Pizzicato": "r q B1 e v74 r e\nr e. C2 s v71 r q\nr q Bb1 e v70 r e\nr q E2 e v72 r e\nr h\nr e Eb2 e v67 D2 s v61 r e.\nr q Db2 e v70 r e\nr e. C2 s v69 r q\nr q B1 e v72 r e\nr q C2 e v76 r e\nr h\nr e F#2 s v77 r e. Db2 e v74\nr q D2 e v79 r e",
+    "Clarinet": "r w r h E3 e v38 r e F3 s v46 r e. F#3 s v43 r e. G3 e v49 r e r w r h Eb5 s v68 r s D5 e v63 r w r h r q E5 q. v84 F5 e v80"
+  }
+}

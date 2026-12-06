@@ -6,12 +6,15 @@ import { barSeconds, layoutBars } from '../../engine/resolve';
 import { deriveSegments } from '../../model/segments';
 import type { LayerName, Segment } from '../../model/types';
 import { clamp } from '../../model/types';
+import { auditRevise } from '../reviseAuditClient';
 import { useDoc, useStore } from '../../state/store';
 import { IntensityLane } from './IntensityLane';
 import { MarkerLane } from './MarkerLane';
+import { TrajectoryLayer, type TrajectoryView } from './TrajectoryLayer';
+import type { MoodTrajectory } from '../../model/trajectory';
 import type { LaneProps } from './drag';
 import { drag, formatTime } from './drag';
-import { AXIS_H, INTENSITY_H, MARKER_H, VIDEO_H, intensityY } from './geometry';
+import { AXIS_H, INTENSITY_H, MARKER_H, PAINT_H, VIDEO_H, intensityY } from './geometry';
 
 const MAX_ZOOM = 24;
 
@@ -20,12 +23,16 @@ const LAYER_ORDER: LayerName[] = ['details', 'rhythm', 'melody', 'bass', 'pads']
 
 type Bar = BarInputs;
 
-function seekDrag(e: React.PointerEvent, px: number) {
+function seekDrag(e: React.PointerEvent, px: number, source: string) {
   if (e.button !== 0) return;
   const el = e.currentTarget as Element;
-  const seek = (clientX: number) => player.seek((clientX - el.getBoundingClientRect().left) / px);
-  seek(e.clientX);
-  drag(e, { move: (ev) => seek(ev.clientX) });
+  const seek = (clientX: number, phase: 'start' | 'move') => {
+    const requestedSeconds = (clientX - el.getBoundingClientRect().left) / px;
+    auditRevise('transport.seek', { source, phase, requestedSeconds });
+    player.seek(requestedSeconds);
+  };
+  seek(e.clientX, 'start');
+  drag(e, { move: (ev) => seek(ev.clientX, 'move') });
 }
 
 function TimeAxis({ px, width, duration }: LaneProps & { duration: number }) {
@@ -33,7 +40,7 @@ function TimeAxis({ px, width, duration }: LaneProps & { duration: number }) {
   const ticks: number[] = [];
   for (let t = 0; t <= duration + 1e-6; t += step) ticks.push(t);
   return (
-    <svg className="lane axis-lane" width={width} height={AXIS_H} onPointerDown={(e) => seekDrag(e, px)}>
+    <svg className="lane axis-lane" width={width} height={AXIS_H} onPointerDown={(e) => seekDrag(e, px, 'ruler')}>
       {ticks.map((t) => (
         <g key={t}>
           <line x1={t * px} x2={t * px} y1={AXIS_H - 7} y2={AXIS_H} />
@@ -44,10 +51,16 @@ function TimeAxis({ px, width, duration }: LaneProps & { duration: number }) {
   );
 }
 
-function VideoLane({ px, width }: LaneProps) {
+function VideoLane({ px, width, readOnly }: LaneProps & { readOnly: boolean }) {
   const video = useStore((s) => s.video);
   const thumbs = useStore((s) => s.thumbs);
   const cuts = useStore((s) => s.cuts);
+  const analysis = useStore((s) => s.analysis);
+  const hint = !video
+    ? readOnly ? 'Load a video to start playback.' : 'No video loaded: blank timeline. Click here or on the ruler to move the playhead.'
+    : analysis.status === 'error' ? 'Could not read frame previews. Click here to seek.'
+      : analysis.status === 'running' ? `Reading frames… ${Math.round(analysis.progress * 100)}%`
+        : analysis.status === 'done' ? 'Click to seek within the video.' : 'Reading frames…';
   const tileW = 96;
   const tiles = useMemo(() => {
     if (!thumbs.length) return [];
@@ -62,13 +75,13 @@ function VideoLane({ px, width }: LaneProps) {
   }, [thumbs, width, px]);
 
   return (
-    <div className="lane video-lane" style={{ width, height: VIDEO_H }} onPointerDown={(e) => seekDrag(e, px)}>
+    <div className="lane video-lane" style={{ width, height: VIDEO_H }} onPointerDown={(e) => seekDrag(e, px, 'video lane')}>
       {tiles.map((t) => (
         <img key={t.x} src={t.url} alt="" draggable={false} style={{ left: t.x, width: tileW, height: VIDEO_H }} />
       ))}
       {!tiles.length && (
         <span className="lane-hint html">
-          {video ? 'Reading frames…' : 'No video loaded: blank timeline. Click here or on the ruler to move the playhead.'}
+          {hint}
         </span>
       )}
       {cuts.map((t) => (
@@ -124,7 +137,17 @@ function Playhead({ px, scroller }: { px: number; scroller: React.RefObject<HTML
   return <div ref={ref} className="playhead" />;
 }
 
-export function Timeline() {
+function ReferenceLane({ px, width, trajectory, view }: LaneProps & { trajectory?: MoodTrajectory; view?: TrajectoryView }) {
+  return (
+    <svg width={width} height={INTENSITY_H} className="lane intensity-lane reference-only" onPointerDown={(e) => seekDrag(e, px, 'reference lane')}>
+      {trajectory && <TrajectoryLayer px={px} width={width} trajectory={trajectory} view={view} />}
+    </svg>
+  );
+}
+
+export function Timeline({ readOnly = false, paintLane, trajectoryView }: {
+  readOnly?: boolean; paintLane?: (lane: LaneProps) => React.ReactNode; trajectoryView?: TrajectoryView;
+}) {
   const doc = useDoc();
   const tempo = useStore((s) => s.settings.tempo);
   const zoom = useStore((s) => s.zoom);
@@ -160,17 +183,19 @@ export function Timeline() {
       const state = useStore.getState();
       const currentPx = el.scrollWidth / state.history.present.duration;
       anchor.current = { t: (el.scrollLeft + offset) / currentPx, offset };
-      state.set({ zoom: clamp(state.zoom * Math.exp(-e.deltaY * 0.002), 1, MAX_ZOOM) });
+      const zoom = clamp(state.zoom * Math.exp(-e.deltaY * 0.002), 1, MAX_ZOOM);
+      auditRevise('timeline.zoom', { previous: state.zoom, zoom, anchorSeconds: anchor.current.t, deltaY: e.deltaY });
+      state.set({ zoom });
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  const segments = deriveSegments(doc);
-  const bars = useMemo<Bar[]>(() => layoutBars(doc, tempo), [doc, tempo]);
+  const segments = readOnly ? [] : deriveSegments(doc);
+  const bars = useMemo<Bar[]>(() => readOnly ? [] : layoutBars(doc, tempo), [doc, tempo, readOnly]);
 
   const lane: LaneProps = { px, width };
-  const bodyH = VIDEO_H + MARKER_H + INTENSITY_H;
+  const bodyH = VIDEO_H + (readOnly ? 0 : MARKER_H) + INTENSITY_H + (paintLane ? PAINT_H : 0);
   const markerTool = useStore((s) => s.markerTool);
 
   return (
@@ -180,28 +205,40 @@ export function Timeline() {
           <span className="dim">time</span>
         </div>
         <div className="tl-head" style={{ height: VIDEO_H }}>Video</div>
-        <div className="tl-head" style={{ height: MARKER_H }} title={MARKERS[markerTool].hint}>
-          Markers
-          <span className="dim small">click to add {MARKERS[markerTool].label.toLowerCase()}</span>
-        </div>
+        {!readOnly && (
+          <div className="tl-head" style={{ height: MARKER_H }} title={MARKERS[markerTool].hint}>
+            Markers
+            <span className="dim small">click to add {MARKERS[markerTool].label.toLowerCase()}</span>
+          </div>
+        )}
         <div className="tl-head intensity-head" style={{ height: INTENSITY_H }}>
-          <span className="head-title" title={doc.moodTrajectory ? "Background: mood reference. Dashed line near the bottom: reference tension." : undefined}>Intensity</span>
-          {LAYER_ORDER.map((l) => (
+          <span className="head-title" title={doc.moodTrajectory ? 'Color: mood. Dashed line: tension.' : undefined}>{trajectoryView ? 'Mood trajectory' : 'Intensity'}</span>
+          {readOnly && <span className="dim small">{trajectoryView?.applied.length && !trajectoryView.showReference ? 'applied mood targets' : 'mood reference'} · dashed line: tension</span>}
+          {!readOnly && LAYER_ORDER.map((l) => (
             <span key={l} className="threshold-label" style={{ top: intensityY(LAYERS[l].threshold) - 13 }}>
               + {LAYERS[l].label.toLowerCase()} <b>{LAYERS[l].threshold.toFixed(1)}</b>
             </span>
           ))}
         </div>
+        {paintLane && <div className="tl-head" style={{ height: PAINT_H }}>
+          Paint Mood <span className="dim small">drag to revise</span>
+        </div>}
       </div>
 
-      <div className="tl-scroll" ref={scroller}>
+      <div className="tl-scroll" ref={scroller}
+        onScroll={(e) => auditRevise('timeline.scroll', { offsetPx: e.currentTarget.scrollLeft, seconds: e.currentTarget.scrollLeft / px })}>
         <div className="tl-content" style={{ width }}>
           <TimeAxis {...lane} duration={doc.duration} />
           <div className="tl-body" style={{ height: bodyH }}>
-            <VideoLane {...lane} />
-            <MarkerLane {...lane} />
-            <IntensityLane {...lane} />
-            <Overlay {...lane} height={bodyH} segments={segments} tempo={tempo} bars={bars} />
+            <VideoLane {...lane} readOnly={readOnly} />
+            {readOnly ? <ReferenceLane {...lane} trajectory={doc.moodTrajectory} view={trajectoryView} /> : (
+              <>
+                <MarkerLane {...lane} />
+                <IntensityLane {...lane} />
+                <Overlay {...lane} height={bodyH} segments={segments} tempo={tempo} bars={bars} />
+              </>
+            )}
+            {paintLane?.(lane)}
           </div>
           <Playhead px={px} scroller={scroller} />
         </div>

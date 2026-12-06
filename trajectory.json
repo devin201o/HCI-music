@@ -1,0 +1,1579 @@
+{
+  "duration_seconds": 407,
+  "summary": "A classic orchestral cartoon film score framed by an exuberant, high-energy opening and closing theme, cycling rapidly through slapstick chase sequences, ominous low-brass villainy, stealthy pizzicato suspense, chaotic crashes, whimsical interludes, and brief triumphant brass fanfares. Emotional trajectories shift abruptly in sync with comedic action and prominent sound effects rather than unfolding through long symphonic arcs.",
+  "keyframes": [
+    {
+      "time_seconds": 0,
+      "valence": 0.6,
+      "arousal": 0.65,
+      "tension": 0.35,
+      "description": "Bright, theatrical opening anticipation.",
+      "musical_evidence": "Full-orchestra brass slide and upward swell into an accented opening hit, establishing a bright major-mode cartoon fanfare.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 3,
+      "valence": 0.65,
+      "arousal": 0.75,
+      "tension": 0.4,
+      "description": "Energetic fanfare peak leading into the main theme.",
+      "musical_evidence": "Swirling high woodwinds and punchy brass chords drive upward toward the opening theme entrance.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 5,
+      "valence": 0.8,
+      "arousal": 0.85,
+      "tension": 0.15,
+      "description": "Jubilant, zany, upbeat main theme.",
+      "musical_evidence": "Fast, bouncy melody (E-A-G#-F#-E-C# motif in sax, clarinet, horn, and piano) with sparkling glockenspiel accents and driving bass.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 6,
+      "valence": 0.8,
+      "arousal": 0.85,
+      "tension": 0.15,
+      "description": "Sustained exuberant cartoon energy.",
+      "musical_evidence": "Bright, syncopated brass and woodwind interplay over brisk rhythmic accompaniment and crisp percussion.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 9,
+      "valence": 0.8,
+      "arousal": 0.85,
+      "tension": 0.15,
+      "description": "Carefree, racing main-theme continuation.",
+      "musical_evidence": "Full-ensemble major harmonies and brisk melodic flourishes maintain peak joyful momentum.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 12,
+      "valence": 0.75,
+      "arousal": 0.85,
+      "tension": 0.25,
+      "description": "Playful, cascading melodic flourish.",
+      "musical_evidence": "Rapid high glockenspiel and flute runs accelerate toward a sudden transitional drop.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 13,
+      "valence": 0.3,
+      "arousal": 0.7,
+      "tension": 0.5,
+      "description": "Sudden slapstick interruption.",
+      "musical_evidence": "Fast descending chromatic run and slide-whistle drop into a comical crash sound effect.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 15,
+      "valence": 0.25,
+      "arousal": 0.4,
+      "tension": 0.35,
+      "description": "Brief comedic reset after the crash.",
+      "musical_evidence": "Impact resonance fades quickly into a short rhythmic pause before the next cue.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 16,
+      "valence": 0.65,
+      "arousal": 0.45,
+      "tension": 0.15,
+      "description": "Jaunty, light-hearted comic strut.",
+      "musical_evidence": "Crisp staccato G-major melody in woodwinds, clean guitar/pizzicato strings, and bouncy off-beat accompaniment.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 18,
+      "valence": 0.65,
+      "arousal": 0.45,
+      "tension": 0.15,
+      "description": "Cheerful, steady playful promenade.",
+      "musical_evidence": "Repetitive, buoyant eighth-note rhythmic bounce in strings and bass supporting a light, tuneful lead.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 21,
+      "valence": 0.65,
+      "arousal": 0.5,
+      "tension": 0.15,
+      "description": "Upbeat, carefree comedic momentum.",
+      "musical_evidence": "Bright brass punctuations answer the jaunty woodwind and string phrasing in clean diatonic harmony.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 24,
+      "valence": 0.65,
+      "arousal": 0.5,
+      "tension": 0.15,
+      "description": "Breezy, whistling comic bounce.",
+      "musical_evidence": "Staccato accompaniment and crisp woodwind phrases carry the sunny motif through its second half.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 27,
+      "valence": 0.7,
+      "arousal": 0.55,
+      "tension": 0.2,
+      "description": "Playful phrase building toward a neat cadence.",
+      "musical_evidence": "Rising melodic contour with added glockenspiel and brass hits driving toward a crisp cadential resolution.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 30,
+      "valence": 0.65,
+      "arousal": 0.5,
+      "tension": 0.15,
+      "description": "Clean comedic punctuation.",
+      "musical_evidence": "Jaunty G-major section resolves sharply right before the tonal shift.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 31,
+      "valence": -0.25,
+      "arousal": 0.35,
+      "tension": 0.65,
+      "description": "Abrupt shift to ominous anticipation.",
+      "musical_evidence": "Dark, sustained low brass chords enter alongside a rising wind/engine roar.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 33,
+      "valence": -0.3,
+      "arousal": 0.55,
+      "tension": 0.75,
+      "description": "Rising suspense and imminent action.",
+      "musical_evidence": "Swelling dissonant brass harmony paired with accelerating roaring SFX and sharp high woodwind cues.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 35,
+      "valence": 0.15,
+      "arousal": 0.85,
+      "tension": 0.65,
+      "description": "Eruption into frantic slapstick chase.",
+      "musical_evidence": "Sharp horn-like 'Meep Meep' call and zooming whoosh launch a high-tempo brass and percussion pursuit motif.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 36,
+      "valence": 0.15,
+      "arousal": 0.85,
+      "tension": 0.65,
+      "description": "High-speed comedic pursuit.",
+      "musical_evidence": "Dense rhythmic brass bursts, rapid woodwind motion, and recurring zooming sound effects.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 39,
+      "valence": 0.15,
+      "arousal": 0.9,
+      "tension": 0.7,
+      "description": "Chaotic, breathless chase momentum.",
+      "musical_evidence": "Repeated 'Meep Meep' calls layered over roaring pass-bys and frantic, dissonant orchestral accents.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 42,
+      "valence": 0.1,
+      "arousal": 0.9,
+      "tension": 0.7,
+      "description": "Sustained manic pursuit intensity.",
+      "musical_evidence": "Loud wind-rush SFX, rapid percussion, and sharp brass stabs keep activation near peak.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 45,
+      "valence": 0.1,
+      "arousal": 0.9,
+      "tension": 0.7,
+      "description": "Relentless slapstick speed.",
+      "musical_evidence": "Further 'Meep Meep' bursts and roaring zooms maintain frantic rhythmic density.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 48,
+      "valence": 0.1,
+      "arousal": 0.85,
+      "tension": 0.7,
+      "description": "Tightening, dizzying pursuit.",
+      "musical_evidence": "Screeching pass-by sound effects weave through sharp woodwind and brass gestures.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 51,
+      "valence": 0.05,
+      "arousal": 0.85,
+      "tension": 0.75,
+      "description": "Heated chase nearing exhaustion.",
+      "musical_evidence": "Strained high woodwinds and insistent percussion push forward through rushing SFX.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 54,
+      "valence": 0.0,
+      "arousal": 0.75,
+      "tension": 0.65,
+      "description": "Final frantic burst before abrupt halt.",
+      "musical_evidence": "Last 'Meep Meep' call and roaring skid rapidly drop out of the orchestral texture.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 56,
+      "valence": -0.25,
+      "arousal": -0.2,
+      "tension": 0.35,
+      "description": "Sudden deflation and exhausted panting.",
+      "musical_evidence": "Orchestra cuts out completely, leaving heavy, ragged breathing sound effects.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 57,
+      "valence": -0.25,
+      "arousal": -0.25,
+      "tension": 0.35,
+      "description": "Continued weary recovery.",
+      "musical_evidence": "Unaccompanied panting SFX slowing slightly before the next musical entrance.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 60,
+      "valence": -0.2,
+      "arousal": -0.3,
+      "tension": 0.55,
+      "description": "Dazed, eerie, wavering suspension.",
+      "musical_evidence": "High, trembling solo woodwind vibrato/trill over minimal sparse accompaniment creates unsettled stillness.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 63,
+      "valence": -0.2,
+      "arousal": -0.25,
+      "tension": 0.6,
+      "description": "Unsettled, hovering musical haze.",
+      "musical_evidence": "Sustained fluttering woodwind trills with chromatic inflections hover without tonal resolution.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 66,
+      "valence": 0.1,
+      "arousal": 0.65,
+      "tension": 0.65,
+      "description": "Sudden skittish, darting agitation.",
+      "musical_evidence": "Abrupt rapid chromatic woodwind runs (oboe and clarinet sixteenth-note climbs) and comical squeaks.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 69,
+      "valence": 0.15,
+      "arousal": 0.75,
+      "tension": 0.65,
+      "description": "Frantic, scurrying comedic flurry.",
+      "musical_evidence": "Busy staccato woodwinds, darting sax figures, and quick rhythmic bursts convey restless haste.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 72,
+      "valence": 0.1,
+      "arousal": 0.85,
+      "tension": 0.75,
+      "description": "Accelerating, frantic scampering.",
+      "musical_evidence": "Rapid mechanical/pattering running sounds paired with rising high-register woodwind and brass gestures.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 75,
+      "valence": -0.15,
+      "arousal": 0.8,
+      "tension": 0.8,
+      "description": "Turbulent buildup into heavy drama.",
+      "musical_evidence": "Rushing whirring SFX and swelling dissonant brass chords darken the texture markedly.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 78,
+      "valence": -0.5,
+      "arousal": 0.25,
+      "tension": 0.75,
+      "description": "Dark, heavy, brooding menace.",
+      "musical_evidence": "Slow, weighty low brass and bassoon chords move deliberately in minor/chromatic harmony.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 81,
+      "valence": -0.55,
+      "arousal": 0.3,
+      "tension": 0.8,
+      "description": "Ominous, methodical plotting.",
+      "musical_evidence": "Sustained dark brass clusters punctuated by rhythmic hammering and knocking sound effects.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 84,
+      "valence": -0.55,
+      "arousal": 0.35,
+      "tension": 0.8,
+      "description": "Persistent, foreboding industrial tension.",
+      "musical_evidence": "Repeated sharp percussive strikes over heavy, dissonant low-register trombone and tuba harmonies.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 87,
+      "valence": -0.55,
+      "arousal": 0.4,
+      "tension": 0.8,
+      "description": "Steady, grim mechanical persistence.",
+      "musical_evidence": "Continued hammering SFX against slow-moving, dark chromatic brass voicings.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 90,
+      "valence": -0.55,
+      "arousal": 0.45,
+      "tension": 0.85,
+      "description": "Intensifying dark suspense.",
+      "musical_evidence": "Brass voicing thickens and climbs subtly in register while percussive strikes build urgency.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 93,
+      "valence": -0.6,
+      "arousal": 0.4,
+      "tension": 0.85,
+      "description": "Heavy, looming dread.",
+      "musical_evidence": "Broad, dissonant low brass chords hold with harsh timbral edge and unresolved chromaticism.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 96,
+      "valence": -0.6,
+      "arousal": 0.3,
+      "tension": 0.85,
+      "description": "Thick, ominous harmonic stasis.",
+      "musical_evidence": "Long, closely spaced dissonant brass and low woodwind chords sustain stark unease.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 99,
+      "valence": -0.6,
+      "arousal": 0.25,
+      "tension": 0.85,
+      "description": "Eerie, tense calm before shock.",
+      "musical_evidence": "Low unresolved harmonies hang heavily right before the sudden commotion.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 102,
+      "valence": -0.6,
+      "arousal": 0.65,
+      "tension": 0.9,
+      "description": "Startling jolt of cartoon peril.",
+      "musical_evidence": "Sudden sharp yelp and crash interrupt the sustained dark brass bed.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 105,
+      "valence": -0.55,
+      "arousal": 0.35,
+      "tension": 0.8,
+      "description": "Unsettled, groaning aftermath.",
+      "musical_evidence": "Creaking, rattling metallic SFX layered over dark, unresolved low brass sustains.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 108,
+      "valence": -0.6,
+      "arousal": 0.6,
+      "tension": 0.85,
+      "description": "Escalating crisis and alarming dissonance.",
+      "musical_evidence": "Blaring brass swells, piercing slide/screech SFX, and dense chromatic orchestral clusters.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 111,
+      "valence": -0.6,
+      "arousal": 0.75,
+      "tension": 0.9,
+      "description": "Volatile, impending catastrophe.",
+      "musical_evidence": "Roaring mechanical/crumbling SFX and forceful brass crescendos drive rapidly toward impact.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 114,
+      "valence": -0.65,
+      "arousal": 0.8,
+      "tension": 0.95,
+      "description": "Brink of full collapse.",
+      "musical_evidence": "Harsh, loud dissonant brass swells tighten sharply as rumbling intensifies.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 117,
+      "valence": -0.65,
+      "arousal": 0.85,
+      "tension": 0.95,
+      "description": "Peak destructive chaos.",
+      "musical_evidence": "Aggressive brass dissonances collide with roaring, shattering crash sound effects.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 120,
+      "valence": -0.6,
+      "arousal": 0.9,
+      "tension": 0.9,
+      "description": "Overwhelming cascading debris.",
+      "musical_evidence": "Dense, thundering rockslide/avalanche sound effects dominate over low rumbling percussion.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 123,
+      "valence": -0.55,
+      "arousal": 0.8,
+      "tension": 0.8,
+      "description": "Clattering end of the collapse.",
+      "musical_evidence": "Heavy crashing impacts thin into scattered falling debris sounds.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 125,
+      "valence": -0.35,
+      "arousal": -0.3,
+      "tension": 0.3,
+      "description": "Battered, dazed comedic recovery.",
+      "musical_evidence": "Orchestra falls silent; coughing, sputtering, and groaning vocal SFX convey bruised defeat.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 126,
+      "valence": -0.35,
+      "arousal": -0.3,
+      "tension": 0.3,
+      "description": "Weary sputtering in the rubble.",
+      "musical_evidence": "Continued unaccompanied vocal coughing and groaning sound effects.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 129,
+      "valence": -0.3,
+      "arousal": -0.35,
+      "tension": 0.25,
+      "description": "Subdued, comical groaning settling down.",
+      "musical_evidence": "Sparse vocal grunts and quiet pause with no active musical accompaniment.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 131,
+      "valence": 0.35,
+      "arousal": 0.35,
+      "tension": 0.45,
+      "description": "Whimsical, sparkling mechanical ticking.",
+      "musical_evidence": "Bright, rapid, repetitive high bell/glockenspiel and chime ostinato creates a playful yet anticipatory pulse.",
+      "uncertain_axes": [
+        "tension"
+      ]
+    },
+    {
+      "time_seconds": 132,
+      "valence": 0.35,
+      "arousal": 0.4,
+      "tension": 0.45,
+      "description": "Crisp, playful clockwork chime pattern.",
+      "musical_evidence": "Steady high metallic percussion and sparkling bell figures maintain light-hearted forward motion.",
+      "uncertain_axes": [
+        "tension"
+      ]
+    },
+    {
+      "time_seconds": 135,
+      "valence": 0.35,
+      "arousal": 0.4,
+      "tension": 0.5,
+      "description": "Persistent, slightly heightened mechanical chime.",
+      "musical_evidence": "Unrelenting rhythmic bell/chime repetition builds subtle expectation despite its cheerful timbre.",
+      "uncertain_axes": [
+        "tension"
+      ]
+    },
+    {
+      "time_seconds": 138,
+      "valence": 0.3,
+      "arousal": 0.45,
+      "tension": 0.55,
+      "description": "Ticking anticipation building steadily.",
+      "musical_evidence": "Bright bell ostinato continues briskly with faint tonal instability hinting at an imminent turn.",
+      "uncertain_axes": [
+        "tension"
+      ]
+    },
+    {
+      "time_seconds": 141,
+      "valence": 0.25,
+      "arousal": 0.45,
+      "tension": 0.55,
+      "description": "Mechanical clockwork nearing a break.",
+      "musical_evidence": "High metallic chimes persist steadily with growing narrative expectancy.",
+      "uncertain_axes": [
+        "tension"
+      ]
+    },
+    {
+      "time_seconds": 144,
+      "valence": 0.2,
+      "arousal": 0.5,
+      "tension": 0.6,
+      "description": "Final chimes before dramatic interruption.",
+      "musical_evidence": "High bell ringing winds down right into a heavier brass entrance.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 146,
+      "valence": -0.35,
+      "arousal": 0.55,
+      "tension": 0.75,
+      "description": "Heavy, abrupt dramatic tension.",
+      "musical_evidence": "Low dissonant brass chords enter forcefully accompanied by rapid mechanical clicking/clacking SFX.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 147,
+      "valence": -0.35,
+      "arousal": 0.6,
+      "tension": 0.8,
+      "description": "Mechanical tension tightening rapidly.",
+      "musical_evidence": "Clacking contraption sounds accelerate over brooding low-brass dissonances.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 150,
+      "valence": -0.35,
+      "arousal": 0.75,
+      "tension": 0.85,
+      "description": "Shrill, escalating mechanical alarm.",
+      "musical_evidence": "Piercing rising whistle/siren shriek climbs sharply over tense sustained brass.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 153,
+      "valence": -0.25,
+      "arousal": 0.8,
+      "tension": 0.8,
+      "description": "Sharp climax and sudden release.",
+      "musical_evidence": "Screaming high slide culminates in a crisp zip/impact transition.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 155,
+      "valence": 0.35,
+      "arousal": 0.65,
+      "tension": 0.35,
+      "description": "Bold, swaggering cartoon brass strut.",
+      "musical_evidence": "Punchy, syncopated jazz-inflected brass chords with accented rhythmic hits and confident timbre.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 156,
+      "valence": 0.35,
+      "arousal": 0.65,
+      "tension": 0.35,
+      "description": "Cheeky, energetic brassy swagger.",
+      "musical_evidence": "Repeated bold trumpet and trombone chord stabs with buoyant swing-like rhythmic drive.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 159,
+      "valence": 0.35,
+      "arousal": 0.65,
+      "tension": 0.35,
+      "description": "Confident, brash big-band groove.",
+      "musical_evidence": "Full brass hits maintain bright, swaggering momentum.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 162,
+      "valence": 0.35,
+      "arousal": 0.65,
+      "tension": 0.35,
+      "description": "Playful, insistent brass cadence.",
+      "musical_evidence": "Tight ensemble brass riffs maintain upbeat activation before pivoting to a lighter vamp.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 165,
+      "valence": 0.25,
+      "arousal": 0.5,
+      "tension": 0.45,
+      "description": "Bouncy, scheming rhythmic vamp.",
+      "musical_evidence": "Chugging low brass and woodwind ostinato creates sly, playful anticipation.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 168,
+      "valence": 0.25,
+      "arousal": 0.6,
+      "tension": 0.55,
+      "description": "Building comedic alertness.",
+      "musical_evidence": "Persistent rhythmic brass figure tightens as 'Meep Meep' cues enter.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 171,
+      "valence": 0.15,
+      "arousal": 0.8,
+      "tension": 0.7,
+      "description": "Sudden burst of chase commotion.",
+      "musical_evidence": "'Meep Meep' calls collide with skidding, screeching sound effects and agitated brass bursts.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 174,
+      "valence": 0.05,
+      "arousal": 0.75,
+      "tension": 0.75,
+      "description": "Scrambling transition into peril.",
+      "musical_evidence": "Skidding SFX and sharp woodwind/brass gestures pivot sharply toward dramatic suspense.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 177,
+      "valence": -0.25,
+      "arousal": 0.65,
+      "tension": 0.8,
+      "description": "Dramatic suspense swell.",
+      "musical_evidence": "Swelling, dissonant brass chords and high shimmering woodwinds signal looming danger.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 180,
+      "valence": -0.35,
+      "arousal": 0.7,
+      "tension": 0.85,
+      "description": "High-stakes impending impact.",
+      "musical_evidence": "Sustained brass tension layered with whistling/whooshing projectile SFX building toward detonation.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 183,
+      "valence": -0.45,
+      "arousal": 0.8,
+      "tension": 0.9,
+      "description": "Breathing-room-free brink of explosion.",
+      "musical_evidence": "Crescendoing dissonant brass and rushing wind/whistle peak immediately before impact.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 185,
+      "valence": -0.5,
+      "arousal": 0.95,
+      "tension": 0.9,
+      "description": "Massive explosive shock.",
+      "musical_evidence": "Thunderous booming explosion SFX swamps the orchestra with high-energy impact.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 186,
+      "valence": -0.35,
+      "arousal": 0.75,
+      "tension": 0.65,
+      "description": "Reverberating aftermath of the blast.",
+      "musical_evidence": "Explosion rumble decays quickly, clearing space for the next comedic turn.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 189,
+      "valence": 0.75,
+      "arousal": 0.75,
+      "tension": 0.15,
+      "description": "Cocky, triumphant cartoon victory.",
+      "musical_evidence": "Crisp 'Meep Meep' followed immediately by a bright, bold major-key brass fanfare.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 192,
+      "valence": 0.75,
+      "arousal": 0.75,
+      "tension": 0.15,
+      "description": "Celebratory, confident fanfare.",
+      "musical_evidence": "Resonant, crisp trumpet and horn harmonies deliver a sunny, resolved comedic flourish.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 195,
+      "valence": 0.75,
+      "arousal": 0.7,
+      "tension": 0.1,
+      "description": "Bright, settled comedic triumph.",
+      "musical_evidence": "Full brass cadence resolves cleanly in bright major harmony.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 198,
+      "valence": 0.25,
+      "arousal": 0.55,
+      "tension": 0.45,
+      "description": "Jaunty, persistent rhythmic drive.",
+      "musical_evidence": "Bouncy brass and woodwind ostinato re-enters with steady forward momentum.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 201,
+      "valence": 0.2,
+      "arousal": 0.65,
+      "tension": 0.55,
+      "description": "Steadily climbing comedic determination.",
+      "musical_evidence": "Ostinato steps upward chromatically with tightening orchestration and brighter brass edge.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 204,
+      "valence": 0.15,
+      "arousal": 0.7,
+      "tension": 0.65,
+      "description": "Accelerating upward urgency.",
+      "musical_evidence": "Repeated rising melodic figures and intensifying woodwind trills push tension higher.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 207,
+      "valence": 0.05,
+      "arousal": 0.8,
+      "tension": 0.75,
+      "description": "Mounting momentum toward launch.",
+      "musical_evidence": "Climbing brass chords and dense percussion build tightly toward a dramatic crest.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 210,
+      "valence": -0.1,
+      "arousal": 0.85,
+      "tension": 0.8,
+      "description": "Dramatic crest and launch.",
+      "musical_evidence": "Full-ensemble brass swell merges with a sweeping whoosh sound effect.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 213,
+      "valence": -0.15,
+      "arousal": 0.9,
+      "tension": 0.85,
+      "description": "Manic, out-of-control acceleration.",
+      "musical_evidence": "Wild, rising whistling/spinning sound effects paired with frantic chromatic woodwind and brass glissandos.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 216,
+      "valence": -0.2,
+      "arousal": 0.95,
+      "tension": 0.9,
+      "description": "Frenzied, dizzying chaos.",
+      "musical_evidence": "Siren-like climbing pitch sweeps, screeching high woodwinds, and dense percussion rolls.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 219,
+      "valence": -0.25,
+      "arousal": 0.95,
+      "tension": 0.95,
+      "description": "Peak frantic hysteria.",
+      "musical_evidence": "Extreme high-register shrieking glissandos and rapid brass bursts push energy to saturation.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 222,
+      "valence": -0.3,
+      "arousal": 0.95,
+      "tension": 0.95,
+      "description": "Spiraling out of control.",
+      "musical_evidence": "Screaming pitch bends and turbulent ensemble percussion hurtle toward impact.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 225,
+      "valence": -0.35,
+      "arousal": 0.9,
+      "tension": 0.9,
+      "description": "Chaotic crash-landing climax.",
+      "musical_evidence": "Descending shriek and tumultuous orchestral accents break into a heavy comedic impact.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 227,
+      "valence": -0.35,
+      "arousal": 0.7,
+      "tension": 0.65,
+      "description": "Heavy, forceful, stomping drama.",
+      "musical_evidence": "Loud, emphatic, accented brass chords strike in a firm, weighty march-like rhythm.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 228,
+      "valence": -0.35,
+      "arousal": 0.7,
+      "tension": 0.65,
+      "description": "Bold, insistent brass authority.",
+      "musical_evidence": "Punchy tutti brass and percussion hits emphasize angular, slightly dissonant harmonies.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 231,
+      "valence": -0.35,
+      "arousal": 0.65,
+      "tension": 0.65,
+      "description": "Weighty, resolute brass punctuations.",
+      "musical_evidence": "Forceful rhythmic chords continue deliberately toward a dark pause.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 234,
+      "valence": -0.45,
+      "arousal": 0.4,
+      "tension": 0.7,
+      "description": "Darkening pause after the brass cadence.",
+      "musical_evidence": "Heavy staccato hits give way to a brooding, sustained low orchestral chord.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 237,
+      "valence": -0.45,
+      "arousal": -0.1,
+      "tension": 0.75,
+      "description": "Eerie, suspended vulnerability.",
+      "musical_evidence": "Quiet, shivering string/woodwind tremolo hangs unresolved in mid-low register.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 240,
+      "valence": -0.5,
+      "arousal": 0.2,
+      "tension": 0.85,
+      "description": "Plunging cartoon peril.",
+      "musical_evidence": "Long, classic descending falling whistle begins over tense, eerie tremolo accompaniment.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 243,
+      "valence": -0.5,
+      "arousal": 0.3,
+      "tension": 0.9,
+      "description": "Prolonged suspenseful plummet.",
+      "musical_evidence": "Continuous downward pitch glide of the falling whistle intensifies anticipation of impact.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 246,
+      "valence": -0.5,
+      "arousal": 0.35,
+      "tension": 0.9,
+      "description": "Approaching the bottom of the drop.",
+      "musical_evidence": "Falling whistle descends into its lowest register with taut expectancy.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 249,
+      "valence": -0.45,
+      "arousal": 0.2,
+      "tension": 0.7,
+      "description": "Distant landing at the bottom of the fall.",
+      "musical_evidence": "Descending whistle terminates in a soft, far-off thud/poof impact.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 250,
+      "valence": -0.05,
+      "arousal": -0.45,
+      "tension": 0.65,
+      "description": "Quiet, sneaky tiptoeing suspense.",
+      "musical_evidence": "Sparse, hushed pizzicato low strings and bassoon step cautiously in a stealthy walking bass pattern.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 252,
+      "valence": -0.05,
+      "arousal": -0.45,
+      "tension": 0.65,
+      "description": "Restrained, furtive sneaking.",
+      "musical_evidence": "Deliberate, isolated low pizzicato plucks with generous silence create mischievous yet tense quietness.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 255,
+      "valence": -0.05,
+      "arousal": -0.4,
+      "tension": 0.7,
+      "description": "Creeping, anticipatory stealth.",
+      "musical_evidence": "Measured low-register bass and string steps continue steadily without harmonic resolution.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 258,
+      "valence": -0.1,
+      "arousal": -0.4,
+      "tension": 0.7,
+      "description": "Careful, suspenseful tiptoeing.",
+      "musical_evidence": "Low pizzicato walking line persists quietly with unresolved chromatic steps.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 261,
+      "valence": -0.1,
+      "arousal": -0.35,
+      "tension": 0.75,
+      "description": "Taut quiet just before a shock.",
+      "musical_evidence": "Sparse creeping plucks tighten slightly in expectancy before the sudden eruption.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 263,
+      "valence": -0.55,
+      "arousal": 0.85,
+      "tension": 0.9,
+      "description": "Startling crash shattering the quiet.",
+      "musical_evidence": "Abrupt loud bang/crash SFX immediately followed by jarring, dissonant brass stabs.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 264,
+      "valence": -0.55,
+      "arousal": 0.8,
+      "tension": 0.9,
+      "description": "Immediate jarring recoil.",
+      "musical_evidence": "Harsh, blaring dissonant brass chords punctuate the sudden impact.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 267,
+      "valence": -0.5,
+      "arousal": 0.55,
+      "tension": 0.8,
+      "description": "Wobbling, painful comedic distress.",
+      "musical_evidence": "Sour, bending brass and woodwind harmonies paired with comical squeaking and groaning sound effects.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 270,
+      "valence": -0.5,
+      "arousal": 0.55,
+      "tension": 0.8,
+      "description": "Disoriented, jarring discomfort.",
+      "musical_evidence": "Clashing chromatic wind chords and strained vocal/metallic SFX keep the mood unsettled.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 273,
+      "valence": -0.55,
+      "arousal": 0.65,
+      "tension": 0.85,
+      "description": "Swelling, ominous danger.",
+      "musical_evidence": "Sour chords darken and expand into heavy low-brass surges.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 276,
+      "valence": -0.55,
+      "arousal": 0.75,
+      "tension": 0.85,
+      "description": "Surging, heavy dramatic danger.",
+      "musical_evidence": "Forceful low brass swells merge into a loud, roaring mechanical or avalanche rumble.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 279,
+      "valence": -0.6,
+      "arousal": 0.85,
+      "tension": 0.9,
+      "description": "Overwhelming, roaring menace.",
+      "musical_evidence": "Heavy roaring sound effects and aggressive full-brass dissonances dominate the soundscape.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 282,
+      "valence": -0.5,
+      "arousal": 0.45,
+      "tension": 0.8,
+      "description": "Woozy, eerie chromatic disorientation.",
+      "musical_evidence": "Roar recedes into swirling, unstable high-to-mid woodwind and string harmonies.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 285,
+      "valence": -0.55,
+      "arousal": 0.8,
+      "tension": 0.9,
+      "description": "Piercing alarm and shock.",
+      "musical_evidence": "Sudden sharp shrieking whistle spikes tension dramatically.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 286,
+      "valence": -0.4,
+      "arousal": 0.85,
+      "tension": 0.85,
+      "description": "Jarring, comical alarm.",
+      "musical_evidence": "Rapid triple 'Meep Meep Meep' call triggers loud, blaring, honking dissonant brass clusters.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 288,
+      "valence": -0.45,
+      "arousal": 0.8,
+      "tension": 0.85,
+      "description": "Blaring, harsh brassy agitation.",
+      "musical_evidence": "Sustained, strident dissonant horn and trumpet chords emulate a chaotic alarm.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 291,
+      "valence": -0.4,
+      "arousal": 0.65,
+      "tension": 0.75,
+      "description": "Sputtering alarm fading into breakdown.",
+      "musical_evidence": "Harsh brass chords break apart into rattling mechanical clatter.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 294,
+      "valence": -0.35,
+      "arousal": 0.5,
+      "tension": 0.7,
+      "description": "Clattering mechanical breakdown.",
+      "musical_evidence": "Rattling, sputtering contraption sound effects wind down awkwardly.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 297,
+      "valence": -0.2,
+      "arousal": 0.2,
+      "tension": 0.5,
+      "description": "Awkward, stumbling woodwind hesitation.",
+      "musical_evidence": "Quirky, halting mid-register woodwind and brass phrases sound tentative and slightly off-kilter.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 300,
+      "valence": -0.3,
+      "arousal": 0.35,
+      "tension": 0.65,
+      "description": "Darkening, uneasy transition.",
+      "musical_evidence": "Stumbling motif drops into heavier, ominous brass harmonies.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 303,
+      "valence": -0.5,
+      "arousal": 0.6,
+      "tension": 0.8,
+      "description": "Heavy, clattering build to impact.",
+      "musical_evidence": "Accented dissonant brass hits combined with frantic rattling SFX signal imminent failure.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 306,
+      "valence": -0.5,
+      "arousal": 0.7,
+      "tension": 0.85,
+      "description": "Escalating rattle right before collapse.",
+      "musical_evidence": "Sharp dissonant brass strikes push rapidly toward a final thud.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 308,
+      "valence": -0.5,
+      "arousal": 0.8,
+      "tension": 0.8,
+      "description": "Heavy, decisive crashing thud.",
+      "musical_evidence": "Loud impact crash and heavy low-brass punctuation abruptly conclude the struggle.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 309,
+      "valence": 0.7,
+      "arousal": 0.75,
+      "tension": 0.15,
+      "description": "Sudden bright, confident triumph.",
+      "musical_evidence": "Crisp, bold major-key brass fanfare bursts in with upbeat rhythmic swagger.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 312,
+      "valence": 0.7,
+      "arousal": 0.75,
+      "tension": 0.15,
+      "description": "Strutting, victorious brass flourish.",
+      "musical_evidence": "Punchy, resonant trumpet and trombone chords maintain joyful, resolved confidence.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 315,
+      "valence": 0.6,
+      "arousal": 0.7,
+      "tension": 0.25,
+      "description": "Brisk fanfare winding into action.",
+      "musical_evidence": "Upbeat brass phrase ends sharply as mechanical zipping cues enter.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 318,
+      "valence": 0.2,
+      "arousal": 0.85,
+      "tension": 0.65,
+      "description": "High-speed slapstick chase resumes.",
+      "musical_evidence": "'Meep Meep' calls, zooming whooshes, and punchy big-band brass stabs launch frantic motion.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 321,
+      "valence": 0.2,
+      "arousal": 0.9,
+      "tension": 0.7,
+      "description": "Exhilarating, chaotic chase momentum.",
+      "musical_evidence": "Repeated 'Meep Meep' bursts interleaved with roaring pass-bys and brisk syncopated brass riffs.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 324,
+      "valence": 0.15,
+      "arousal": 0.9,
+      "tension": 0.7,
+      "description": "Relentless, noisy pursuit.",
+      "musical_evidence": "Loud jet-like whooshes and crisp orchestral stabs maintain maximum kinetic energy.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 327,
+      "valence": 0.15,
+      "arousal": 0.9,
+      "tension": 0.7,
+      "description": "Sustained frantic cartoon chase.",
+      "musical_evidence": "Further 'Meep Meep' calls and roaring zooms cut through energetic, brash brass accompaniment.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 330,
+      "valence": 0.15,
+      "arousal": 0.9,
+      "tension": 0.7,
+      "description": "Breathless, high-velocity chase peak.",
+      "musical_evidence": "Dense roaring pass-bys and punchy brass hits sustain relentless speed.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 333,
+      "valence": 0.2,
+      "arousal": 0.85,
+      "tension": 0.65,
+      "description": "Zipping finale of the chase burst.",
+      "musical_evidence": "Final high-speed zoom and horn cue pivot into rhythmic brass hits.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 336,
+      "valence": 0.25,
+      "arousal": 0.65,
+      "tension": 0.5,
+      "description": "Playful, rhythmic slapstick interplay.",
+      "musical_evidence": "Staccato brass stabs trade phrases with comical rhythmic sputtering and ricochet SFX.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 339,
+      "valence": 0.2,
+      "arousal": 0.7,
+      "tension": 0.55,
+      "description": "Cheeky, escalating rhythmic stabs.",
+      "musical_evidence": "Sharp, accented brass chords build briskly in pitch and density.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 342,
+      "valence": 0.1,
+      "arousal": 0.75,
+      "tension": 0.65,
+      "description": "Tightening rhythmic riff before blast.",
+      "musical_evidence": "Fast ascending brass stabs drive directly into an abrupt disruption.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 344,
+      "valence": -0.3,
+      "arousal": 0.85,
+      "tension": 0.8,
+      "description": "Sudden disruptive explosion.",
+      "musical_evidence": "Playful brass riff is abruptly cut short by a booming crash/explosion SFX.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 345,
+      "valence": -0.4,
+      "arousal": 0.65,
+      "tension": 0.7,
+      "description": "Rumbling decay after the blast.",
+      "musical_evidence": "Explosive impact reverberates downward into darker orchestral silence.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 347,
+      "valence": -0.55,
+      "arousal": 0.15,
+      "tension": 0.75,
+      "description": "Dark, brooding low-register menace.",
+      "musical_evidence": "Low tuba, trombone, and bass strings enter softly with heavy, sinister chromatic harmonies.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 348,
+      "valence": -0.55,
+      "arousal": 0.2,
+      "tension": 0.75,
+      "description": "Sinister, low-register creeping.",
+      "musical_evidence": "Slow, weighty brass movement establishes a bleak, menacing atmosphere.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 351,
+      "valence": -0.6,
+      "arousal": 0.25,
+      "tension": 0.8,
+      "description": "Slow, ominous creeping dread.",
+      "musical_evidence": "Sustained, dissonant low brass chords creep incrementally upward in pitch and intensity.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 354,
+      "valence": -0.6,
+      "arousal": 0.35,
+      "tension": 0.85,
+      "description": "Thickening, foreboding suspense.",
+      "musical_evidence": "Dense, brooding orchestral brass clusters swell steadily without harmonic release.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 357,
+      "valence": -0.6,
+      "arousal": 0.45,
+      "tension": 0.85,
+      "description": "Intensifying dark brass crescendo.",
+      "musical_evidence": "Low-to-mid brass voices tighten in dissonance as ominous momentum grows.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 360,
+      "valence": -0.6,
+      "arousal": 0.55,
+      "tension": 0.85,
+      "description": "Looming climax of dark tension.",
+      "musical_evidence": "Swelling dissonant chords push directly into an incoming rush of wind/whoosh SFX.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 362,
+      "valence": -0.55,
+      "arousal": 0.8,
+      "tension": 0.9,
+      "description": "Violent sweep and abrupt impact.",
+      "musical_evidence": "Loud howling whoosh and sudden crash break the slow brass crescendo.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 363,
+      "valence": -0.55,
+      "arousal": 0.65,
+      "tension": 0.85,
+      "description": "Reverberating shock into stark suspense.",
+      "musical_evidence": "Crash settles abruptly into heavy, tense orchestral anticipation.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 366,
+      "valence": -0.55,
+      "arousal": 0.45,
+      "tension": 0.85,
+      "description": "Stark, menacing punctuated peril.",
+      "musical_evidence": "Heavy, dry staccato brass chords separated by tense silences create stalking suspense.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 369,
+      "valence": -0.55,
+      "arousal": 0.5,
+      "tension": 0.85,
+      "description": "Taut, ominous orchestral strikes.",
+      "musical_evidence": "Repeated forceful brass chords over low timpani weight maintain sharp anticipation.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 371,
+      "valence": -0.25,
+      "arousal": 0.75,
+      "tension": 0.75,
+      "description": "Sudden slapstick vocal jolt.",
+      "musical_evidence": "Sharp comedic shout/impact SFX breaks the ominous brass silence.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 372,
+      "valence": -0.3,
+      "arousal": 0.75,
+      "tension": 0.75,
+      "description": "Frantic, startled brass scramble.",
+      "musical_evidence": "Quick staccato brass bursts and a sharp yelp express sudden alarm.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 375,
+      "valence": -0.35,
+      "arousal": 0.65,
+      "tension": 0.7,
+      "description": "Comical deflation and slide.",
+      "musical_evidence": "Descending brass slide drops rapidly in register before the next chase burst.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 378,
+      "valence": 0.1,
+      "arousal": 0.85,
+      "tension": 0.75,
+      "description": "Final frantic 'Meep Meep' dash.",
+      "musical_evidence": "Twin 'Meep Meep' calls and roaring engine rush surge through agitated accompaniment.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 381,
+      "valence": -0.1,
+      "arousal": 0.8,
+      "tension": 0.7,
+      "description": "Sharp comedic crash ending the final chase.",
+      "musical_evidence": "Roaring pass-by culminates in a crisp crash SFX that clears the chaotic texture.",
+      "uncertain_axes": [
+        "valence"
+      ]
+    },
+    {
+      "time_seconds": 384,
+      "valence": 0.55,
+      "arousal": -0.1,
+      "tension": 0.15,
+      "description": "Warm, whimsical, gentle relief.",
+      "musical_evidence": "Sudden shift to a light, lilting cartoon waltz melody in flute, oboe, and soft strings.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 387,
+      "valence": 0.6,
+      "arousal": -0.1,
+      "tension": 0.1,
+      "description": "Charming, relaxed playful breather.",
+      "musical_evidence": "Smooth, flowing woodwind phrasing over gentle, consonant waltz accompaniment.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 390,
+      "valence": 0.6,
+      "arousal": -0.05,
+      "tension": 0.1,
+      "description": "Sweet, buoyant comic serenity.",
+      "musical_evidence": "Graceful lyrical woodwind contour continues calmly with warm orchestral support.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 393,
+      "valence": 0.6,
+      "arousal": 0.05,
+      "tension": 0.15,
+      "description": "Gentle waltz winding toward the finale.",
+      "musical_evidence": "Warm woodwind phrasing slows lightly right before the final playful cue.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 395,
+      "valence": 0.65,
+      "arousal": 0.45,
+      "tension": 0.25,
+      "description": "Playful cue launching the finale.",
+      "musical_evidence": "Cheerful 'Meep Meep' calls punctuate the gentle waltz and trigger an upbeat orchestral pickup.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 396,
+      "valence": 0.85,
+      "arousal": 0.85,
+      "tension": 0.15,
+      "description": "Jubilant, exuberant closing theme.",
+      "musical_evidence": "Full-orchestra reprise of the fast opening motif (E-A-G#-F#-E-C# in saxes, trumpets, clarinet, and piano) with sparkling glockenspiel.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 399,
+      "valence": 0.85,
+      "arousal": 0.85,
+      "tension": 0.15,
+      "description": "Joyful, racing cartoon finale.",
+      "musical_evidence": "Bright, crisp brass fanfare, brisk woodwind runs, and buoyant bass drive forward cleanly.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 402,
+      "valence": 0.85,
+      "arousal": 0.9,
+      "tension": 0.2,
+      "description": "Exuberant final melodic sprint.",
+      "musical_evidence": "Rapid high glockenspiel and trumpet syncopations climb brightly toward the final cadence.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 405,
+      "valence": 0.85,
+      "arousal": 0.85,
+      "tension": 0.15,
+      "description": "Bright, energetic final cadence approach.",
+      "musical_evidence": "Full ensemble drives cleanly into the closing cartoon tag.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 406,
+      "valence": 0.85,
+      "arousal": 0.8,
+      "tension": 0.1,
+      "description": "Cheeky, conclusive cartoon sign-off.",
+      "musical_evidence": "Comical final zip/boing flourish lands squarely on a crisp, bright tonic chord.",
+      "uncertain_axes": []
+    },
+    {
+      "time_seconds": 407,
+      "valence": 0.8,
+      "arousal": 0.5,
+      "tension": 0.05,
+      "description": "Clean, fully resolved joyful ending.",
+      "musical_evidence": "Final accented major-key orchestral hit decays cleanly into silence.",
+      "uncertain_axes": []
+    }
+  ],
+  "limitations": [
+    "External duration calibration and local timestamp variance: this trajectory is calibrated to the externally verified 407-second (6:47) audio duration. Because raw audio analysis does not expose sample-accurate wall-clock timecodes at internal cue boundaries, individual mid-track transitions may still carry approximately 2-4 seconds of local timing variance relative to exact waveform edits.",
+    "Major audio-to-MIDI timing and alignment discrepancy: in the provided Text-to-MIDI file, extended silences appear truncated to single whole-note rests (r w), causing sparse tracks (such as string_ensemble, orchestral_harp, and flutes) to span far fewer cumulative beats than denser tracks and preventing reliable beat-to-second alignment against the 407-second recording.",
+    "Lack of expressive performance metadata in the symbolic input: every note event in the Text-to-MIDI file carries a uniform velocity of v100 and a single global tempo (@tempo 143.345), omitting the pronounced dynamic contrasts, rubato, fermatas, and tempo shifts heard in the recording.",
+    "Sound effects and transcription artifacts: the audio recording is a full cartoon soundtrack containing frequent, loud diegetic sound effects ('Meep Meep' calls, jet zooms, explosions, rockslides, falling whistles, panting, and crashes) that heavily influence perceived arousal and tension. These non-musical elements are either absent from the symbolic representation or approximated as noisy MIDI clusters, dense timpani/drum 32nd-note rolls, and non-orchestral General MIDI program assignments (such as Church Organ and Electric Guitar).",
+    "Comedic-dramatic valence ambiguity: in slapstick cartoon scoring, musical cues signaling peril, chaos, or crashes (dissonant brass, sirens, explosions) are conventionally framed humorously, creating inherent ambiguity on the valence axis during chase and disaster sequences (flagged in uncertain_axes).",
+    "Analytical estimates: all valence, arousal, and tension trajectories are model-based analytical estimates of perceived musical expression, not empirically validated human listener ratings."
+  ]
+}

@@ -110,11 +110,15 @@ export interface DraftResult {
   suggestions: Suggestion[];
 }
 
+/** Estimate each cut halfway between the two sampled frames. */
+export function cutTimes(times: readonly number[], indices: readonly number[]): number[] {
+  return indices.map((i) => (times[i - 1] + times[i]) / 2);
+}
+
 /** Build the full set of suggestions from sampled frame differences. */
 export function buildDraft(times: readonly number[], diffs: readonly number[], duration: number): DraftResult {
   const cutIdx = detectCutIndices(times, diffs);
-  // the cut happened somewhere between the two sampled frames: use the midpoint
-  const cuts = cutIdx.map((i) => (times[i - 1] + times[i]) / 2);
+  const cuts = cutTimes(times, cutIdx);
   const suggestions: Suggestion[] = cuts.map((t) => ({ id: uid('s'), kind: 'marker', t, reason: 'cut detected' }));
 
   const energy = motionEnergy(times, diffs, cutIdx);

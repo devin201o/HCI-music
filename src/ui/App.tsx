@@ -11,7 +11,7 @@ import { saveProject } from './saveProject';
 import { VideoPane } from './VideoPane';
 import { Timeline } from './timeline/Timeline';
 
-function Notice() {
+export function Notice() {
   const notice = useStore((s) => s.notice);
   const [visibleId, setVisibleId] = useState(0);
   useEffect(() => {

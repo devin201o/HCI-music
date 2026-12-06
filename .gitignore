@@ -4,3 +4,6 @@ dist
 
 EXPERIMENTS.md
 .env
+/public/wizard/
+/.revise/
+__pycache__/

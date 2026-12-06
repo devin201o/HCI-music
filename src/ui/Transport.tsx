@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { player, usePlayhead } from '../audio/instance';
 import { useDoc, useStore } from '../state/store';
 import { formatTime } from './timeline/drag';
+import { auditRevise } from './reviseAuditClient';
 
 function TimeReadout({ duration }: { duration: number }) {
   const time = usePlayhead((s) => s.time);
@@ -44,7 +45,7 @@ export function CommitNumber({ value, onCommit, min, max, step, id }: { value: n
   );
 }
 
-export function Transport() {
+export function Transport({ disabled = false }: { disabled?: boolean }) {
   const playing = usePlayhead((s) => s.playing);
   const doc = useDoc();
   const volume = useStore((s) => s.settings.volume);
@@ -52,10 +53,16 @@ export function Transport() {
 
   return (
     <div className="transport">
-      <button className="play-btn" onClick={() => player.toggle()} title="Play / pause (Space)">
+      <button className="play-btn" disabled={disabled} onClick={() => {
+        auditRevise('transport.toggle', { source: 'play button', desiredPlaying: !player.isPlaying() });
+        player.toggle();
+      }} title="Play / pause (Space)">
         {playing ? <><PauseIcon fontSize="inherit" /> Pause</> : <><PlayArrowIcon fontSize="inherit" /> Play</>}
       </button>
-      <button onClick={() => player.seek(0)} title="Back to start" aria-label="Back to start"><SkipPreviousIcon fontSize="inherit" /></button>
+      <button disabled={disabled} onClick={() => {
+        auditRevise('transport.seek', { source: 'back to start button', requestedSeconds: 0 });
+        player.seek(0);
+      }} title="Back to start" aria-label="Back to start"><SkipPreviousIcon fontSize="inherit" /></button>
       <TimeReadout duration={doc.duration} />
 
       <label className="field volume-field" title={`Volume ${Math.round(volume * 100)}%`}>
@@ -66,7 +73,11 @@ export function Transport() {
           step={0.01}
           value={volume}
           aria-label="Volume"
-          onChange={(e) => store().setVolume(Number(e.target.value))}
+          onChange={(e) => {
+            const volume = Number(e.target.value);
+            auditRevise('transport.volume', { volume });
+            store().setVolume(volume);
+          }}
         />
         <span className="volume-icon" aria-hidden="true">{volume === 0 ? <VolumeOffIcon fontSize="inherit" /> : <VolumeUpIcon fontSize="inherit" />}</span>
       </label>
