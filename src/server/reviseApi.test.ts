@@ -12,7 +12,7 @@ const intent: EditRequest = {
 };
 const baseline = { midi: '/base.mid', wav: '/base.wav' };
 const candidate = { midi: '/candidate.mid', wav: '/candidate.wav', assessments: [{
-  startTick: 240000, endTick: 252480, keyframes: [{ time_seconds: 250, valence: 0, arousal: 0, tension: 0.5 }],
+  source: 'predicted' as const, startTick: 240000, endTick: 252480, keyframes: [{ time_seconds: 250, valence: 0, arousal: 0, tension: 0.5 }],
 }] };
 const next = '33333333-3333-4333-8333-333333333333';
 

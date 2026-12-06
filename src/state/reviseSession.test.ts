@@ -10,7 +10,7 @@ function deferred<T>() {
 }
 const paint: Paint = { startTick: 240000, endTick: 252480, target: { v: -0.1, a: -0.7, t: 0.72 } };
 
-const assessment = { startTick: paint.startTick, endTick: paint.endTick,
+const assessment = { source: 'predicted' as const, startTick: paint.startTick, endTick: paint.endTick,
   keyframes: [{ time_seconds: 250, valence: 0.25, arousal: -0.25, tension: 0.5 }] };
 const ready = (audioUrl: string): ReadyTake => ({ phase: 'ready', revision: 'fixture', audioUrl, assessment });
 

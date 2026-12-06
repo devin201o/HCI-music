@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react';
-import { TICKS_PER_SECOND, type AssessedSpan, type Paint } from '../../model/revise';
+import { TICKS_PER_SECOND, type RevisionMoodSpan, type Paint } from '../../model/revise';
 import type { MoodTrajectory } from '../../model/trajectory';
 import { trajectoryStops } from '../moodPalette';
 import type { LaneProps } from './drag';
@@ -7,7 +7,7 @@ import { formatTime } from './drag';
 import { INTENSITY_H } from './geometry';
 
 export interface TrajectoryView {
-  applied: readonly AssessedSpan[];
+  applied: readonly RevisionMoodSpan[];
   preview?: Paint;
   showReference: boolean;
 }
@@ -31,7 +31,7 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
 
   return (
     <g className="trajectory-layer" aria-label={applied.length
-      ? 'Mood trajectory assessed from the rendered take. Color shows valence and arousal; the dashed line shows tension.'
+      ? `Mood trajectory with ${applied.at(-1)?.source} edits. Color shows valence and arousal; the dashed line shows tension.`
       : 'Mood reference: color shows valence and arousal; the dashed line shows tension.'}>
       <defs>
         <linearGradient id={gradient}>
@@ -59,7 +59,7 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
         );
       })}
       {/* Opaque spans preserve the parent outside the edit, including discontinuities at the edges. */}
-      {applied.map(({ startTick, endTick, keyframes, limitations }, i) => {
+      {applied.map(({ source, startTick, endTick, keyframes, limitations }, i) => {
         const start = startTick / TICKS_PER_SECOND, end = endTick / TICKS_PER_SECOND;
         const left = start * px, right = end * px;
         const id = `${gradient}-assessment-${i}`;
@@ -85,7 +85,7 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
                   {uncertain && <circle className="trajectory-uncertain" cx={frame.time_seconds * px} cy={4} r={1.5} />}
                   <rect x={before * px} width={(after - before) * px} height={INTENSITY_H} fill="transparent">
                     <title>{[
-                      `Estimated mood · ${formatTime(frame.time_seconds)} — V ${frame.valence} · A ${frame.arousal} · T ${frame.tension}`,
+                      `${source === 'predicted' ? 'Predicted' : 'Assessed'} mood · ${formatTime(frame.time_seconds)} — V ${frame.valence} · A ${frame.arousal} · T ${frame.tension}`,
                       frame.description, frame.musical_evidence, uncertain && `Uncertain: ${uncertain}`, ...(limitations ?? []),
                     ].filter(Boolean).join('\n')}</title>
                   </rect>

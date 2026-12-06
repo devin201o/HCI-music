@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cancelAutoDraft, runAutoDraft } from '../analysis/run';
 import { player } from '../audio/instance';
 import { useStore } from '../state/store';
-import { pickVideo } from './loadVideo';
+import { loadVideo, pickVideo } from './loadVideo';
 import { auditRevise } from './reviseAuditClient';
 import { Transport } from './Transport';
 
@@ -11,6 +11,8 @@ export function VideoPane({ fixed = false, onDuration }: { fixed?: boolean; onDu
   const expected = useStore((s) => s.expectedVideoName);
   const muted = useStore((s) => s.videoMuted);
   const ref = useRef<HTMLVideoElement>(null);
+  const dragDepth = useRef(0);
+  const [dragging, setDragging] = useState(false);
   const store = useStore.getState;
 
   // Hand the element to the player: from here on it is the master clock.
@@ -60,12 +62,32 @@ export function VideoPane({ fixed = false, onDuration }: { fixed?: boolean; onDu
             }}
           />
         ) : (
-          <div className="video-empty">
+          <div className={`video-empty${dragging ? ' video-empty-dragging' : ''}`}
+            onDragEnter={(e) => {
+              if (!e.dataTransfer.types.includes('Files')) return;
+              e.preventDefault();
+              if (++dragDepth.current === 1) setDragging(true);
+            }}
+            onDragOver={(e) => {
+              if (!e.dataTransfer.types.includes('Files')) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+            }}
+            onDragLeave={() => {
+              if (dragDepth.current > 0 && --dragDepth.current === 0) setDragging(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              dragDepth.current = 0;
+              setDragging(false);
+              const file = e.dataTransfer.files[0];
+              if (file) loadVideo(file, 'drop');
+            }}>
             <p className="big">No video</p>
             <p>
               {expected
-                ? `This project was made with "${expected}". Select it again to continue with the picture.`
-                : fixed ? 'Load an MP4 to see it with the score.' : 'Load a clip to score it, or work on the blank timeline below.'}
+                ? `Drop "${expected}" here or select it again to continue with the picture.`
+                : fixed ? 'Drop a video here to see it with the score.' : 'Drop a video here, or work on the blank timeline below.'}
             </p>
             <button className="primary" onClick={pickVideo}>Load video…</button>
           </div>

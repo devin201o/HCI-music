@@ -1,11 +1,11 @@
 import { rm } from 'node:fs/promises';
-import { BASE_REVISION, REVISE_API, type AssessedSpan, type EditRequest, type EditStatus } from '../model/revise';
+import { BASE_REVISION, REVISE_API, type RevisionMoodSpan, type EditRequest, type EditStatus } from '../model/revise';
 
 export class ReviseHttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-export interface TakeFiles { midi: string; wav: string; directory?: string; assessments?: AssessedSpan[] }
+export interface TakeFiles { midi: string; wav: string; directory?: string; assessments?: RevisionMoodSpan[] }
 export type StagedTake = TakeFiles & { directory: string };
 export class AssessmentFailed extends Error {
   constructor(readonly take: StagedTake, message: string) { super(message); }
@@ -103,7 +103,7 @@ export class ReviseJobs {
       const assessment = files.assessments?.at(-1);
       if (!running(job) || !assessment) {
         await cleanup(files);
-        if (running(job)) throw new Error('Revision did not produce an assessment.');
+        if (running(job)) throw new Error('Revision did not produce a mood trajectory.');
         return;
       }
       job.files = files;

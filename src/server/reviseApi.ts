@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
-import { BASE_REVISION, GRID_TICKS, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest } from '../model/revise';
+import { BASE_REVISION, GRID_TICKS, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
 import { parseTrajectory } from '../model/trajectory';
 import { analyzeTake, CONTEXT_SECONDS, surroundingMood } from './analyzeTake';
 import { InvalidPatch, proposeEdit, type ScoreContext } from './reviseAgent';
@@ -92,6 +92,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const pyEnv = { ...process.env, PYTHONPATH: join(root, 'text-to-midi', 'src'), PYTHONDONTWRITEBYTECODE: '1' };
   const renderer = join(root, '.revise', 'renderer', 'render-take.mjs');
   const llm = { key: env.LLM_API_KEY, model: env.LLM_MODEL, baseUrl: env.LLM_BASE_URL || 'https://openrouter.ai/api/v1' };
+  const jointMood = env.REVISE_MOOD_MODE !== 'assessed';
   const analysisLlm = { ...llm, model: env.LLM_ANALYSIS_MODEL || 'openrouter/google/gemini-4-hydrogen' };
   const setup = 'Run pnpm prepare:revise to install the revision tools and score.';
   const reference = async () => {
@@ -122,22 +123,35 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
     const py = (script: string, args: string[], attempt?: number) => command(script, python,
       [join(root, 'scripts', 'revise', script), ...args], 15_000, attempt);
     let modelMs = 0, validationMs = 0, renderMs = 0, analysisMs = 0;
+    const prior = parent.assessments ?? [];
+    const saveTake = async (assessment: RevisionMoodSpan) => {
+      signal.throwIfAborted();
+      const assessments = [...prior, assessment];
+      await writeFile(join(directory, 'trajectory.json'), JSON.stringify(assessments));
+      await log(assessment.source === 'predicted' ? 'edit.predicted' : 'edit.assessed', { assessment });
+      signal.throwIfAborted();
+      return { directory, midi, wav, assessments };
+    };
     const reviseAndRender = async () => {
       const { stdout } = await py('inspect_score.py', [parent.midi, String(startTick), String(endTick)]).catch(() => {
         throw new Error('Could not read the current MIDI passage. Check the revision setup.');
       });
       const score: ScoreContext = JSON.parse(stdout);
-      const cues = (await reference()).keyframes.filter((k) => k.time_seconds >= startTick / TICKS_PER_SECOND - 4
-        && k.time_seconds <= endTick / TICKS_PER_SECOND + 4);
+      const ref = await reference();
+      const from = Math.max(0, startTick / TICKS_PER_SECOND - 4);
+      const to = Math.min(ref.duration_seconds, endTick / TICKS_PER_SECOND + 4);
+      const cues = ref.keyframes.filter((k) => k.time_seconds >= from && k.time_seconds <= to);
+      const joint = jointMood ? { parentMood: surroundingMood(ref, prior, from, to) } : undefined;
       let repair: string | undefined;
+      let prediction: RevisionMoodSpan | undefined;
       for (let attempt = 1; attempt <= 2; ++attempt) {
         signal.throwIfAborted();
         try {
           const started = performance.now();
-          const tracks = await proposeEdit(llm, intent, score, cues, signal,
-            (event, data) => log(event, { attempt, ...data }), repair).finally(() => { modelMs += performance.now() - started; });
-          const patch = { startTick, endTick, tracks };
-          await log('edit.proposed_patch', { attempt, patch });
+          const proposal = await proposeEdit(llm, intent, score, cues, signal,
+            (event, data) => log(event, { attempt, ...data }), repair, joint).finally(() => { modelMs += performance.now() - started; });
+          const patch = { startTick, endTick, tracks: proposal.tracks };
+          await log('edit.proposed_patch', { attempt, patch, prediction: proposal.prediction });
           await writeFile(patchPath, JSON.stringify(patch));
           const validating = performance.now();
           try {
@@ -147,6 +161,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
             if (failure.code === 2) throw new InvalidPatch((failure.stderr ?? 'Invalid score patch.').trim().slice(0, 500));
             throw new Error('Could not apply the patch. Check the revision tools.');
           } finally { validationMs += performance.now() - validating; }
+          prediction = proposal.prediction;
           repair = undefined;
           break;
         } catch (err) {
@@ -167,10 +182,14 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
       } catch {
         throw new Error('The revised score could not be rendered. The current take has not changed.');
       } finally { renderMs = performance.now() - renderingAt; }
+      return prediction;
     };
     const bounds = { startTick, endTick };
     try {
-      if (!staged) await reviseAndRender();
+      if (!staged) {
+        const prediction = await reviseAndRender();
+        if (prediction) return await saveTake(prediction);
+      }
       signal.throwIfAborted();
       progress('analyzing');
       const analyzingAt = performance.now();
@@ -183,17 +202,12 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
         await command('analysis.excerpt', 'ffmpeg', ['-v', 'error', '-nostdin', '-y', '-ss', String(audioOrigin), '-i', wav,
           '-t', String(audioEnd - audioOrigin), '-ar', '24000', '-c:a', 'pcm_s16le', excerpt], 15_000);
         const ref = await reference();
-        const prior = parent.assessments ?? [];
         const assessment = await analyzeTake(analysisLlm, bounds, JSON.parse(stdout), await readFile(excerpt), {
           audioOrigin, audioEnd,
           before: surroundingMood(ref, prior, audioOrigin, start),
           after: surroundingMood(ref, prior, end, Math.min(audioEnd, ref.duration_seconds)),
         }, signal, (event, data) => log(event, { stage: 'analysis', ...data }));
-        const assessments = [...prior, assessment];
-        await writeFile(join(directory, 'trajectory.json'), JSON.stringify(assessments));
-        await log('edit.assessed', { assessment });
-        signal.throwIfAborted();
-        return { directory, midi, wav, assessments };
+        return await saveTake(assessment);
       } catch (err) {
         signal.throwIfAborted();
         await log('analysis.failed', { error: errorDetails(err) });
@@ -218,7 +232,8 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
     name: 'revise-api',
     configureServer(server) {
       const jobs = new ReviseJobs(baselineFiles, run);
-      audit.record('server.start', { model: llm.model, analysisModel: analysisLlm.model, configured: Boolean(llm.key && llm.model) });
+      audit.record('server.start', { model: llm.model, moodMode: jointMood ? 'predicted' : 'assessed',
+        analysisModel: jointMood ? undefined : analysisLlm.model, configured: Boolean(llm.key && llm.model) });
       server.httpServer?.once('close', () => {
         audit.record('server.close');
         void jobs.close().catch(console.error);
@@ -264,7 +279,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           if (method === 'POST' && resource === 'jobs' && path.length === 1) {
             const raw = await body(req, 4096, (data) => { requestBody = data; });
             if (!llm.key || !llm.model) throw new ReviseHttpError(503, 'Set LLM_API_KEY and LLM_MODEL in .env and restart the dev server.');
-            try { checkModel(llm.model); checkModel(analysisLlm.model); }
+            try { checkModel(llm.model); if (!jointMood) checkModel(analysisLlm.model); }
             catch (err) { throw new ReviseHttpError(503, (err as Error).message); }
             await Promise.all([access(python), access(renderer), access(baselineFiles.midi)]).catch(() => {
               throw new ReviseHttpError(503, setup);

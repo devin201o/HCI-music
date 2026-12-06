@@ -42,7 +42,7 @@ export async function requestRevision(intent: EditRequest, signal: AbortSignal, 
     throw new Error('The revision response did not match this paint stroke.');
   }
   if (result.assessment?.startTick !== intent.startTick || result.assessment.endTick !== intent.endTick
-    || !result.assessment.keyframes?.length) throw new Error('This take did not include the assessed trajectory.');
+    || !result.assessment.keyframes?.length) throw new Error('This take did not include a mood trajectory.');
   return result;
 }
 

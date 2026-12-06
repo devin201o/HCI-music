@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { TICKS_PER_SECOND, type AssessedSpan } from '../model/revise';
+import { TICKS_PER_SECOND, type RevisionMoodSpan } from '../model/revise';
 import { parseTrajectory, type MoodFrame, type MoodTrajectory } from '../model/trajectory';
 import type { ScoreContext } from './reviseAgent';
 import { outputText, structuredLlm, type LlmEnv } from './structuredLlm';
@@ -7,7 +7,7 @@ import { outputText, structuredLlm, type LlmEnv } from './structuredLlm';
 export const CONTEXT_SECONDS = 6;
 const axes = ['valence', 'arousal', 'tension'] as const;
 const seconds = (tick: number) => tick / TICKS_PER_SECOND;
-type Bounds = Pick<AssessedSpan, 'startTick' | 'endTick'>;
+type Bounds = Pick<RevisionMoodSpan, 'startTick' | 'endTick'>;
 
 function sample(frames: MoodFrame[], time: number): MoodFrame {
   const index = frames.findIndex((frame) => frame.time_seconds >= time);
@@ -22,7 +22,7 @@ function sample(frames: MoodFrame[], time: number): MoodFrame {
 }
 
 /** Demonstrations come from the effective parent curve, not from masked originals or target paints. */
-export function surroundingMood(reference: MoodTrajectory, assessments: readonly AssessedSpan[], from: number, to: number) {
+export function surroundingMood(reference: MoodTrajectory, assessments: readonly RevisionMoodSpan[], from: number, to: number) {
   if (from >= to) return [];
   const boundaries = [...new Set([from, to, ...assessments.flatMap((span) => [seconds(span.startTick), seconds(span.endTick)])
     .filter((s) => s > from && s < to)])].sort((a, b) => a - b);
@@ -30,7 +30,7 @@ export function surroundingMood(reference: MoodTrajectory, assessments: readonly
     const end = boundaries[i + 1];
     const span = [...assessments].reverse().find((s) => seconds(s.startTick) <= start && start < seconds(s.endTick));
     const frames = span?.keyframes ?? reference.keyframes;
-    return { start_seconds: start, end_seconds_exclusive: end, source: span ? 'assessed take' : 'original reference',
+    return { start_seconds: start, end_seconds_exclusive: end, source: span ? `${span.source} take` : 'original reference',
       keyframes: [sample(frames, start), ...frames.filter((f) => f.time_seconds > start && f.time_seconds < end)],
       end_left_limit: sample(frames, end) };
   });
@@ -49,7 +49,7 @@ const INSTRUCTIONS = `Assess the emotions expressed by the rendered music, not t
 Prior assessments on either side are worked examples for calibrating the three axes in this score. They belong to the current parent take. Do not copy them into the edit, assume their evidence is audible, or force a smooth join. Do not generate or change music. Describe discrepancies between audible and symbolic evidence in limitations.
 Valence [-1,1] is expressed positivity, not how enjoyable the passage is. Arousal [-1,1] is activation, not simply loudness or tempo. Tension [0,1] is unsettledness or anticipation, independent of valence and arousal. Return only increasing keyframes in [edit_start_seconds, edit_end_seconds_exclusive). Include the exact start, every 3 seconds from that start, and additional significant changes between them. Never put a keyframe at the exclusive end. Use at most two decimals for mood values. Give concise observable evidence and name uncertain axes. Do not treat your estimates as human ratings.`;
 
-export function parseAssessment(input: unknown, bounds: Bounds): AssessedSpan {
+export function parseAssessment(input: unknown, bounds: Bounds): RevisionMoodSpan {
   const start = seconds(bounds.startTick), end = seconds(bounds.endTick);
   if (!input || typeof input !== 'object') throw new Error('Expected a mood assessment object.');
   const data = input as { keyframes?: unknown; limitations?: unknown };
@@ -69,7 +69,7 @@ export function parseAssessment(input: unknown, bounds: Bounds): AssessedSpan {
     }
     for (const axis of axes) frame[axis] = Math.round(frame[axis] * 100) / 100;
   }
-  return { startTick: bounds.startTick, endTick: bounds.endTick, keyframes, limitations };
+  return { source: 'assessed', startTick: bounds.startTick, endTick: bounds.endTick, keyframes, limitations };
 }
 
 export async function analyzeTake(env: LlmEnv, bounds: Bounds, score: ScoreContext, wav: Buffer,

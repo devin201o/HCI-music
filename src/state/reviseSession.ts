@@ -1,17 +1,17 @@
-import { AnalysisRetryError, BASE_REVISION, type AssessedSpan, type EditRequest, type EditStatus, type Paint, type ReadyTake } from '../model/revise';
+import { AnalysisRetryError, BASE_REVISION, type RevisionMoodSpan, type EditRequest, type EditStatus, type Paint, type ReadyTake } from '../model/revise';
 
 interface Take<Audio> {
   revision: string;
   audio: Audio;
   paints: Paint[];
-  assessments: AssessedSpan[];
+  assessments: RevisionMoodSpan[];
 }
 export type EditPhase = 'revising' | 'rendering' | 'analyzing' | 'loading';
 interface Pending { paint: Paint; phase: EditPhase }
 export interface ReviseView {
   paints: Paint[];
   revision: string;
-  assessments: AssessedSpan[];
+  assessments: RevisionMoodSpan[];
   pending?: Pending;
   failure?: { paint: Paint; error: string; requestId: string; retryAnalysis?: true };
   canUndo: boolean;

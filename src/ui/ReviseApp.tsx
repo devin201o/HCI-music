@@ -63,6 +63,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
 
   const pending = view.pending;
   const latest = view.paints.at(-1);
+  const moodSource = view.assessments.at(-1)?.source;
   const shown = draft ?? pending?.paint ?? view.failure?.paint ?? latest;
   const status = draft ? 'Release to revise' : pending ? {
     revising: 'Revising…', rendering: 'Rendering…', analyzing: 'Analyzing mood…', loading: 'Loading take…',
@@ -95,7 +96,10 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
               {pending ? 'You can keep watching or seek in the current take.' : view.failure && !draft ? <>
                   {explainRevisionError(view.failure.error)} <code title={view.failure.requestId}>Log ref: {view.failure.requestId.slice(0, 8)}</code>
                 </>
-                : limit > 0 ? `Pick a mood and drag on the Paint Mood lane (up to ${MAX_PAINT_SECONDS} s).`
+                : showReference ? 'Showing the original mood trajectory.'
+                  : moodSource === 'predicted' ? 'Predicted mood · based on the revised score, not the rendered audio.'
+                  : moodSource === 'assessed' ? 'Assessed mood · based on the rendered audio.'
+                  : limit > 0 ? `Pick a mood and drag on the Paint Mood lane (up to ${MAX_PAINT_SECONDS} s).`
                   : 'Load a video to select a passage.'}
             </div>
           </div>

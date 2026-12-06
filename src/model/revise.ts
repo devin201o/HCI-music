@@ -20,13 +20,14 @@ export interface EditRequest extends Paint {
   requestId: string;
   baseRevision: string;
 }
-export interface AssessedSpan {
+export interface RevisionMoodSpan {
+  source: 'predicted' | 'assessed';
   startTick: number;
   endTick: number;
   keyframes: MoodFrame[];
   limitations?: string[];
 }
-export interface ReadyTake { phase: 'ready'; revision: string; audioUrl: string; assessment: AssessedSpan }
+export interface ReadyTake { phase: 'ready'; revision: string; audioUrl: string; assessment: RevisionMoodSpan }
 export class AnalysisRetryError extends Error {}
 export type EditStatus =
   | { phase: 'revising' | 'rendering' | 'analyzing' }
