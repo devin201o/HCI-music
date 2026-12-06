@@ -1,0 +1,20 @@
+# Durable PhraseSlice Revise (dev experiment)
+
+Run `pnpm prepare:revise` as for legacy Revise. With Node 22.19+ and a reachable `chatgpt/` Responses model, set `REVISE_BACKEND=durable` in `.env` and restart Vite. Open `/?mode=revise`. Unset the flag to restore the score-patch backend. `REVISE_MOOD_MODE=assessed` always uses the separate legacy Gemini assessment path. Use only one dev server with durable Revise enabled per checkout.
+
+The bundled [baseline score](../scripts/revise/fixtures/phraseslices_score.txt) is checked against the prepared MIDI and the exact original reference records at startup. The server splits slices at the painted edges, keeping the original notes and cues. Terra can read the selected passage, edit marked instrument bodies by exact match, and propose V/A/T at writable slice starts. Lint errors name the track and slice and report the actual and expected duration. Invalid drafts can be repaired in the same goal; only `goal_complete` can seal a draft. A passing seal protects everything outside the paint, including notes crossing either edge, but does not prove that the edit sounds like the target.
+
+There is one durable conversation per video session. Each new paint starts from the take selected in the browser, not the last draft, including after Undo. The seal and render checkpoint are committed before rendering. A restart resumes a sealed render without another edit run; completed MIDI/WAV artifacts are published by a directory rename before the server exposes the ready take. The app keeps the previous audio until it can seek the new WAV, then selects the audio and predicted mood together. Reset starts a new session; Cancel and Reset discard late results. A browser still polling a known job can reconnect through a brief restart. Reloading the page does not discover old video sessions. The **Agent transcript** panel streams assistant text and tool arguments, and groups each tool with its result. Reset or video replacement opens a fresh transcript.
+
+**Local data.** `.revise/durable/revise.sqlite` holds session mappings, draft versions, tool diagnostics, and transcripts; `.revise/durable/takes/` contains completed artifacts. Both are ignored and are not served directly. `.revise/revise.log` records job IDs, parent, seal, tool rounds, lint failures, and elapsed time to ready. Keep transcripts and renders out of Git. To clear all durable experiment data, stop Vite before deleting `.revise/durable/`.
+
+## Verification
+
+```sh
+pnpm test src/server/durable src/state/reviseSession.test.ts
+pnpm build
+```
+
+The tests cover the original score and reference records, lossless splitting (including through tuplets), the hard lint gate, an invalid draft blocked and repaired in one goal, request deduplication, selected-parent branching, and a cancelled renderer that finishes late. The SQLite recovery test stops the service after sealing and before WAV readiness, then verifies that reopening publishes the same take once without calling the model again. Playback state tests cover the audio/mood handoff, cancellation, and history.
+
+Live API smoke: the configured Terra route streamed a function call and its result through Pi Durable 1.8.0. The `e94aa7b8` passage (214.125–225.750 s, V +0.63/A −0.43/T 0.92) produced a range-seekable WAV in **30.6 s**, with **3 tool rounds** and **0 lint failures**. The legacy replay failed after **2 proposals** in **32.5 s**: first a malformed Clarinet part, then a part one beat too long (`aa2bd86d`). A subsequent durable stroke used the accepted take's score in the same conversation. A branch from the original repaired a **Drums part one beat too long** within **4 tool rounds**. Vite was killed after the draft sealed; the same job rendered and became ready after restart in **23.7 s total**. Its duplicate submission returned the same take. All accepted drafts kept the original cue records and timing. These are single-run contract checks, not a listening comparison or a claim about the quality of the generated mood.

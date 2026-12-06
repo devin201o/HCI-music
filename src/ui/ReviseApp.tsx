@@ -6,6 +6,7 @@ import { parseTrajectory } from '../model/trajectory';
 import { ReviseSession } from '../state/reviseSession';
 import { useStore } from '../state/store';
 import { Notice } from './App';
+import { AgentTranscript } from './AgentTranscript';
 import { ReviseMoodPanel } from './ReviseMoodPanel';
 import { pickVideo } from './loadVideo';
 import { wheelColor } from './moodPalette';
@@ -45,7 +46,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
         if (pickingMood) { setPickingMood(false); return; }
         if (session.getSnapshot().pending) { session.cancel('escape'); return; }
       }
-      if ((e.target as Element | null)?.closest('button,input,textarea,select,a,[contenteditable]')) return;
+      if ((e.target as Element | null)?.closest('button,input,textarea,select,a,[contenteditable],[data-agent-transcript]')) return;
       if (e.code === 'Space') {
         e.preventDefault();
         auditRevise('transport.toggle', { source: 'space', desiredPlaying: !player.isPlaying() });
@@ -131,9 +132,15 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
   );
 }
 
+function SessionTranscript({ session }: { session: ReviseSession<HTMLAudioElement> }) {
+  const id = useSyncExternalStore(session.subscribe, () => session.getSnapshot().sessionId);
+  return <AgentTranscript key={id} sessionId={id} />;
+}
+
 export function ReviseApp() {
   const [ready, setReady] = useState<{ session: ReviseSession<HTMLAudioElement>; referenceEnd: number }>();
   const [error, setError] = useState('');
+  const [transcriptOpen, setTranscriptOpen] = useState(true);
   const hasVideo = useStore((s) => !!s.video);
 
   useEffect(() => {
@@ -197,10 +204,14 @@ export function ReviseApp() {
         <span className="topbar-brand">Arc Score</span>
         <span className="revise-badge">Revise</span>
         {ready && hasVideo && <button onClick={pickVideo}>Change video…</button>}
+        {ready && <button className="agent-transcript-toggle" aria-pressed={transcriptOpen}
+          onClick={() => setTranscriptOpen(open => !open)}>Agent transcript</button>}
       </header>
-      <main className="main">
-        {ready ? <PaintEditor session={ready.session} referenceEnd={ready.referenceEnd} />
-          : <p className="help" role="status">{error || 'Loading the original take…'}</p>}
+      <main className={`main${ready && transcriptOpen ? ' revise-with-transcript' : ''}`}>
+        {ready ? <>
+          <div className="revise-editor"><PaintEditor session={ready.session} referenceEnd={ready.referenceEnd} /></div>
+          {transcriptOpen && <SessionTranscript session={ready.session} />}
+        </> : <p className="help" role="status">{error || 'Loading the original take…'}</p>}
       </main>
       {ready && <footer className="help"><b>Space</b> play/pause · <b>Click</b> ruler to seek · <b>Ctrl+wheel</b> zoom · <b>Esc</b> cancel</footer>}
       <Notice />

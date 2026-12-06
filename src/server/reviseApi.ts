@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
 import { access, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -9,6 +10,7 @@ import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 import { BASE_REVISION, GRID_TICKS, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
 import { parseTrajectory } from '../model/trajectory';
+import type { TranscriptFrame } from '../model/reviseTranscript';
 import { analyzeTake, CONTEXT_SECONDS, surroundingMood } from './analyzeTake';
 import { InvalidPatch, proposeEdit, type ScoreContext } from './reviseAgent';
 import { checkModel } from './structuredLlm';
@@ -84,6 +86,26 @@ async function sendWav(req: IncomingMessage, res: ServerResponse, file: string) 
   });
 }
 
+async function sendTranscript(res: ServerResponse,
+  stream: (signal: AbortSignal, send: (frame: TranscriptFrame) => Promise<void>) => Promise<void>) {
+  const closed = new AbortController();
+  res.once('close', () => closed.abort());
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' });
+  res.write('retry: 1500\n\n');
+  const heartbeat = setInterval(() => {
+    if (!res.destroyed && !res.writableNeedDrain) res.write(': keepalive\n\n');
+  }, 15_000);
+  try {
+    await stream(closed.signal, async frame => {
+      if (closed.signal.aborted || res.writableEnded) return;
+      if (!res.write(`data: ${JSON.stringify(frame)}\n\n`)) await once(res, 'drain', { signal: closed.signal });
+    });
+  } finally {
+    clearInterval(heartbeat);
+    res.end();
+  }
+}
+
 export function reviseApi(env: Record<string, string>, root = process.cwd()): Plugin {
   const audit = new ReviseAudit(join(root, '.revise', 'revise.log'));
   const baseline = join(root, '.revise', 'baseline');
@@ -94,6 +116,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const renderer = join(root, '.revise', 'renderer', 'render-take.mjs');
   const llm = { key: env.LLM_API_KEY, model: env.LLM_MODEL, baseUrl: env.LLM_BASE_URL || 'https://openrouter.ai/api/v1' };
   const jointMood = env.REVISE_MOOD_MODE !== 'assessed';
+  const durable = jointMood && env.REVISE_BACKEND === 'durable';
   const phraseAware = jointMood && env.REVISE_PHRASE_CONTEXT !== 'off';
   const phraseSources = ['composition_phrases_with_semantic_content.txt', 'composition_phrases.txt'];
   const analysisLlm = { ...llm, model: env.LLM_ANALYSIS_MODEL || 'openrouter/google/gemini-4-hydrogen' };
@@ -243,15 +266,41 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
     }
   };
 
+  let closeBackend: (() => Promise<void>) | undefined;
   return {
     name: 'revise-api',
+    closeBundle: () => closeBackend?.(),
     configureServer(server) {
-      const jobs = new ReviseJobs(baselineFiles, run);
-      audit.record('server.start', { model: llm.model, moodMode: jointMood ? 'predicted' : 'assessed',
+      // Keep the legacy path independent of SQLite and the PhraseSlice seed unless the flag is on.
+      const openJobs = async () => {
+        if (!durable) return new ReviseJobs(baselineFiles, run);
+        const [{ DurableReviseJobs, terraModels }, { validateSeed }, { wavRenderer }] = await Promise.all([
+          import('./durable/reviseDurable'), import('./durable/phraseDraft'), import('./durable/renderScore'),
+        ]);
+        const [seed, midi, trajectory] = await Promise.all([
+          readFile(join(root, 'scripts', 'revise', 'fixtures', 'phraseslices_score.txt'), 'utf8'),
+          readFile(baselineFiles.midi), readFile(referenceFile, 'utf8'),
+        ]);
+        validateSeed(seed, midi, JSON.parse(trajectory));
+        return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable'), seed, ...terraModels(llm),
+          render: wavRenderer(renderer, root), log: (event, data) => audit.record(event, data) });
+      };
+      const opened = openJobs().catch(err => {
+        audit.record('server.backend_error', { backend: durable ? 'durable' : 'legacy', error: errorDetails(err) });
+        return null;
+      });
+      let closing: Promise<void> | undefined;
+      closeBackend = () => closing ??= opened.then(async jobs => { await jobs?.close(); });
+      const getJobs = async () => {
+        const jobs = closing ? null : await opened;
+        if (!jobs) throw new ReviseHttpError(503, 'Could not start the revision backend. Check .revise/revise.log and restart the dev server.');
+        return jobs;
+      };
+      audit.record('server.start', { model: llm.model, backend: durable ? 'durable' : 'legacy', moodMode: jointMood ? 'predicted' : 'assessed',
         analysisModel: jointMood ? undefined : analysisLlm.model, configured: Boolean(llm.key && llm.model) });
       server.httpServer?.once('close', () => {
         audit.record('server.close');
-        void jobs.close().catch(console.error);
+        void closeBackend?.().catch(console.error);
       });
       server.middlewares.use(REVISE_API, async (req, res) => {
         const startedAt = new Date().toISOString();
@@ -296,24 +345,30 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
             if (!llm.key || !llm.model) throw new ReviseHttpError(503, 'Set LLM_API_KEY and LLM_MODEL in .env and restart the dev server.');
             try { checkModel(llm.model); if (!jointMood) checkModel(analysisLlm.model); }
             catch (err) { throw new ReviseHttpError(503, (err as Error).message); }
-            await Promise.all([access(python), access(renderer), access(baselineFiles.midi)]).catch(() => {
+            await Promise.all([access(renderer), access(baselineFiles.midi), ...(durable ? [] : [access(python)])]).catch(() => {
               throw new ReviseHttpError(503, setup);
             });
             const intent = validateIntent(raw, (await reference()).duration_seconds);
             await audit.append('edit.submitted', { clientId, ...intent }).catch(() => {
               throw new ReviseHttpError(503, 'Could not write the revision audit log. Check .revise/revise.log permissions.');
             });
-            return json(202, jobs.submit(intent));
+            return json(202, await (await getJobs()).submit(intent));
           }
           if (resource === 'jobs' && path.length === 4 && path[3] === 'retry-analysis' && method === 'POST' && validId(a) && validId(b)) {
-            return json(202, jobs.retryAnalysis(a, b));
+            return json(202, await (await getJobs()).retryAnalysis(a, b));
           }
           if (resource === 'jobs' && path.length === 3 && validId(a) && validId(b)) {
-            if (method === 'GET') return json(200, jobs.status(a, b));
-            if (method === 'DELETE') { jobs.cancel(a, b); res.writeHead(204).end(); return; }
+            if (method === 'GET') return json(200, await (await getJobs()).status(a, b));
+            if (method === 'DELETE') { await (await getJobs()).cancel(a, b); res.writeHead(204).end(); return; }
+          }
+          if (resource === 'sessions' && path.length === 3 && validId(a) && b === 'transcript' && method === 'GET') {
+            const jobs = durable ? await getJobs() : undefined;
+            await sendTranscript(res, (signal, send) => jobs && 'streamTranscript' in jobs
+              ? jobs.streamTranscript(a, signal, send) : send({ entries: [], unavailable: true }));
+            return;
           }
           if (resource === 'sessions' && path.length === 2 && validId(a) && method === 'DELETE') {
-            await jobs.closeSession(a);
+            await (await getJobs()).closeSession(a);
             res.writeHead(204).end();
             return;
           }
@@ -326,7 +381,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           }
           if (resource === 'takes' && path.length === 3 && validId(a) && b.endsWith('.wav') && (method === 'GET' || method === 'HEAD')) {
             const rev = b.slice(0, -4);
-            const files = validId(rev) ? jobs.take(a, rev) : undefined;
+            const files = validId(rev) ? await (await getJobs()).take(a, rev) : undefined;
             if (files) return await sendWav(req, res, files.wav);
           }
           json(404, { error: 'Revision resource not found.' });

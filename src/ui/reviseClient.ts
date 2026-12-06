@@ -23,7 +23,20 @@ export async function requestRevision(intent: EditRequest, signal: AbortSignal, 
     body: JSON.stringify(intent),
     signal,
   });
-  const get = () => fetch(job(intent), { headers: reviseAuditHeaders(), signal });
+  const get = async () => {
+    // Keep polling the known job through a brief dev-server restart. Don't resubmit a goal or retry a 404.
+    const until = Date.now() + 25_000;
+    for (;;) {
+      try {
+        const response = await fetch(job(intent), { headers: reviseAuditHeaders(), signal });
+        if (![502, 503, 504].includes(response.status) || Date.now() >= until) return response;
+        await response.body?.cancel();
+      } catch (error) {
+        if (signal.aborted || Date.now() >= until) throw error;
+      }
+      await wait(600, signal);
+    }
+  };
   const start = analysisRetry
     ? fetch(`${job(intent)}/retry-analysis`, { method: 'POST', headers: reviseAuditHeaders(), signal }).catch(get)
     : send().catch(send); // Same request ID if the POST response was lost.

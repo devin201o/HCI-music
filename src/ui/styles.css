@@ -987,6 +987,63 @@ svg.lane .ghost text {
 /* -------------------------------------------------------------- paint to revise */
 
 .revise-app { min-width: 720px; }
+.revise-editor { display: flex; flex-direction: column; min-width: 0; }
+.revise-with-transcript { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 28vw, 405px); }
+.agent-transcript-toggle { margin-left: auto; }
+.agent-transcript-toggle[aria-pressed='true'] { border-color: var(--accent); }
+.agent-transcript {
+  position: sticky;
+  top: 10px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: max(260px, calc(100dvh - 62px));
+  margin: 10px 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  user-select: text;
+}
+.agent-transcript > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+}
+.agent-transcript h2 { margin: 0; font-size: 13px; }
+.agent-live { color: #9be3b4; }
+.agent-live::before { content: '●'; margin-right: 5px; }
+.agent-log { flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; padding: 8px 10px; }
+.agent-log:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
+.agent-message { margin: 6px 0 10px; padding: 7px 9px; overflow-wrap: anywhere; }
+.agent-message b { display: block; margin-bottom: 4px; color: var(--accent); font-size: 11px; }
+.agent-message p { margin: 0; white-space: pre-wrap; }
+.agent-paint { background: var(--panel-2); border-radius: 6px; }
+.agent-tool { margin: 6px 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.agent-tool-error { border-color: #a36959; }
+.agent-tool summary { cursor: pointer; padding: 5px 8px; }
+.agent-tool summary code { color: #c6d9f5; }
+.agent-tool-status { float: right; margin-left: 5px; color: var(--dim); font-size: 11px; }
+.agent-tool-error .agent-tool-status { color: #f5ad96; }
+.agent-tool-preview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px/1.5 ui-monospace, monospace;
+  color: var(--dim);
+}
+.agent-tool-detail { border-top: 1px solid var(--line); padding: 5px 8px; font-size: 11px; color: var(--dim); }
+.agent-tool pre { margin: 3px 0 8px; padding: 6px; background: var(--bg); border-radius: 4px; color: var(--text);
+  white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.45 ui-monospace, monospace; }
+@media (max-width: 1010px) {
+  .revise-with-transcript { grid-template-columns: minmax(0, 1fr); }
+  .agent-transcript { position: static; height: 340px; margin: 10px 14px; }
+}
 .revise-badge {
   color: #c6d9f5;
   background: #232c3b;

@@ -9,6 +9,7 @@ interface Take<Audio> {
 export type EditPhase = 'revising' | 'rendering' | 'analyzing' | 'loading';
 interface Pending { paint: Paint; phase: EditPhase }
 export interface ReviseView {
+  sessionId: string;
   paints: Paint[];
   revision: string;
   assessments: RevisionMoodSpan[];
@@ -45,7 +46,7 @@ export class ReviseSession<Audio> {
   private get active() { return this.stack[this.index]; }
   private snapshot(pending?: Pending, failure?: ReviseView['failure']): ReviseView {
     const { revision, paints, assessments } = this.active;
-    return { revision, paints, assessments, pending, failure, canUndo: this.index > 0, canRedo: this.index < this.stack.length - 1 };
+    return { sessionId: this.sessionId, revision, paints, assessments, pending, failure, canUndo: this.index > 0, canRedo: this.index < this.stack.length - 1 };
   }
   getSnapshot = () => this.view;
   auditContext = () => ({ sessionId: this.sessionId, revision: this.active.revision, pending: this.view.pending?.phase,
