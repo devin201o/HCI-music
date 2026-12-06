@@ -1013,7 +1013,41 @@ svg.lane .ghost text {
   border-radius: 8px;
   padding: 10px 13px;
 }
+.revise-mood-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .revise-mood h2 { margin: 0; font-size: 14px; }
+.revise-mood-grip, .revise-palette-swatches button { display: inline-flex; align-items: center; gap: 6px; }
+.revise-mood-grip { cursor: grab; padding: 4px 6px; }
+.revise-mood-grip.dragging { cursor: grabbing; }
+.revise-mood-grip > * { pointer-events: none; }
+.revise-mood-dot {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+}
+.revise-palette {
+  margin-top: 10px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.revise-palette.drop-active { border: 1px dashed var(--accent); background: #293955; }
+.revise-palette h3 { margin: 0; font-size: 12px; }
+.revise-palette p { margin: 3px 0 0; font-size: 11px; }
+.revise-palette-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px;
+  max-height: 108px;
+  overflow: auto;
+}
+.revise-palette-swatches button { padding: 4px 6px; font-size: 11px; white-space: nowrap; }
+.revise-palette-swatches button[aria-pressed='true'] { border-color: var(--accent); background: #293955; }
 .revise-mood .ms-note { font-size: 11px; }
 .revise-mood .ms-wheel { width: 154px; margin: 11px auto; }
 .revise-mood .ms-label { font-size: 10px; }

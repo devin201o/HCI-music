@@ -1,23 +1,22 @@
 # Arc Score
 
-A browser prototype for scoring a short video clip without musical training.
-You shape an **intensity curve**, drop **markers** and paint **mood regions**
-on a timeline; layered, synthesized music follows through fixed mappings. When
-a video is loaded the tool also proposes a first draft, which you accept or
-dismiss piece by piece.
+A browser prototype for scoring short video clips without musical training. It has three modes:
 
-Built for an HCI project: the thing being tested is whether someone can
-predict what an edit will sound like. Audio quality is deliberately basic.
+- **Procedural editor (`/`):** Shape an intensity curve, add markers, and paint moods on the timeline. A synthesizer scores the clip using fixed mappings. Loading a video suggests a first draft you can accept or dismiss.
+- **Wizard (`/?mode=wizard`):** A fixed soundtrack and mood trajectory serve as the comparison condition. Uploading a video doesn’t change the score.
+- **Revise (`/?mode=revise`):** Paint a mood onto a passage of the current score. A model revises just that passage, then you hear the rendered take alongside its predicted mood curve.
+
+The HCI question is whether someone can predict what an edit will sound like.
 
 ## Run it
 
-Requires Node 20 or newer.
+Requires Node 20.19+ on the 20.x line, or Node 22.12 or newer.
 
-```
-npm install
-npm run dev        # then open the printed http://localhost:5173 address
-npm test           # unit tests for the pure logic (Vitest)
-npm run build      # type-check and production build into dist/
+```sh
+pnpm install
+pnpm dev     # open the URL printed by Vite
+pnpm test    # run the Vitest suite
+pnpm build   # type-check and build into dist/
 ```
 
 The procedural editor works entirely in the browser without credentials. The optional mood lookup and the Revise mode use the local dev server. Use desktop Chrome or Edge; sound starts on the first press of Play.
@@ -33,21 +32,33 @@ pnpm prepare:wizard path/to/score.mid path/to/trajectory.json path/to/general-mi
 pnpm dev
 ```
 
-This renders the MIDI once into `public/wizard/score.wav` and copies the trajectory to `public/wizard/trajectory.json`. To use an existing render, place the WAV and JSON at those paths instead. These assets are local and ignored by Git; prepare them **before** building a deployment. Open the printed local URL with `?mode=wizard`, upload an MP4 the browser supports (H.264 is a safe default), and press Play. The video is the clock: both assets start at zero with no retiming or looping. Short clips cut the score off; longer clips continue in silence after the soundtrack ends. Replace the video to restart from zero.
+This renders the MIDI once into `public/wizard/score.wav` and copies the trajectory to `public/wizard/trajectory.json`. You can also place an existing render and its trajectory at those paths. For example, after preparing Revise below, copy `.revise/baseline/score.wav` and `.revise/baseline/trajectory.json` there to use the same baseline in both modes. The prepared assets are local and ignored by Git; prepare them **before** building a deployment. Open the printed local URL with `?mode=wizard`, upload an MP4 the browser supports (H.264 is a safe default), and press Play. The video is the clock: both assets start at zero with no retiming or looping. Short clips cut the score off; longer clips continue in silence after the soundtrack ends. Replace the video to restart from zero.
 
 ## Paint to revise
 
-Open **`/?mode=revise`** in the Vite dev server. Upload an MP4, choose a point on the mood wheel and set its tension, or click **Pick from trajectory** to copy all three values from a point on the **Mood trajectory** row. Drag across the **Paint Mood** row and release. The agent edits that span of the **current** score. You can keep watching or seek during revision and rendering; the take switches at the current video time when the new audio is ready. The editor returns the musical patch and a **predicted mood** curve in one response. The new color and dashed tension trace switch with the audio; the prediction comes from the revised score, not from listening to the render. **Show reference** compares the original without changing playback. **Cancel** or **Esc** discards a pending edit. **Undo** and **Redo** switch between stored takes without another model call. **Reset to baseline** restores the original audio and mood curve and clears edit history without unloading the video. Replacing the video also starts from the original take.
+Open **`/?mode=revise`** in the Vite dev server. Upload an MP4 or drop it on the empty video panel. Choose a point on the mood wheel and set tension, or use **Pick from trajectory** to copy all three values from the **Mood trajectory** row. To reuse a mood, drag the swatch by its top-right handle into **Mood palette** (or click the handle). Click a saved swatch to restore all three coordinates. The palette is stored in your browser.
+
+Drag across **Paint Mood** and release to request an edit. The painted color is your target, not the result.
+
+Keep watching or seek while the server revises and renders. When the new take is ready, the audio, mood color, and dashed tension trace switch together at the current video time. The new curve is **predicted from the revised score**, not an audio assessment.
+
+**Show reference** displays the original curve without changing playback. **Cancel** or **Esc** discards a pending edit. **Undo** and **Redo** switch between stored takes without another model call. **Reset to baseline** restores the original score and curve and clears edit history without unloading the video. Replacing the video also starts from the original take.
 
 ```sh
-# Requires Node, pnpm, uv, ffmpeg, composition.mid and trajectory.json.
-# If text-to-midi/ is absent, see scripts/revise/README.md for the pinned converter.
+# Install the pinned text-to-midi converter first (see scripts/revise/README.md).
+# Requires uv; the baseline composition.mid and trajectory.json are in the repo.
 pnpm prepare:revise
-cp -n .env.example .env  # configure the gateway and API key
+cp -n .env.example .env  # set LLM_BASE_URL, LLM_API_KEY, and LLM_MODEL
 pnpm dev
 ```
 
-The dev server sends the target, symbolic score, and parent mood curve to `chatgpt/gpt-6.1-terra`. The model writes the score one phrase at a time, pairing parallel instrument parts with V/A/T points at the phrase start and optionally its midpoint. The server calculates offsets from the phrase durations, validates every part and the mood curve before rendering, and can ask once to repair an invalid reply. If `composition_phrases_with_semantic_content.txt` (preferred) or `composition_phrases.txt` matches the original MIDI, Terra also reads the intersecting phrases and their immediate neighbors. Each block groups the current take’s notes and V/A/T with original dramatic cues. Duplicate descriptions from `trajectory.json` appear only once, with their timestamps. Later edits use that take’s updated phrase map. Missing or mismatched input falls back to timestamped MIDI events; set `REVISE_PHRASE_CONTEXT=off` in `.env` and restart to compare that prompt explicitly. To use the previous two-call flow, set `REVISE_MOOD_MODE=assessed` in `.env` and restart Vite. In that mode, `openrouter/google/gemini-4-hydrogen` hears the rendered excerpt without seeing the target, and **Retry analysis** can reuse that render. The video stays in the browser. The original score and Wizard assets are never overwritten. Revise takes are local to the current video session and don't survive a server restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
+Use a gateway reachable from your machine. The example `http://127.0.0.1:4000/v1` assumes you already have a gateway running on port 4000; the repo doesn’t start one. It must support the configured model and structured JSON replies. `chatgpt/gpt-6.1-terra` in the example uses `/responses`. By default, one response returns the musical edit and its predicted valence, arousal, and tension (V/A/T). Each phrase block contains parallel instrument parts and mood points at the start and optionally the midpoint. The server computes the offsets and validates the score and mood before rendering. It can ask once to repair an invalid reply.
+
+**Phrase-aware input.** The repository includes `composition_phrases_with_semantic_content.txt` for the baseline MIDI. The editor model sees the phrases touched by the stroke and their immediate neighbors, with current notes, current V/A/T, and original dramatic cues. Only the painted range is writable. Later edits use the selected take’s updated phrase map. For a different baseline, provide a matching `composition_phrases_with_semantic_content.txt` or `composition_phrases.txt` at the repository root. Without a matching file, the first edit starts from timestamped MIDI events. Set `REVISE_PHRASE_CONTEXT=off` in `.env` and restart Vite to compare the event-only prompt.
+
+**Optional audio assessment.** Set `REVISE_MOOD_MODE=assessed` and restart Vite. This uses `ffmpeg` to extract a short WAV excerpt, then sends it to `LLM_ANALYSIS_MODEL` (`openrouter/google/gemini-4-hydrogen` in the example). The analyzer gets the revised score and neighboring mood context, but not the painted target. **Retry analysis** reuses the rendered take.
+
+The video stays in the browser. Revise doesn’t overwrite the original score or Wizard assets. Takes are session-local and don’t survive a server restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
 
 ### Revise audit log
 
@@ -60,29 +71,21 @@ rg -F '<Log ref shown in the UI>' .revise/revise.log
 
 `requestId` links a job to its `llm.request`, `llm.response`, and worker records. Inside `ui.actions` batches, `strokeId` joins a paint gesture to its submission, and `(clientId, seq)` identifies each action. Browser events are buffered during a stroke and retried if delivery fails while the tab is open; a tab crash or offline close can lose unsent events. Earlier actions cannot be reconstructed. The file keeps growing across restarts; archive it manually when needed. It is local, Git-ignored, and not served by Vite. Treat it as private: it contains filenames, musical context, and full model replies, but not media or Authorization headers.
 
-## Using it
+## Using the procedural editor
 
-| Lane | What you do |
+| Control | What you do |
 |---|---|
-| Ruler / Video | Click or drag to move the playhead. Thumbnails and detected cuts appear once a video has been analysed. |
-| Markers | Pick Accent, Transition or Silence in the toolbar, click to add, drag to move, drag the right edge of a silence to change its length. |
-| Intensity | **Points** tool: click to add a point, drag to move. **Draw** tool: drag freehand; the stroke is simplified into points. Dashed lines show where each layer joins in. |
-| Mood | Pick a mood in the toolbar and drag to paint. Drag a region's edge to resize. Unpainted time is Calm. |
-| Segments | The timeline splits at transition markers and mood edges. Each segment has a lock, a **vary** button (new notes, same curve and mood) and arrows to flip between its last 5 variations. |
-| Layers | Read-only picture of what will play: one block per bar (brighter = louder), ticks = individual notes. `M` mutes a layer. The dot lights up with the layer's actual output. |
+| Ruler / Video | Click or drag to move the playhead. Thumbnails and detected cuts appear after video analysis. |
+| Markers | Pick Accent, Transition, or Silence in the toolbar and click the Markers lane. Drag markers to move them or drag the right edge of a silence to resize it. |
+| Points / Draw | Choose a tool in the left rail. Add and move individual points, or draw a freehand curve in the Intensity lane. Dashed lines show the layer thresholds. |
+| Paint mood | Pick a mood chip in the toolbar and drag in the Intensity lane. Drag a region’s edge to resize it. Unpainted time uses the project’s default mood (Calm in a new project). |
+| More / + Mood | Choose among the moods outside the five toolbar slots or create a custom mood. Drag moods onto slots to rearrange the toolbar. **Find** uses the configured model when available, with a local word-list fallback. |
 
-Double-click or select and press Delete to remove a point, marker or region.
-Space plays and pauses. Ctrl+Z / Ctrl+Shift+Z undo and redo every timeline
-edit. Ctrl+wheel (or the slider) zooms. **Save** downloads the project as
-JSON; **Open** loads one. The video file is not stored in the project, only
-its name, so you re-select it after opening.
+Double-click or select and press Delete to remove a point, marker, or region. Space plays and pauses. Ctrl+Z / Ctrl+Shift+Z undo and redo timeline edits; Ctrl+wheel zooms. **Save** downloads the project as JSON and **Open** loads it. The project stores the video’s name, not the file; reselect the video after opening. A blank project starts with a 30-second timeline. Loading a video sets the timeline length.
 
-With no video the timeline is blank, 30 s by default; change **Length** in the
-transport bar.
+## Procedural music mappings
 
-## The mappings
-
-All of these live in one file, [`src/config/mappings.ts`](src/config/mappings.ts).
+The instrument and pattern recipes live in [`src/config/mappings.ts`](src/config/mappings.ts); the mood coordinates and custom mood lookup live in [`src/config/moodSpace.ts`](src/config/moodSpace.ts).
 
 ### Intensity (0 to 1)
 
@@ -129,7 +132,7 @@ Choose **Mood reference** in the top bar to paste trajectory JSON or try the inc
 | Transition | Noise riser over the 4 beats before the marker and a snare fill in the last beat, ending at the marker. Also starts a new segment. |
 | Silence | All five layers duck to silence for the marker's length (fast fade out, slower fade in). Accents still sound through a silence. |
 
-## How it works
+## How the procedural engine works
 
 ```
 src/config/mappings.ts     every tunable mapping
@@ -179,7 +182,7 @@ to 8 to 12 points, become a suggested curve ("motion spike", "motion lull",
 reason and a tick/cross each; **Accept all** replaces the curve (outside
 locked segments) and adds the markers as a single undo step.
 
-## Known limitations
+## Known limitations of the procedural editor
 
 - **Note choice is per bar.** Volume follows the curve continuously, but
   which notes play is decided once per bar from the curve's average over that
@@ -211,34 +214,6 @@ locked segments) and adds the markers as a single undo step.
 
 ## What has and has not been verified
 
-Checked by automated tests (`npm test`, 53 tests): determinism, bar
-independence, add-only density, layer thresholds, scale membership per mood,
-the moods differing in rhythm and pitch content, locality of curve edits,
-variations affecting one segment only, segment identity, every lock rule,
-curve simplification, cut detection on synthetic data, save/load round trip,
-undo/redo.
-
-Checked by hand in Chrome on the dev server, reading signal meters rather
-than listening: all five layers produce signal at the right intensities;
-accents fire at the marker time; the riser ramps into a transition; a silence
-marker takes the music bus to zero and back; an edit during playback changes
-the output within a second; with a video loaded the audio follows the video
-clock, and a seek during playback causes exactly one re-sync with a few
-milliseconds of offset afterwards; the auto-draft found the three hard cuts
-in a generated 20 s test clip and proposed nine curve points.
-
-**Not verified:**
-
-- **How it sounds.** Nobody has listened to this. Whether the five moods are
-  clearly distinguishable by ear, whether the mix is balanced, and whether
-  anything clicks, distorts or is unpleasant is untested. Expect to tune
-  levels and timbres in `mappings.ts`.
-- **Audible sync.** The measured offset is small, but it has not been judged
-  by ear against picture, and the output device's own latency is not
-  compensated.
-- **Real footage.** The auto-draft has only been run on a synthetic clip with
-  clean cuts. Thresholds in `src/analysis/draft.ts` will likely need tuning.
-- **Other browsers.** Only Chrome on Windows was used. Firefox and Safari are
-  untested.
-- **The central claim.** Whether a non-musician can predict an edit after a
-  few minutes is the experiment, not something this build establishes.
+- `pnpm test` covers procedural generation, timeline edits, project save/load, mood trajectories, and Revise request and take-history behavior. `pnpm build` checks TypeScript and the production bundle.
+- The [headless splice checks](scripts/revise/README.md) cover exact edit duration and preservation of notes outside the selection. Live Revise API smoke tests exercised rendering, a seekable WAV, and a follow-up edit using the revised phrase map.
+- These checks do not establish whether listeners hear the intended mood, whether a phrase-aware edit sounds better, or whether people can predict the effect of an edit. Those are listening and user-study questions.

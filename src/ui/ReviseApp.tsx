@@ -6,7 +6,7 @@ import { parseTrajectory } from '../model/trajectory';
 import { ReviseSession } from '../state/reviseSession';
 import { useStore } from '../state/store';
 import { Notice } from './App';
-import { MoodWheel } from './MoodWheel';
+import { ReviseMoodPanel } from './ReviseMoodPanel';
 import { pickVideo } from './loadVideo';
 import { wheelColor } from './moodPalette';
 import { cancelRevision, closeRevisionSession, requestRevision } from './reviseClient';
@@ -87,19 +87,8 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
     <>
       <section className="stage revise-stage">
         <VideoPane key={video} fixed onDuration={(seconds) => setMetadata({ video, seconds })} />
-        <aside className="revise-mood" aria-label="Paint mood target">
-          <h2>Paint Mood</h2>
-          <MoodWheel point={target} customs={[]} onChange={changeTarget} />
-          <label className="ms-coordinate ms-tension">
-            <span>Tension</span>
-            <input type="range" min="0" max="1" step="0.01" value={target.t}
-              onChange={(e) => changeTarget({ t: Number(e.target.value) }, 'tension slider')} />
-            <span>{target.t.toFixed(2)}</span>
-          </label>
-          <button type="button" className="revise-mood-picker" aria-pressed={pickingMood}
-            onClick={() => setPickingMood(!pickingMood)}>Pick from trajectory</button>
-          {pickingMood && <p className="ms-note" role="status">Click the Mood trajectory row. Esc cancels.</p>}
-        </aside>
+        <ReviseMoodPanel target={target} picking={pickingMood} togglePicker={() => setPickingMood(!pickingMood)}
+          onChange={changeTarget} />
       </section>
       <section className="revise-bar" aria-label="Revision status and history">
         <div className="revise-readout">
