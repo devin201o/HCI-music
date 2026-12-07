@@ -172,8 +172,8 @@ function ReferenceLane({ px, width, trajectory, view, paint }: LaneProps & {
   );
 }
 
-export function Timeline({ readOnly = false, trajectoryPaint, trajectoryView }: {
-  readOnly?: boolean; trajectoryPaint?: TrajectoryPaint; trajectoryView?: TrajectoryView;
+export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajectoryView }: {
+  readOnly?: boolean; trajectory?: MoodTrajectory; trajectoryPaint?: TrajectoryPaint; trajectoryView?: TrajectoryView;
 }) {
   const doc = useDoc();
   const tempo = useStore((s) => s.settings.tempo);
@@ -259,7 +259,7 @@ export function Timeline({ readOnly = false, trajectoryPaint, trajectoryView }: 
           <TimeAxis {...lane} duration={doc.duration} />
           <div className="tl-body" style={{ height: bodyH }}>
             <VideoLane {...lane} readOnly={readOnly} />
-            {readOnly ? <ReferenceLane key={trajectoryPaint?.gestureKey} {...lane} trajectory={doc.moodTrajectory} view={trajectoryView} paint={trajectoryPaint} /> : (
+            {readOnly ? <ReferenceLane key={trajectoryPaint?.gestureKey} {...lane} trajectory={trajectory ?? doc.moodTrajectory} view={trajectoryView} paint={trajectoryPaint} /> : (
               <>
                 <MarkerLane {...lane} />
                 <IntensityLane {...lane} />

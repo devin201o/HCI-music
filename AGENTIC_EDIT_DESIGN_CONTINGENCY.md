@@ -1,6 +1,6 @@
 # Agentic Edit: One-File Design
 
-**Status:** This records the intended design and the mismatch in the current Durable Revise implementation. It does not change runtime behavior.
+**Status:** Implemented in Durable Revise. This document records the owner’s design, the former mismatch, and the contract for maintaining the one-file implementation. See [setup and format](docs/durable-revise.md).
 
 ## Owner intent
 
@@ -19,14 +19,13 @@ Each take’s `phraseslices_score.txt` is the authoritative source for **both th
 
 **Old takes are out of scope.** No migration or backwards compatibility for existing takes is required.
 
-## What was actually implemented
+## Former implementation mismatch
 
-- [`scoreTools.ts`](src/server/durable/scoreTools.ts) stores note edits in `Job.text` and revised mood anchors in a separate `Job.prediction` field. `read` prints the original `@frame` records in the file excerpt and a separate `Prediction:` summary above it. `edit` takes note replacements and a separate `prediction` argument. `goal_complete` validates both, but its score hash covers only the text.
-- [`reviseDurable.ts`](src/server/durable/reviseDurable.ts) builds the ready take’s mood span from `Job.prediction`. A follow-up starts from the selected parent’s score text, with only that parent’s latest prediction anchors passed as a separate prompt hint. The selected text by itself cannot reproduce the mood shown for the take.
+Previously, note edits were saved in `Job.text`, but revised mood was saved in a separate `Job.prediction` field. `read` showed a separate `Prediction:` summary, `edit` accepted a separate `prediction` argument, and the seal hash covered only the score text. The ready take read its mood from that separate field, and the next goal got only the parent’s latest prediction as a prompt hint. The selected text could not reproduce the displayed mood by itself.
 
 The implementation conflated preserving the original reference with moving current V/A/T out of the score. A different kind of record **inside the same file** can preserve that distinction; a second source of truth was not requested.
 
-## Contract for a correction
+## Implementation contract
 
 1. **Edit one file.** A paint starts from the selected parent take’s exact text. The agent names `phraseslices_score.txt` to read the draft and updates notes and current V/A/T in that document. The paint target is the goal, not the prediction; current V/A/T reflects the music the agent actually writes.
 2. **Validate and seal one snapshot.** `edit` returns deterministic diagnostics so the agent can repair the draft in context. `goal_complete` must reject invalid drafts and seal the exact text containing both notes and mood. Keep the existing musical boundary checks and preserve the parent’s effective mood outside the selected interval. Lint can validate the mood records, not guarantee the edit sounds like the target.
@@ -35,6 +34,6 @@ The implementation conflated preserving the original reference with moving curre
 
 ## Edit boundaries
 
-Boundaries are an existing concern, not a consequence of the one-file design. Today the UI applies each mood overlay only within its half-open paint interval `[startTick, endTick)`. The new format must preserve that behavior, including abrupt changes at either edge and unchanged interpolation outside the stroke. Bounded in-file mood spans are a candidate; the exact record syntax is still open. Plotting and mood sampling must agree at the edges.
+Boundaries are an existing concern, not a consequence of the one-file design. Today the UI applies each mood overlay only within its half-open paint interval `[startTick, endTick)`. The new format must preserve that behavior, including abrupt changes at either edge and unchanged interpolation outside the stroke. The implementation uses bounded `;# @mood` records in the text. Record order is paint order; the latest span overrides earlier spans only within its bounds. Plotting and mood sampling must agree at the edges.
 
 **Acceptance check:** Seal two edits in different passages, then recover the second take’s full notes and displayed V/A/T from its sealed text alone, without the original file, a `Job.prediction` field, or the transcript. Check that outside both paints the effective mood is unchanged, including just outside the edges. Undo to the first take and paint again; the new goal must read the first take’s notes and mood, not the discarded branch’s.

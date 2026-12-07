@@ -1,10 +1,12 @@
 import { AnalysisRetryError, BASE_REVISION, type RevisionMoodSpan, type EditRequest, type EditStatus, type Paint, type ReadyTake } from '../model/revise';
+import type { MoodTrajectory } from '../model/trajectory';
 
 interface Take<Audio> {
   revision: string;
   audio: Audio;
   paints: Paint[];
   assessments: RevisionMoodSpan[];
+  moodBase?: MoodTrajectory;
 }
 export type EditPhase = 'revising' | 'rendering' | 'analyzing' | 'loading';
 interface Pending { paint: Paint; phase: EditPhase }
@@ -13,6 +15,7 @@ export interface ReviseView {
   paints: Paint[];
   revision: string;
   assessments: RevisionMoodSpan[];
+  moodBase?: MoodTrajectory;
   pending?: Pending;
   failure?: { paint: Paint; error: string; requestId: string; retryAnalysis?: true };
   canUndo: boolean;
@@ -45,8 +48,8 @@ export class ReviseSession<Audio> {
 
   private get active() { return this.stack[this.index]; }
   private snapshot(pending?: Pending, failure?: ReviseView['failure']): ReviseView {
-    const { revision, paints, assessments } = this.active;
-    return { sessionId: this.sessionId, revision, paints, assessments, pending, failure, canUndo: this.index > 0, canRedo: this.index < this.stack.length - 1 };
+    const { revision, paints, assessments, moodBase } = this.active;
+    return { sessionId: this.sessionId, revision, paints, assessments, moodBase, pending, failure, canUndo: this.index > 0, canRedo: this.index < this.stack.length - 1 };
   }
   getSnapshot = () => this.view;
   auditContext = () => ({ sessionId: this.sessionId, revision: this.active.revision, pending: this.view.pending?.phase,
@@ -72,7 +75,7 @@ export class ReviseSession<Audio> {
     this.publish({ paint, phase: source.analysisRetryOf ? 'analyzing' : 'revising' });
     this.ports.audit?.(source.analysisRetryOf ? 'edit.retry_analysis' : 'edit.submit', { intent, source });
     try {
-      const { audioUrl, assessment } = await this.ports.request(intent, abort.signal, ({ phase }) => {
+      const { audioUrl, assessment, mood } = await this.ports.request(intent, abort.signal, ({ phase }) => {
         if (this.inflight === flight && (phase === 'rendering' || phase === 'analyzing') && this.view.pending?.phase !== phase) {
           this.publish({ paint, phase });
           this.ports.audit?.(`edit.${phase}`, { intent });
@@ -84,8 +87,8 @@ export class ReviseSession<Audio> {
       const audio = await this.ports.prepare(audioUrl, abort.signal);
       if (this.inflight !== flight) { this.ports.discard(audio); return; }
       this.ports.select(audio);
-      const take = { audio, revision: intent.requestId, paints: [...this.active.paints, paint],
-        assessments: [...this.active.assessments, assessment] };
+      const take = { audio, revision: intent.requestId, paints: [...this.active.paints, paint], moodBase: mood?.base,
+        assessments: mood ? mood.spans : [...this.active.assessments, assessment] };
       const dropped = this.stack.splice(this.index + 1);
       this.stack.push(take);
       this.index++;

@@ -58,13 +58,13 @@ Use a gateway reachable from your machine. The example `http://127.0.0.1:4000/v1
 
 **Optional audio assessment.** Set `REVISE_MOOD_MODE=assessed` and restart Vite. This uses `ffmpeg` to extract a short WAV excerpt, then sends it to `LLM_ANALYSIS_MODEL` (`openrouter/google/gemini-4-hydrogen` in the example). The analyzer gets the revised score and neighboring mood context, but not the painted target. **Retry analysis** reuses the rendered take.
 
-**Optional durable score editing.** Set `REVISE_BACKEND=durable` and restart Vite (Node 22.19+). This gives Terra a private PhraseSlice draft and lets it fix lint errors in the same goal. Sealed jobs survive a server restart. See [Durable PhraseSlice Revise](docs/durable-revise.md) for setup and verification.
+**Optional durable score editing.** Set `REVISE_BACKEND=durable` and restart Vite (Node 22.19+). This gives Terra a private PhraseSlice draft and lets it fix lint errors in the same goal. Sealed jobs survive a server restart. Each take’s PhraseSlice file contains both its notes and its predicted mood. See [Durable PhraseSlice Revise](docs/durable-revise.md) for setup and verification.
 
 The [bundled PhraseSlice score](scripts/revise/fixtures/phraseslices_score.txt) is the source of the reference curve and hover descriptions. Revise reads its `@trajectory` and `@frame` records directly. The video stays in the browser. Revise doesn’t overwrite the original score or Wizard assets. Takes are session-local; the default score-patch backend doesn’t keep them after restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
 
 ### Revise audit log
 
-The dev server appends JSON Lines to **`.revise/revise.log`**. Legacy revisions record prompts, raw provider responses, MIDI patches, validation, and worker timings. Durable jobs log revision IDs and outcome metrics there and store transcripts and drafts in `.revise/durable/revise.sqlite`. Both paths log HTTP results (including audio byte ranges, not the audio bytes). Browser entries include the painted range and mood, video metadata, playback and timeline actions, Cancel/Retry, and Undo/Redo with the playhead and active take. Only Revise is audited.
+The dev server appends JSON Lines to **`.revise/revise.log`**. Legacy revisions record prompts, raw provider responses, MIDI patches, validation, and worker timings. Durable jobs log revision IDs and outcome metrics there and store transcripts and drafts in `.revise/durable-v2/revise.sqlite`. Both paths log HTTP results (including audio byte ranges, not the audio bytes). Browser entries include the painted range and mood, video metadata, playback and timeline actions, Cancel/Retry, and Undo/Redo with the playhead and active take. Only Revise is audited.
 
 ```sh
 tail -f .revise/revise.log

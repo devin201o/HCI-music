@@ -1,9 +1,8 @@
 import { memo, useMemo } from 'react';
-import { paintTime } from '../model/revise';
+import { SCORE_FILE } from '../model/scoreMood';
 
 type Replacement = { oldText?: string; newText?: string };
-type Prediction = { tick: number; v: number; a: number; t: number };
-type PatchArgs = { expectedVersion?: number; replacements?: unknown[]; prediction?: unknown[] | null };
+type PatchArgs = { expectedVersion?: number; replacements?: unknown[] };
 
 export function editResultPreview(output?: string) {
   if (!output) return;
@@ -78,12 +77,6 @@ function PatchHunk({ oldText, newText }: Replacement) {
   );
 }
 
-const isPrediction = (value: unknown): value is Prediction => {
-  if (!value || typeof value !== 'object') return false;
-  const { tick, v, a, t } = value as Partial<Prediction>;
-  return [tick, v, a, t].every(Number.isFinite);
-};
-
 export const EditPatchPreview = memo(function EditPatchPreview({ args, drafting }: { args: string; drafting: boolean }) {
   const patch = useMemo(() => parsePatch(args), [args]);
   if (!patch) return <><span>Arguments</span><pre>{args}</pre></>;
@@ -94,16 +87,12 @@ export const EditPatchPreview = memo(function EditPatchPreview({ args, drafting 
       oldText: typeof oldText === 'string' ? oldText : undefined, newText: typeof newText === 'string' ? newText : undefined,
     }] : [];
   });
-  const prediction = Array.isArray(patch.prediction) ? patch.prediction.filter(isPrediction) : [];
   return <>
     <div className="agent-patch" aria-label="Proposed score patch">
-      <header><code>phraseslices_score.txt</code>{Number.isInteger(patch.expectedVersion) && <span>Draft v{patch.expectedVersion}</span>}</header>
+      <header><code>{SCORE_FILE}</code>{Number.isInteger(patch.expectedVersion) && <span>Draft v{patch.expectedVersion}</span>}</header>
       {replacements.length ? replacements.map((replacement, i) => <PatchHunk key={i} {...replacement} />)
         : <p className="agent-patch-empty">{drafting ? 'Writing patch…' : 'No score replacements.'}</p>}
     </div>
-    {prediction.length > 0 && <details className="agent-patch-extra"><summary>Predicted mood · {prediction.length} {prediction.length === 1 ? 'point' : 'points'}</summary>
-      <pre>{prediction.map(p => `${paintTime(p.tick)}  V ${p.v}  A ${p.a}  T ${p.t}`).join('\n')}</pre>
-    </details>}
     <details className="agent-patch-extra"><summary>Raw arguments</summary><pre>{args}</pre></details>
   </>;
 });

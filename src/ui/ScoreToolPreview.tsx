@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { paintTime, TICKS_PER_SECOND } from '../model/revise';
+import { MOOD_PREFIX, ORIGINAL_SCORE_FILE, parseMoodLine } from '../model/scoreMood';
 
 function json(text?: string): unknown {
   if (text === undefined) return;
@@ -15,18 +16,18 @@ const pluralIssues = (count: number) => `${count} lint ${count === 1 ? 'issue' :
 
 function parseRead(output?: string) {
   if (!output) return;
-  const [header, clocks, prediction, ...body] = output.split('\n');
-  const info = /^phraseslices_score\.txt version (\d+), lines (\d+)-(\d+)\/(\d+); nextLine (\d+|EOF)$/.exec(header);
+  const [header, ...body] = output.split('\n');
+  const info = /^(phraseslices_score(?:\.original)?\.txt) (?:version (\d+)|reference), lines (\d+)-(\d+)\/(\d+); nextLine (\d+|EOF)$/.exec(header);
   if (!info) return;
-  const [, version, from, to, total, next] = info;
+  const [, filename, version, from, to, total, next] = info;
+  const clocks = body.find(line => line.startsWith('Writable slices '));
   const slices = json(clocks?.replace(/^Writable slices \(start tick, end tick, header line, phrase\): /, ''));
-  const anchors = json(prediction?.replace(/^Prediction: /, ''));
   const lines = body.flatMap(line => {
     const match = /^(\d+)([ *]) \| (.*)$/.exec(line);
     return match ? [{ number: match[1], writable: match[2] === '*', source: match[3] }] : [];
   });
-  return { version, from, to, total, next, lines, slices: Array.isArray(slices) ? slices.length : 0,
-    anchors: Array.isArray(anchors) ? anchors.length : 0, truncated: output.endsWith('… (truncated)') };
+  return { filename, version, from, to, total, next, lines, slices: Array.isArray(slices) ? slices.length : 0,
+    truncated: output.endsWith('… (truncated)') };
 }
 
 function parseRejection(output?: string) {
@@ -52,10 +53,11 @@ export function scoreToolView(name: string, args: string, output?: string, faile
   const params = object(json(args));
   if (name === 'read') {
     const start = integer(params?.startLine);
-    const request = start ? `Read from line ${start}` : 'Read the painted passage';
+    const file = params?.filename === ORIGINAL_SCORE_FILE ? 'reference' : 'draft';
+    const request = start ? `Read ${file} from line ${start}` : `Read the painted passage · ${file}`;
     const excerpt = parseRead(output);
     return { kind: 'read' as const, request, excerpt, args, output, failed,
-      summary: excerpt ? `Lines ${excerpt.from}–${excerpt.to} · draft v${excerpt.version}` : failed ? 'Could not read the score' : request };
+      summary: excerpt ? `Lines ${excerpt.from}–${excerpt.to} · ${excerpt.version ? `draft v${excerpt.version}` : 'original reference'}` : failed ? 'Could not read the score' : request };
   }
   const version = integer(params?.expectedVersion);
   const request = version === undefined ? 'Validate the draft' : `Validate draft v${version}`;
@@ -68,6 +70,16 @@ export function scoreToolView(name: string, args: string, output?: string, faile
 
 // Keep reference notes readable in the excerpt; the raw score lines are still below it.
 function scoreLine(source: string) {
+  if (source.startsWith(MOOD_PREFIX)) {
+    try {
+      const { startTick, endTick, keyframes } = parseMoodLine(source);
+      return [`@mood · ${paintTime(startTick)}–${paintTime(endTick)}`, ...keyframes.map(frame =>
+        `${paintTime(Math.round(frame.time_seconds * TICKS_PER_SECOND))} · V ${frame.valence}  A ${frame.arousal}  T ${frame.tension}`)].join('\n');
+    } catch {
+      const data = object(json(source.slice(MOOD_PREFIX.length)));
+      return Array.isArray(data?.anchors) && !data.anchors.length ? '@mood · awaiting anchors' : source;
+    }
+  }
   const entry = /^\s*(?:;\s*#\s*)?@(frame|trajectory)\s+(.*)$/.exec(source);
   if (!entry) return source;
   const data = object(json(entry[2]));
@@ -84,9 +96,9 @@ export const ScoreToolPreview = memo(function ScoreToolPreview({ view }: { view:
   const rejection = view.kind === 'complete' ? view.rejection : undefined;
   return <>
     {excerpt ? <div className="agent-patch agent-score-excerpt">
-      <header><code>phraseslices_score.txt</code><span>Draft v{excerpt.version}</span></header>
+      <header><code>{excerpt.filename}</code><span>{excerpt.version ? `Draft v${excerpt.version}` : 'Read-only reference'}</span></header>
       <div className="agent-score-meta">
-        <span>Lines {excerpt.from}–{excerpt.to} of {excerpt.total}</span><b>* Editable</b>
+        <span>Lines {excerpt.from}–{excerpt.to} of {excerpt.total}{excerpt.lines.some(line => +line.number > +excerpt.to) ? ' + mood records' : ''}</span>{excerpt.version && <b>* Editable</b>}
       </div>
       {excerpt.lines.map(line => <div key={line.number}
         className={`agent-score-line${line.writable ? ' writable' : ''}${/^\s*(?:phrase|slice)\s/.test(line.source) ? ' heading' : ''}`}>
@@ -94,7 +106,7 @@ export const ScoreToolPreview = memo(function ScoreToolPreview({ view }: { view:
       </div>)}
       <div className="agent-score-meta">
         <span>{excerpt.truncated ? 'Preview truncated' : excerpt.next === 'EOF' ? 'End of score' : `Next line: ${excerpt.next}`}</span>
-        <span>{excerpt.slices} writable {excerpt.slices === 1 ? 'slice' : 'slices'}{excerpt.anchors ? ` · ${excerpt.anchors} mood ${excerpt.anchors === 1 ? 'anchor' : 'anchors'}` : ''}</span>
+        {excerpt.version && <span>{excerpt.slices} writable {excerpt.slices === 1 ? 'slice' : 'slices'}</span>}
       </div>
     </div> : view.kind === 'read' ? <>
       <div className="agent-score-status"><b>{view.summary}</b><p>{view.output ?? 'The score excerpt will appear here.'}</p></div>

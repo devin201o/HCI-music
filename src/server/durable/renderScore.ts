@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, open, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import type { TakeFiles } from '../reviseJobs';
+import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { scoreHash, type Job } from './scoreTools';
 import { compilePhraseSlice } from './vendor/phraseslice/phrase-slice';
 
@@ -11,7 +11,7 @@ const exec = promisify(execFile);
 export const wavRenderer = (script: string, root: string): RenderWav => async (midi, wav, signal) => {
   await exec(process.execPath, [script, midi, wav], { cwd: root, signal, timeout: 90_000 });
 };
-const files = (directory: string): TakeFiles => ({ directory, midi: join(directory, 'score.mid'), wav: join(directory, 'score.wav') });
+const files = (directory: string) => ({ directory, midi: join(directory, 'score.mid'), wav: join(directory, 'score.wav'), score: join(directory, SCORE_FILE) });
 export const renderedTake = (path: string, sessionId: string, revision: string) => files(join(path, sessionId, revision));
 
 async function checkWav(wav: string) {
@@ -29,13 +29,15 @@ async function checkWav(wav: string) {
 export async function renderScore(path: string, job: Readonly<Job>, parent: string, render: RenderWav, signal: AbortSignal) {
   const { intent, sealed } = job;
   if (!sealed || sealed.version !== job.version || sealed.hash !== scoreHash(job.text)) throw new Error('Sealed score hash mismatch.');
+  const mood = parseScoreMood(job.text);
   const done = renderedTake(path, intent.sessionId, intent.requestId);
   const manifest = JSON.stringify({ hash: sealed.hash, version: sealed.version });
   try {
     if (await readFile(join(done.directory!, 'seal.json'), 'utf8') === manifest) {
       await checkWav(done.wav);
       await readFile(done.midi);
-      return { reused: true };
+      if (scoreHash(await readFile(done.score, 'utf8')) !== sealed.hash) throw new Error('Rendered score text does not match its seal.');
+      return { reused: true, mood };
     }
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
@@ -55,9 +57,10 @@ export async function renderScore(path: string, job: Readonly<Job>, parent: stri
     await render(work.midi, work.wav, signal);
     signal.throwIfAborted();
     await checkWav(work.wav);
+    await writeFile(work.score, job.text);
     await writeFile(join(directory, 'seal.json'), manifest);
     signal.throwIfAborted();
     await rename(directory, done.directory!);
-    return { reused: false };
+    return { reused: false, mood };
   } finally { await rm(directory, { recursive: true, force: true }); }
 }

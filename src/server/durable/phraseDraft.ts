@@ -1,9 +1,9 @@
-import { SCORE_END_TICK, TICKS_PER_SECOND, type Paint, type RevisionMoodSpan } from '../../model/revise';
+import { SCORE_END_TICK, TICKS_PER_SECOND, type Paint } from '../../model/revise';
+import { formatMoodLine, MOOD_PREFIX, moodLines, parseScoreMood } from '../../model/scoreMood';
 import { parseCompactLine, readMidi } from './vendor/phraseslice/midi';
 import { compilePhraseSlice, lintPhraseSlice, parsePhraseSlice, type PhraseSlice } from './vendor/phraseslice/phrase-slice';
 
 type Interval = Pick<Paint, 'startTick' | 'endTick'>;
-export type Prediction = { tick: number; v: number; a: number; t: number };
 export type Replacement = { oldText: string; newText: string };
 
 export class DraftEditError extends Error {}
@@ -76,6 +76,7 @@ function soundEvents(midi: Uint8Array) {
 
 export function validateSeed(source: string, midi: Uint8Array) {
   const score = parsePhraseSlice(source);
+  if (parseScoreMood(source).spans.length) throw new Error('The original PhraseSlice score must not contain paint spans.');
   if (score.tempo * score.ppq / 60 !== TICKS_PER_SECOND || score.phrases.at(-1)?.slices.at(-1)?.endTick !== SCORE_END_TICK) {
     throw new Error('PhraseSlice baseline has a different clock.');
   }
@@ -84,19 +85,27 @@ export function validateSeed(source: string, midi: Uint8Array) {
   }
 }
 
+/** Reserve one editable text line. Prior spans stay byte-for-byte unchanged, including on overlap. */
+export function openDraft(parent: string, interval: Interval) {
+  const text = splitAtPaintEdges(parent, interval);
+  return `${text}${text.endsWith('\n') ? '' : '\n'}${formatMoodLine(interval)}\n`;
+}
+
 export function draftLayout(source: string, interval: Interval) {
   const score = parsePhraseSlice(source);
   const parts = new Set<number>();
   const clocks: { line: number; startTick: number; endTick: number; phrase: string }[] = [];
+  let firstOverlapping: number | undefined;
   for (const phrase of score.phrases) for (const slice of phrase.slices) {
+    if (slice.startTick! < interval.endTick && interval.startTick < slice.endTick!) firstOverlapping ??= slice.line;
     if (!writable(slice, interval)) continue;
     clocks.push({ line: slice.line, startTick: slice.startTick!, endTick: slice.endTick!, phrase: phrase.name });
     slice.parts.forEach(p => parts.add(p.line));
   }
-  return { parts, clocks, excerptStart: Math.max(1, (clocks[0]?.line ?? 1) - 12) };
+  return { parts, clocks, moodLine: moodLines(source).at(-1)?.line, excerptStart: Math.max(1, (firstOverlapping ?? 1) - 12) };
 }
 
-export function applyReplacements(source: string, replacements: readonly Replacement[], allowedLines: ReadonlySet<number>) {
+export function applyReplacements(source: string, replacements: readonly Replacement[], allowedLines: ReadonlySet<number>, moodLine?: number) {
   const matches = replacements.map(({ oldText, newText }, i) => {
     const at = oldText && source.indexOf(oldText);
     if (typeof at !== 'number' || at < 0 || source.indexOf(oldText, at + 1) !== -1) {
@@ -113,34 +122,43 @@ export function applyReplacements(source: string, replacements: readonly Replace
   after += source.slice(previousEnd);
   if (after.length > 256_000 || /[\x00-\x08\x0b-\x1f\x7f]/.test(after)) throw new DraftEditError('Draft contains control characters or exceeds its size limit.');
   const original = source.split('\n'), edited = after.split('\n');
-  if (original.length !== edited.length) throw new DraftEditError('Do not add or remove lines; edit existing part bodies only.');
+  if (original.length !== edited.length) throw new DraftEditError('Do not add or remove lines; replace the marked lines in place.');
   for (const [i, line] of original.entries()) {
     if (line === edited[i]) continue;
+    if (i + 1 === moodLine) {
+      if (!edited[i].startsWith(MOOD_PREFIX) || edited[i].length > 8192) {
+        throw new DraftEditError(`Line ${i + 1}: keep the @mood prefix and fit the record on this line.`);
+      }
+      continue;
+    }
     if (!allowedLines.has(i + 1) || !edited[i].startsWith(prefix(line))) {
-      throw new DraftEditError(`Line ${i + 1}: only the marked instrument bodies are writable; keep labels, clocks, and references unchanged.`);
+      throw new DraftEditError(`Line ${i + 1}: only the marked instrument bodies and current @mood line are writable; keep labels, clocks, and references unchanged.`);
     }
     if (edited[i].length > 4096) throw new DraftEditError(`Line ${i + 1}: part body is too long.`);
   }
   return after;
 }
 
-export function checkDraft(text: string, parent: string, intent: Interval, prediction: readonly Prediction[], clocks: readonly { startTick: number }[]) {
-  const issues = [...lintPhraseSlice(text, { parent, interval: intent, requireChange: true })];
-  const moodErrors: { code: 'prediction'; message: string }[] = [];
-  const validStarts = new Set(clocks.map(c => c.startTick));
-  if (prediction[0]?.tick !== intent.startTick) moodErrors.push({ code: 'prediction', message: `Prediction needs an anchor at start tick ${intent.startTick}.` });
-  for (const [i, p] of prediction.entries()) {
-    if (!validStarts.has(p.tick) || p.tick >= intent.endTick || (i && p.tick <= prediction[i - 1].tick)) {
-      moodErrors.push({ code: 'prediction', message: `Prediction ${i + 1}: tick ${p.tick} must be a unique ascending slice start within the paint.` });
-    }
-    if (![p.v, p.a, p.t].every(Number.isFinite) || Math.abs(p.v) > 1 || Math.abs(p.a) > 1 || p.t < 0 || p.t > 1) {
-      moodErrors.push({ code: 'prediction', message: `Prediction ${i + 1}: V/A must be finite in [-1,1] and T in [0,1].` });
-    }
+export function checkDraft(text: string, parent: string, intent: Interval, clocks: readonly { startTick: number }[]) {
+  const issues = lintPhraseSlice(text, { parent, interval: intent, requireChange: true });
+  const before = moodLines(parent), after = moodLines(text);
+  const current = after.at(-1);
+  let message: string | undefined;
+  // The base @frame records are protected by the music lint. Unchanged inherited spans plus
+  // exactly one last span with the paint's bounds prove the effective mood outside is unchanged.
+  if (!current || after.length !== before.length + 1 || before.some(({ raw }, i) => raw !== after[i].raw)) {
+    message = 'Keep the inherited @mood records unchanged and fill exactly one new record.';
+  } else {
+    try {
+      const span = parseScoreMood(text).spans.at(-1)!;
+      if (span.startTick !== intent.startTick || span.endTick !== intent.endTick) {
+        message = `The current @mood must keep the paint bounds [${intent.startTick}, ${intent.endTick}).`;
+      } else {
+        const validStarts = new Set(clocks.map(c => c.startTick));
+        const invalid = span.keyframes.find(frame => !validStarts.has(Math.round(frame.time_seconds * TICKS_PER_SECOND)));
+        if (invalid) message = `@mood anchor at tick ${Math.round(invalid.time_seconds * TICKS_PER_SECOND)} is not a writable slice start.`;
+      }
+    } catch (error) { message = error instanceof Error ? error.message : String(error); }
   }
-  return [...issues, ...moodErrors];
-}
-
-export function predictionSpan(intent: Interval, points: readonly Prediction[]): RevisionMoodSpan {
-  return { source: 'predicted', startTick: intent.startTick, endTick: intent.endTick,
-    keyframes: points.map(p => ({ time_seconds: p.tick / TICKS_PER_SECOND, valence: p.v, arousal: p.a, tension: p.t })) };
+  return message ? [...issues, { code: 'mood' as const, line: current?.line, message }] : issues;
 }

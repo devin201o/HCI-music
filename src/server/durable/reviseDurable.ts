@@ -6,11 +6,12 @@ import { openNodeSqliteStorage } from '@earendil-works/pi-durable/storage/sqlite
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../../model/revise';
+import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ReviseHttpError } from '../reviseJobs';
 import type { LlmEnv } from '../structuredLlm';
-import { predictionSpan, splitAtPaintEdges } from './phraseDraft';
+import { openDraft } from './phraseDraft';
 import { renderScore, renderedTake, type RenderWav } from './renderScore';
-import { Ledger, ScoreJob, SCORE_INSTRUCTIONS, scoreExtension, SessionState, type Job } from './scoreTools';
+import { Ledger, ScoreJob, SCORE_INSTRUCTIONS, scoreExtension, scoreHash, SessionState, type Job } from './scoreTools';
 import { streamConversation, type SendTranscript } from './transcript';
 
 const MAX_TURNS = 14;
@@ -46,11 +47,11 @@ export function gatewayModels({ key, model: id, baseUrl }: LlmEnv) {
 }
 
 function toStatus(job: Readonly<Job>): EditStatus {
-  const { phase, intent, prediction, error } = job;
+  const { phase, intent, text, error } = job;
   if (phase === 'failed') return { phase, error };
   if (phase !== 'ready') return { phase };
   const { sessionId, requestId } = intent;
-  return { phase, revision: requestId, audioUrl: `${REVISE_API}/takes/${sessionId}/${requestId}.wav`, assessment: predictionSpan(intent, prediction) };
+  return { phase, revision: requestId, audioUrl: `${REVISE_API}/takes/${sessionId}/${requestId}.wav`, mood: parseScoreMood(text) };
 }
 
 /** SQL owns all revision state. The process owns only waiters and interruptible render workers. */
@@ -68,7 +69,14 @@ export class DurableReviseJobs {
     }, ctx);
     const service = new DurableReviseJobs(harness, options, extension);
     try {
-      await harness.commit(async tx => { await tx.doc(Ledger); }, ctx);
+      const originalHash = scoreHash(options.seed);
+      await harness.commit(async tx => {
+        const ledger = await tx.doc(Ledger);
+        if (ledger.originalHash && ledger.originalHash !== originalHash) {
+          throw new Error('The original score has changed. Use a fresh Durable Revise directory for a different baseline.');
+        }
+        ledger.originalHash ??= originalHash;
+      }, ctx);
       harness.resume();
       await service.recover();
       return service;
@@ -164,10 +172,10 @@ export class DurableReviseJobs {
       if (session?.active || this.workers.has(sessionId)) throw busy();
       const parent = baseRevision === BASE_REVISION ? undefined : await this.job(convo.id, baseRevision);
       if (baseRevision !== BASE_REVISION && parent?.phase !== 'ready') throw missingParent();
-      const text = splitAtPaintEdges(parent?.text ?? this.options.seed, intent);
+      const text = openDraft(parent?.text ?? this.options.seed, intent);
       const now = Date.now();
       const job: Job = { intent, text, version: 1, createdAt: now, deadline: now + (this.options.editMs ?? EDIT_MS),
-        prediction: [], phase: 'revising', receipts: {}, sealed: null, lintFailures: 0, error: '' };
+        phase: 'revising', receipts: {}, sealed: null, lintFailures: 0, error: '' };
       if (this.workers.size + this.admitting >= 2) throw new ReviseHttpError(429, 'The revision service is busy. Try again in a moment.');
       this.admitting++;
       return convo.commit(async tx => {
@@ -176,11 +184,10 @@ export class DurableReviseJobs {
         if (state.active) throw busy();
         if (state.requests.length >= 32) throw new ReviseHttpError(429, 'This session reached its edit limit. Load the video again to start fresh.');
         if (parent && (await tx.doc(ScoreJob, convo.id, baseRevision, parent)).phase !== 'ready') throw missingParent();
-        const hint = parent ? ` The parent take's latest predicted anchors are ${JSON.stringify(parent.prediction)} (only within that prior paint).` : '';
         const direction = intent.prompt ? `\nSupplemental musical direction for this paint only (subject to the mood target, writable range and score rules): ${JSON.stringify(intent.prompt)}`
           : '\nNo supplemental direction attached.';
         await convo.admit(tx, { type: 'input', requestId, whenBusy: 'reject', content:
-          `New paint goal ${requestId}, selected parent ${baseRevision}. Writable ticks [${intent.startTick}, ${intent.endTick}); target V/A/T ${JSON.stringify(intent.target)}.${hint}\nRead the current draft with startLine=0. Edit just this passage and set predicted anchors. Validate and seal with goal_complete. Directions from previous paints do not carry over.${direction}` });
+          `New paint goal ${requestId}, selected parent ${baseRevision}. Writable ticks [${intent.startTick}, ${intent.endTick}); target V/A/T ${JSON.stringify(intent.target)}.\nRead ${SCORE_FILE} with startLine=0. Edit just this passage and fill its marked @mood line with predicted anchors. Validate and seal with goal_complete. Directions from previous paints do not carry over.${direction}` });
         await tx.doc(ScoreJob, convo.id, requestId, job);
         state.active = requestId;
         state.parent = baseRevision; // Browser selection, including an Undo branch, is named by this paint intent.
@@ -326,7 +333,7 @@ export class DurableReviseJobs {
       enteredRender = true;
       const parent = baseRevision === BASE_REVISION ? undefined : await this.job(convo.id, baseRevision);
       if (baseRevision !== BASE_REVISION && parent?.phase !== 'ready') throw missingParent();
-      const { reused } = await renderScore(this.takes, job, parent?.text ?? this.options.seed, this.options.render, signal);
+      const { reused, mood } = await renderScore(this.takes, job, parent?.text ?? this.options.seed, this.options.render, signal);
       const toolRounds = await this.toolRounds(convo);
       const published = await convo.commit(async tx => {
         const state = await tx.doc(SessionState, convo.id);
@@ -343,7 +350,7 @@ export class DurableReviseJobs {
         if (!signal.aborted) await this.fail(convo, job, 'The selected parent is no longer available.', false);
       }
       if (published) log('durable.ready', { reused, seal: job.sealed, lintFailures: job.lintFailures, toolRounds,
-        elapsedMs: Date.now() - job.createdAt, assessment: predictionSpan(job.intent, job.prediction) });
+        elapsedMs: Date.now() - job.createdAt, assessment: mood.spans.at(-1) });
     } catch (err) {
       if (signal.aborted) {
         if (!this.shutdown.signal.aborted) await rm(renderedTake(this.takes, sessionId, requestId).directory!, { recursive: true, force: true });

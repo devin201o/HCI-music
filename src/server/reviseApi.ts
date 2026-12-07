@@ -283,7 +283,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
         ]);
         const [{ text: seed }, midi] = await Promise.all([baselineScore(), readFile(baselineFiles.midi)]);
         validateSeed(seed, midi);
-        return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable'), seed, ...gatewayModels(llm),
+        return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable-v2'), seed, ...gatewayModels(llm),
           render: wavRenderer(renderer, root), log: (event, data) => audit.record(event, data) });
       };
       const opened = openJobs().catch(err => {

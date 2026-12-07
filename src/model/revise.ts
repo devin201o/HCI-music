@@ -1,6 +1,6 @@
 import type { MoodPoint } from '../config/moodSpace';
 import { clamp } from './types';
-import type { MoodFrame } from './trajectory';
+import type { MoodFrame, MoodTrajectory } from './trajectory';
 
 export const REVISE_API = '/api/revise';
 export const TICKS_PER_SECOND = 960; // 120 BPM at 480 PPQ
@@ -29,7 +29,11 @@ export interface RevisionMoodSpan {
   keyframes: MoodFrame[];
   limitations?: string[];
 }
-export interface ReadyTake { phase: 'ready'; revision: string; audioUrl: string; assessment: RevisionMoodSpan }
+/** Complete, derived mood data from a sealed score. Spans are in paint order. */
+export interface ScoreMood { base: MoodTrajectory; spans: RevisionMoodSpan[] }
+export type ReadyTake = { phase: 'ready'; revision: string; audioUrl: string } & (
+  { mood: ScoreMood; assessment?: never } | { mood?: never; assessment: RevisionMoodSpan }
+);
 export class AnalysisRetryError extends Error {}
 export type EditStatus =
   | { phase: 'revising' | 'rendering' | 'analyzing' }

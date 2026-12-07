@@ -36,7 +36,8 @@ function PaintEditor({ session, referenceEnd, paintEnabled, pickingMood, setPick
   const [showReference, setShowReference] = useState(false);
   const [metadata, setMetadata] = useState<{ video: string; seconds: number }>();
   const video = useStore((s) => s.video?.url ?? '');
-  const trajectory = useStore(s => s.history.present.moodTrajectory);
+  const reference = useStore(s => s.history.present.moodTrajectory);
+  const trajectory = showReference ? reference : view.moodBase ?? reference;
   const lastVideo = useRef(video);
   const limit = video && metadata?.video === video ? Math.min(metadata.seconds, referenceEnd, SCORE_END_TICK / TICKS_PER_SECOND) : 0;
 
@@ -142,7 +143,7 @@ function PaintEditor({ session, referenceEnd, paintEnabled, pickingMood, setPick
           <button type="button" disabled={!canReset} onClick={resetToBaseline}>Reset to baseline</button>
         </div>
       </section>
-      <Timeline readOnly trajectoryView={{ ...trajectoryView,
+      <Timeline readOnly trajectory={trajectory} trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
         trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, enabled: paintEnabled, view, limit, target, prompt, draft,
           onDraft: setDraft, onSubmit: (paint, strokeId) => void session.submit(paint, { strokeId }) }} />

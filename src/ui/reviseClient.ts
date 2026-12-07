@@ -54,8 +54,9 @@ export async function requestRevision(intent: EditRequest, signal: AbortSignal, 
   if (result.revision !== intent.requestId || result.audioUrl !== `${REVISE_API}/takes/${intent.sessionId}/${intent.requestId}.wav`) {
     throw new Error('The revision response did not match this paint stroke.');
   }
-  if (result.assessment?.startTick !== intent.startTick || result.assessment.endTick !== intent.endTick
-    || !result.assessment.keyframes?.length) throw new Error('This take did not include a mood trajectory.');
+  const latest = result.mood ? result.mood.spans?.at(-1) : result.assessment;
+  if (latest?.startTick !== intent.startTick || latest.endTick !== intent.endTick || !latest.keyframes?.length
+    || (result.mood && !result.mood.base?.keyframes?.length)) throw new Error('This take did not include a mood trajectory.');
   return result;
 }
 

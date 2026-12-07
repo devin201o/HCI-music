@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { applyReplacements, checkDraft, draftLayout, splitAtPaintEdges, validateSeed } from './phraseDraft';
+import { formatMoodLine, parseScoreMood } from '../../model/scoreMood';
+import { applyReplacements, checkDraft, draftLayout, openDraft, splitAtPaintEdges, validateSeed } from './phraseDraft';
 import { compilePhraseSlice, lintPhraseSlice, parsePhraseSlice } from './vendor/phraseslice/phrase-slice';
 
 const seed = readFileSync('scripts/revise/fixtures/phraseslices_score.txt', 'utf8');
 const range = { startTick: 205560, endTick: 216720 };
-const draft = splitAtPaintEdges(seed, range);
-const { parts, clocks } = draftLayout(draft, range);
-const prediction = [{ tick: range.startTick, v: 0.63, a: -0.43, t: 0.92 }];
+const draft = openDraft(seed, range);
+const { parts, clocks, moodLine } = draftLayout(draft, range);
+const anchors = [{ tick: range.startTick, v: 0.63, a: -0.43, t: 0.92 }];
+const filled = formatMoodLine(range, anchors);
 const originalPart = draft.split('\n')[[...parts][0] - 1];
 const change = (newText: string) => applyReplacements(draft, [{ oldText: originalPart, newText }], parts);
 const valid = '    Clarinet: r e F#5 h v57 A5 q v54 r s';
@@ -34,11 +36,14 @@ describe('PhraseSlice draft contract', () => {
     expect(() => applyReplacements(draft, [{ oldText: originalPart, newText: valid }, { oldText: originalPart.slice(1), newText: valid }], parts)).toThrow('overlap');
     expect(() => applyReplacements(draft, [{ oldText: 'slice 214.125s..216s', newText: 'slice 214.125s..217s' }], parts)).toThrow('only the marked');
     expect(() => change(`${valid}\n    Drums: r q`)).toThrow('add or remove lines');
-    expect(checkDraft(change(valid), seed, range, prediction, clocks)).toEqual([]);
+    expect(() => applyReplacements(draft, [{ oldText: formatMoodLine(range), newText: filled }], parts)).toThrow('only the marked');
+    const edited = applyReplacements(draft, [{ oldText: originalPart, newText: valid },
+      { oldText: formatMoodLine(range), newText: filled }], parts, moodLine);
+    expect(checkDraft(edited, seed, range, clocks)).toEqual([]);
   });
 
   it('reports exact track lengths, ties, clock, setup, reference, protected events and mood failures', () => {
-    expect(checkDraft(change(`${valid} r q`), seed, range, prediction, clocks)).toContainEqual(expect.objectContaining({
+    expect(checkDraft(change(`${valid} r q`).replace(formatMoodLine(range), filled), seed, range, clocks)).toContainEqual(expect.objectContaining({
       code: 'part-duration', instrument: 'Clarinet', expectedTicks: 1800, actualTicks: 2280,
       slice: expect.objectContaining({ startTick: 205560, endTick: 207360 }),
     }));
@@ -52,10 +57,27 @@ describe('PhraseSlice draft contract', () => {
     expect(lintCodes(edited.replace('E4 e F#4 e', 'D4 e F#4 e'))).toContain('protected-note-removed');
     expect(lintCodes(edited.replace('Brass: (D#4 F#4 A#4) s v120', 'Brass: (D4 F#4 A#4) s v120'))).toContain('protected-note-removed');
     expect(lintCodes(draft)).toContain('no-sounding-change');
-    for (const invalid of [[], [{ ...prediction[0], v: Infinity }], [{ ...prediction[0], t: 1.01 }],
-      [...prediction, prediction[0]], [...prediction, { ...prediction[0], tick: range.endTick }],
-      [...prediction, { ...prediction[0], tick: range.startTick + 120 }]]) {
-      expect(checkDraft(edited, seed, range, invalid, clocks).map(d => d.code)).toContain('prediction');
+    for (const invalid of [[], [{ ...anchors[0], v: Infinity }], [{ ...anchors[0], t: 1.01 }],
+      [...anchors, anchors[0]], [...anchors, { ...anchors[0], tick: range.endTick }],
+      [...anchors, { ...anchors[0], tick: range.startTick + 120 }]]) {
+      expect(checkDraft(edited.replace(formatMoodLine(range), formatMoodLine(range, invalid)), seed, range, clocks))
+        .toContainEqual(expect.objectContaining({ code: 'mood', line: moodLine }));
     }
+    expect(checkDraft(edited.replace(formatMoodLine(range), formatMoodLine({ ...range, endTick: range.endTick + 120 }, anchors)), seed, range, clocks))
+      .toContainEqual(expect.objectContaining({ code: 'mood', message: expect.stringContaining('keep the paint bounds') }));
+    expect(() => parseScoreMood(edited)).toThrow('needs 1–96 anchors');
+  });
+
+  it('rejects rewriting inherited mood, even when the inherited span overlaps the paint', () => {
+    const parent = change(valid).replace(formatMoodLine(range), filled);
+    const next = openDraft(parent, range);
+    const layout = draftLayout(next, range);
+    const mood = formatMoodLine(range, [{ ...anchors[0], t: 0.3 }]);
+    const edited = next.replace(valid, valid.replace('v57', 'v58')).replace(formatMoodLine(range), mood);
+    expect(checkDraft(edited, parent, range, layout.clocks)).toEqual([]);
+    expect(() => applyReplacements(next, [{ oldText: filled, newText: mood }], layout.parts, layout.moodLine)).toThrow('only the marked');
+    expect(checkDraft(edited.replace(filled, mood), parent, range, layout.clocks)).toContainEqual(expect.objectContaining({
+      code: 'mood', message: expect.stringContaining('inherited'),
+    }));
   });
 });

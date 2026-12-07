@@ -55,6 +55,23 @@ describe('Revise session', () => {
     expect(ports.request).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the full mood supplied by each sealed take and restores it on undo', async () => {
+    const { session, ports, prepared } = setup();
+    prepared.resolve('take-A');
+    const base = { duration_seconds: 407, keyframes: assessment.keyframes };
+    const next = { ...assessment, startTick: paint.endTick, endTick: paint.endTick + 120,
+      keyframes: [{ ...assessment.keyframes[0], time_seconds: paint.endTick / 960, tension: 0.73 }] };
+    ports.request.mockResolvedValueOnce({ phase: 'ready', revision: 'fixture', audioUrl: 'take-A', mood: { base, spans: [assessment] } });
+    await session.submit(paint);
+    ports.prepare.mockResolvedValue('take-B');
+    ports.request.mockResolvedValueOnce({ phase: 'ready', revision: 'fixture', audioUrl: 'take-B', mood: { base, spans: [assessment, next] } });
+    await session.submit({ ...paint, startTick: next.startTick, endTick: next.endTick });
+    expect(session.getSnapshot()).toMatchObject({ moodBase: base, assessments: [assessment, next] });
+    session.step(-1);
+    expect(session.getSnapshot()).toMatchObject({ moodBase: base, assessments: [assessment] });
+    expect(ports.select).toHaveBeenLastCalledWith('take-A');
+  });
+
   it('does not apply a late take after cancel, even during audio preparation', async () => {
     const { session, ports, proposal, prepared } = setup();
     const editing = session.submit(paint);

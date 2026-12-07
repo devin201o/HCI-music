@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto';
 import type { Context } from '@earendil-works/chord/context';
 import { defineDoc, defineDocFamily, defineExtension, defineTask, defineTool, GenerationTask, hook, hookTask,
   type AfterToolsDecision, type ConversationId, type DocumentReader } from '@earendil-works/pi-durable';
-import { arr, int, nullable, num, obj, str } from '@earendil-works/pi-schema';
+import { arr, int, obj, oneOf, str } from '@earendil-works/pi-schema';
 import { BASE_REVISION, type EditRequest } from '../../model/revise';
-import { applyReplacements, checkDraft, DraftEditError, draftLayout, type Prediction } from './phraseDraft';
+import { moodLines, ORIGINAL_SCORE_FILE, parseMoodLine, SCORE_FILE } from '../../model/scoreMood';
+import { applyReplacements, checkDraft, DraftEditError, draftLayout } from './phraseDraft';
 
 export const scoreHash = (text: string) => createHash('sha256').update(text).digest('hex');
 type Intent = Omit<EditRequest, 'target'> & { target: { v: number; a: number; t: number } };
@@ -16,13 +17,12 @@ export type Job = {
   deadline: number;
   text: string;
   version: number;
-  prediction: Prediction[];
   sealed: { hash: string; version: number; at: number } | null;
   receipts: Record<string, Reply>;
   lintFailures: number;
   error: string;
 };
-export const Ledger = defineDoc<{ sessions: Record<string, ConversationId | null> }>({
+export const Ledger = defineDoc<{ sessions: Record<string, ConversationId | null>; originalHash?: string }>({
   kind: 'arc.revise.sessions', version: 1, scope: 'session', initial: () => ({ sessions: {} }), checkpointWhen: () => true,
 });
 export const SessionState = defineDoc<{
@@ -48,7 +48,8 @@ const nowActive = async (api: DocumentReader, cid: ConversationId, ctx: Context)
   return api.snapshot(ScoreJob, cid, session.active, ctx);
 };
 
-export const SCORE_INSTRUCTIONS = `You revise a private PhraseSlice score for each paint stroke. The selected parent score is authoritative, not earlier messages. Always read the current draft before editing. Read only the current passage and nearby cues. Read output labels * mark writable instrument lines; omit line numbers and markers from replacement text. Keep track labels, slice clocks, and original reference cues unchanged. Make concise musical edits that serve the target while honoring the phrase gesture and cue timing. Valence is expressed positivity, arousal is energy, and tension is unsettledness; the axes are independent. Don't copy the original mood or merely restate the target: predict V/A/T for the score you actually write.
+export const SCORE_INSTRUCTIONS = `You revise a private PhraseSlice score for each paint stroke. The selected parent score is authoritative, not earlier messages. Always read ${SCORE_FILE} before editing. ${ORIGINAL_SCORE_FILE} is the read-only original, available when you need to compare. Read only the current passage and nearby cues. A * marks writable instrument bodies and the current @mood line; omit line numbers and markers from replacement text. Keep track labels, slice clocks, original cues, and inherited @mood records unchanged.
+Make concise musical edits that serve the target while honoring the phrase gesture and cue timing. Valence is expressed positivity, arousal is energy, and tension is unsettledness; the axes are independent. Predict V/A/T for the score you actually write rather than copying the original mood or the target. Put the prediction into the marked ;# @mood line: keep startTick and endTick, fill anchors with ordered {"tick":...,"v":...,"a":...,"t":...} objects. Start at the paint start and use only writable slice starts. V/A are in [-1,1], T in [0,1]. @frame records are the base curve and original cues; later @mood lines override earlier ones only within their half-open bounds. Read the actual mood lines in the draft to see inherited predictions.
 Each instrument line fills its exact slice. Tempo 120, PPQ 480. w=1920, h=960, q=480, e=240, s=120, t=60 ticks; dotted durations multiply by 1.5. A positive integer followed by ticks (e.g. 180ticks) is an exact duration. Tokens: E4 q v84, (C4 E4 G4) h v90, r e. A trailing ~ on a sounding duration sustains shared pitches into the next adjacent token, keeping original attack velocity. In a tie keep the same pitches or the intended shared tones; no extra attacks. Notes crossing either paint edge must keep their original attack and release, pitch and velocity. Notes attacking at the exclusive end are outside. Change at least one sounding note wholly within the paint. Prefer manageable exact edits to regenerating the passage. An edit with lint errors is saved privately; use the diagnostics to repair only what is wrong. After editing, call goal_complete with the current version to validate and freeze it. Prose alone never completes the goal.`;
 
 const EndRound = defineTask<null, { phase: 'end' }, AfterToolsDecision>({
@@ -65,44 +66,67 @@ export function scoreExtension(seed: string) {
     return parent.text;
   };
   const read = defineTool({
-    name: 'read', description: 'Read the virtual phraseslices_score.txt for this goal. startLine=0 starts just before the paint. Use the returned nextLine to continue. Only * lines can be edited.',
-    parameters: obj({ startLine: int({ minimum: 0 }) }), executionMode: 'sequential', replay: 'safe',
-    execute: async ({ startLine }, api, ctx) => {
+    name: 'read', description: `Read ${SCORE_FILE} (current draft) or ${ORIGINAL_SCORE_FILE} (immutable baseline). Name a file explicitly. startLine=0 starts just before the paint and includes the relevant @mood lines from the same draft. Use nextLine to continue. Only * lines can be edited.`,
+    parameters: obj({ filename: oneOf([SCORE_FILE, ORIGINAL_SCORE_FILE]), startLine: int({ minimum: 0 }) }), executionMode: 'sequential', replay: 'safe',
+    execute: async ({ filename, startLine }, api, ctx) => {
       const job = await nowActive(api, api.conversationId, ctx);
       if (!job || job.phase !== 'revising' || api.now() >= job.deadline) return inactive();
-      const { parts, clocks, excerptStart } = draftLayout(job.text, job.intent);
-      const lines = job.text.split('\n');
+      const original = filename === ORIGINAL_SCORE_FILE;
+      const source = original ? seed : job.text;
+      const { parts, clocks, moodLine, excerptStart } = draftLayout(source, job.intent);
+      const lines = source.split('\n');
       const from = startLine || excerptStart;
       if (from > lines.length) return reject(`Start line is past EOF (${lines.length} lines).`);
-      const shown: string[] = [];
+      const numbered = (line: number, raw: string) => `${line}${!original && (parts.has(line) || line === moodLine) ? '*' : ' '} | ${raw}`;
+      const mood: string[] = [];
+      const included = new Set<number>();
       let size = 0, line = from;
+      if (!original && !startLine) {
+        // Repeat actual lines from the end of this same file, in file order; reserve space for notes.
+        for (const entry of moodLines(source).reverse()) {
+          if (entry.line !== moodLine) {
+            const span = parseMoodLine(entry.raw);
+            if (span.endTick <= job.intent.startTick || span.startTick >= job.intent.endTick) continue;
+            if (size + entry.raw.length > 9000) {
+              mood.unshift(`More overlapping @mood lines are available from line ${entry.line}.`);
+              break;
+            }
+          }
+          mood.unshift(numbered(entry.line, entry.raw));
+          included.add(entry.line);
+          size += entry.raw.length;
+        }
+      }
+      const shown: string[] = [];
       while (line <= lines.length && shown.length < 100 && size < 16_000) {
-        const content = lines[line - 1];
-        shown.push(`${line}${parts.has(line) ? '*' : ' '} | ${content.slice(0, 12_000)}`);
-        size += Math.min(content.length, 12_000);
+        const content = lines[line - 1].slice(0, 12_000);
+        if (!included.has(line)) {
+          shown.push(numbered(line, content));
+          size += content.length;
+        }
         line++;
       }
-      return response({ error: false, text: `phraseslices_score.txt version ${job.version}, lines ${from}-${line - 1}/${lines.length}; nextLine ${line > lines.length ? 'EOF' : line}\nWritable slices (start tick, end tick, header line, phrase): ${JSON.stringify(clocks.map(s => [s.startTick, s.endTick, s.line, s.phrase]))}\nPrediction: ${JSON.stringify(job.prediction)}\n${shown.join('\n')}` });
+      const header = `${filename} ${original ? 'reference' : `version ${job.version}`}, lines ${from}-${line - 1}/${lines.length}; nextLine ${line > lines.length ? 'EOF' : line}`;
+      const writable = original ? [] : [`Writable slices (start tick, end tick, header line, phrase): ${JSON.stringify(clocks.map(s => [s.startTick, s.endTick, s.line, s.phrase]))}`];
+      return response({ error: false, text: [header, ...writable, ...(mood.length ? ['@mood lines from this file (newest wins):', ...mood] : []), ...shown].join('\n') });
     },
   });
   const edit = defineTool({
-    name: 'edit', description: 'Batch exact unique replacements against expectedVersion in phraseslices_score.txt. Only change marked part bodies. Set prediction to null to keep it, or replace it with ordered {tick,v,a,t} anchors (first at paint start; use only writable slice starts). After applying, returns the new version and lint diagnostics.',
-    parameters: obj({ expectedVersion: int({ minimum: 1 }), replacements: arr(obj({ oldText: str({ minLength: 1, maxLength: 16_000 }), newText: str({ maxLength: 16_000 }) }), { maxItems: 48 }),
-      prediction: nullable(arr(obj({ tick: int(), v: num(), a: num(), t: num() }), { maxItems: 96 })) }),
+    name: 'edit', description: `Batch exact unique text replacements against expectedVersion in ${SCORE_FILE}. Only marked part bodies and the marked @mood line are writable. Edit anchors in that line, leaving the bounds unchanged. The original file cannot be edited. Returns the new version and lint diagnostics.`,
+    parameters: obj({ expectedVersion: int({ minimum: 1 }), replacements: arr(obj({ oldText: str({ minLength: 1, maxLength: 16_000 }), newText: str({ maxLength: 16_000 }) }), { minItems: 1, maxItems: 48 }) }),
     executionMode: 'sequential', replay: 'safe',
-    execute: async ({ expectedVersion, replacements, prediction }, api, ctx) => {
+    execute: async ({ expectedVersion, replacements }, api, ctx) => {
       const cid = api.conversationId, job = await nowActive(api, cid, ctx);
       if (!job) return inactive();
       const receipt = job.receipts[api.taskId];
       if (receipt) return response(receipt);
       if (job.phase !== 'revising' || api.now() >= job.deadline) return inactive();
       if (job.version !== expectedVersion) return stale(job.version);
-      const { parts, clocks } = draftLayout(job.text, job.intent);
+      const { parts, clocks, moodLine } = draftLayout(job.text, job.intent);
       let text: string;
-      try { text = applyReplacements(job.text, replacements, parts); }
+      try { text = applyReplacements(job.text, replacements, parts, moodLine); }
       catch (err) { if (err instanceof DraftEditError) return reject(err.message); throw err; }
-      const points = prediction ?? job.prediction;
-      const diagnostics = checkDraft(text, await parentText(api, cid, job, ctx), job.intent, points, clocks);
+      const diagnostics = checkDraft(text, await parentText(api, cid, job, ctx), job.intent, clocks);
       const version = job.version + 1;
       const reply = { text: JSON.stringify({ saved: true, version, diagnostics: diagnostics.slice(0, 12), count: diagnostics.length }), error: diagnostics.length > 0 };
       return api.commit(async tx => {
@@ -113,7 +137,6 @@ export function scoreExtension(seed: string) {
         if (current.phase !== 'revising' || api.now() >= current.deadline) return inactive();
         if (current.version !== expectedVersion) return stale(current.version);
         current.text = text;
-        current.prediction = points;
         current.version = version;
         current.receipts[api.taskId] = reply;
         if (diagnostics.length) current.lintFailures++;
@@ -132,7 +155,7 @@ export function scoreExtension(seed: string) {
       if (job.phase !== 'revising' || api.now() >= job.deadline) return inactive();
       if (job.version !== expectedVersion) return stale(job.version);
       const { clocks } = draftLayout(job.text, job.intent);
-      const diagnostics = checkDraft(job.text, await parentText(api, cid, job, ctx), job.intent, job.prediction, clocks);
+      const diagnostics = checkDraft(job.text, await parentText(api, cid, job, ctx), job.intent, clocks);
       const hash = scoreHash(job.text);
       const reply = diagnostics.length
         ? { text: JSON.stringify({ sealed: false, version: job.version, diagnostics: diagnostics.slice(0, 12), count: diagnostics.length }), error: true }
