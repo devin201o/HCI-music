@@ -5,6 +5,7 @@ import type { ReviseView } from '../../state/reviseSession';
 import { wheelColor } from '../moodPalette';
 import { auditRevise, holdReviseAudit } from '../reviseAuditClient';
 import { INTENSITY_H } from './geometry';
+import { SynthesisField } from './SynthesisField';
 
 export interface TrajectoryPaint {
   gestureKey: string;
@@ -112,11 +113,16 @@ export function PaintMarks({ px, config }: { px: number; config: TrajectoryPaint
   const geometry = (paint: Paint) => ({ x: paint.startTick / TICKS_PER_SECOND * px,
     width: Math.max(1, (paint.endTick - paint.startTick) / TICKS_PER_SECOND * px) });
   const color = ({ target }: Paint) => wheelColor(target.v, target.a);
+  const span = active && geometry(active);
+  const fieldInset = 4;
   return <g>
     {view.paints.map((paint, i) => <rect key={i} {...geometry(paint)} y={INTENSITY_H - 4} height={4} fill={color(paint)}>
       <title>{paintLabel(paint)} · Target V {paint.target.v.toFixed(2)} · A {paint.target.a.toFixed(2)} · T {paint.target.t.toFixed(2)}{paint.prompt ? ` · Prompt: ${paint.prompt}` : ''}</title>
     </rect>)}
-    {active && <rect {...geometry(active)} y={inset} height={INTENSITY_H - 2 * inset} rx={2}
+    {active && span && <rect {...span} y={inset} height={INTENSITY_H - 2 * inset} rx={2}
       className={`trajectory-paint-preview ${activeState}`} fill={color(active)} pointerEvents="none" />}
+    {activeState === 'pending' && span && span.width > 2 * fieldInset && <SynthesisField
+      x={span.x + fieldInset} y={inset + fieldInset}
+      width={span.width - 2 * fieldInset} height={INTENSITY_H - 2 * (inset + fieldInset)} />}
   </g>;
 }

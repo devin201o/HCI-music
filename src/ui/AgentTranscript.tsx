@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { REVISE_API } from '../model/revise';
 import type { TranscriptFrame, TranscriptRow } from '../model/reviseTranscript';
+import { EditPatchPreview, editResultPreview } from './EditPatchPreview';
 
 type Tool = Extract<TranscriptRow, { kind: 'call' }>;
 type Result = Extract<TranscriptRow, { kind: 'result' }>;
@@ -11,14 +12,15 @@ function ToolCall({ call, result, slot, drafting }: { call: Tool; result?: Resul
   const status = result ? (result.failed ? 'Error' : 'Done') : call.interrupted ? 'Interrupted' : drafting ? 'Writing…'
     : slot?.status === 'pending' ? 'Queued' : slot?.status === 'done' ? 'Done' : slot ? 'Running…' : 'No result';
   const output = result?.text ?? slot?.output;
-  const preview = (output || call.args).replace(/\s+/g, ' ').trim();
+  const edit = call.name === 'edit';
+  const preview = ((edit && editResultPreview(output)) || output || call.args).replace(/\s+/g, ' ').trim();
   return (
     <details className={`agent-tool${result?.failed ? ' agent-tool-error' : ''}`}>
       <summary><code>{call.name}</code><span className="agent-tool-status">{status}</span>
         <span className="agent-tool-preview" aria-hidden="true">{drafting && preview.length > 120 ? `…${preview.slice(-120)}` : preview.slice(0, 120)}</span>
       </summary>
       <div className="agent-tool-detail">
-        <span>Arguments</span><pre>{call.args}</pre>
+        {edit ? <EditPatchPreview args={call.args} drafting={drafting} /> : <><span>Arguments</span><pre>{call.args}</pre></>}
         {output && <><span>{result?.failed ? 'Error' : 'Result'}</span><pre>{output}</pre></>}
       </div>
     </details>
