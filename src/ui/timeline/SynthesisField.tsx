@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 const CELL = 6;
-const TIME_SCALE = 3;
+const TIME_SCALE = 7.5;
 const RADIUS = (CELL - 1) / 2;
 const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 const smooth = (u: number) => u * u * (3 - 2 * u);
