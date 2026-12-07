@@ -57,17 +57,33 @@ function PaintEditor({ session, referenceEnd, tool, pickingMood, setPickingMood 
   }, [video, session, referenceEnd, setPickingMood]);
 
   useEffect(() => {
+    const playbackKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      if (target instanceof HTMLElement && (target.isContentEditable
+        || target.matches('textarea, input:not([type]), input:is([type=text], [type=search], [type=number], [type=email], [type=url], [type=tel], [type=password])'))) return;
+      // Reserve Space for transport before a focused control can activate itself.
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type !== 'keydown' || e.repeat) return;
+      auditRevise('transport.toggle', { source: 'space', desiredPlaying: !player.isPlaying() });
+      player.toggle();
+    };
+    window.addEventListener('keydown', playbackKey, true);
+    window.addEventListener('keyup', playbackKey, true);
+    return () => {
+      window.removeEventListener('keydown', playbackKey, true);
+      window.removeEventListener('keyup', playbackKey, true);
+    };
+  }, []);
+
+  useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (pickingMood) { setPickingMood(false); return; }
         if (session.getSnapshot().pending) { session.cancel('escape'); return; }
       }
       if ((e.target as Element | null)?.closest('button,input,textarea,select,a,[contenteditable],[data-agent-transcript]')) return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        auditRevise('transport.toggle', { source: 'space', desiredPlaying: !player.isPlaying() });
-        player.toggle();
-      }
       if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
         e.preventDefault();
         session.step(e.shiftKey || e.key.toLowerCase() === 'y' ? 1 : -1, e.key);
