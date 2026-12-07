@@ -1,4 +1,5 @@
 import BrushIcon from '@mui/icons-material/Brush';
+import ColorizeIcon from '@mui/icons-material/ColorizeOutlined';
 import DrawIcon from '@mui/icons-material/Draw';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { fixedPlayer, player } from '../audio/instance';
@@ -129,7 +130,7 @@ function PaintEditor({ session, referenceEnd, tool, pickingMood, setPickingMood 
           <VideoPane key={video} fixed onDuration={(seconds) => setMetadata({ video, seconds })} />
           {video && <ReferenceTeleprompt key={`cue:${video}`} sampleMood={sampleLiveMood} palette={palette} />}
         </div>
-        <ReviseMoodPanel target={target} palette={palette} picking={pickingMood} togglePicker={() => setPickingMood(!pickingMood)}
+        <ReviseMoodPanel target={target} palette={palette} picking={pickingMood}
           onChange={changeTarget} prompt={prompt} onPromptChange={setPrompt} />
       </section>
       <section className="revise-bar" aria-label="Revision status and history">
@@ -269,6 +270,12 @@ export function ReviseApp() {
               <span className="rail-icon"><DrawIcon fontSize="inherit" /></span>
               Draw tension curve
             </button>}
+            <button type="button" className="rail-btn" aria-pressed={pickingMood} disabled={!ready}
+              title="Click the Mood trajectory to use its mood as the Paint Mood target (Esc cancels)"
+              onClick={() => setPickingMood(!pickingMood)}>
+              <span className="rail-icon"><ColorizeIcon fontSize="inherit" /></span>
+              Pick from trajectory
+            </button>
           </div>
         </nav>
         <main className={`main${ready && transcriptOpen ? ' revise-with-transcript' : ''}`}>

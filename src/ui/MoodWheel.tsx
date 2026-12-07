@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { moodConfig, moodPoint } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
 import { MOOD_NAMES, type Mood } from '../model/types';
@@ -8,13 +7,12 @@ import { wheelBackground, wheelColor } from './moodPalette';
 type Plane = Pick<MoodPoint, 'v' | 'a'>;
 export type WheelTrailSegment = { id: number; from: Plane; to: Plane };
 
-export function MoodWheel({ point, preview, customs = [], trail, onChange, cornerAction }: {
+export function MoodWheel({ point, preview, customs = [], trail, onChange }: {
   point: Plane;
   /** A suggested point, drawn as a dashed ring until the user accepts it. */
   preview?: Plane;
   customs?: Mood[];
   trail?: readonly WheelTrailSegment[];
-  cornerAction?: ReactNode;
   onChange?: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
 }) {
   const selected = toWheel(point.v, point.a);
@@ -70,7 +68,7 @@ export function MoodWheel({ point, preview, customs = [], trail, onChange, corne
   return (
     <>
       {onChange && <p className="ms-note">Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.</p>}
-      {cornerAction ? <div className="ms-wheel-wrap">{wheel}{cornerAction}</div> : wheel}
+      {wheel}
       {onChange && (['v', 'a'] as const).map((axis) => (
         <label className="ms-coordinate" key={axis}>
           <span>{axis === 'v' ? 'Valence' : 'Arousal'}</span>

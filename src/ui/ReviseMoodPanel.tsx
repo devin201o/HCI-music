@@ -1,4 +1,3 @@
-import ColorizeIcon from '@mui/icons-material/ColorizeOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { useRef, useState } from 'react';
 import type { MoodPoint } from '../config/moodSpace';
@@ -16,11 +15,10 @@ function TensionGlyph({ value }: { value: number }) {
   </svg>;
 }
 
-export function ReviseMoodPanel({ target, palette, picking, togglePicker, onChange, prompt, onPromptChange }: {
+export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, onPromptChange }: {
   target: MoodPoint;
   palette: RevisePalette;
   picking: boolean;
-  togglePicker: () => void;
   onChange: (change: Partial<MoodPoint>, source: string) => void;
   prompt: string;
   onPromptChange: (prompt: string) => void;
@@ -121,12 +119,7 @@ export function ReviseMoodPanel({ target, palette, picking, togglePicker, onChan
             </div>}
           </div>
         </div>
-        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} cornerAction={
-          <button type="button" className="revise-mood-picker" aria-pressed={picking}
-            aria-label="Pick from trajectory" title="Pick from trajectory" onClick={togglePicker}>
-            <ColorizeIcon fontSize="small" aria-hidden="true" />
-          </button>
-        } />
+        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} />
         <label className="ms-coordinate ms-tension">
           <span>Tension</span>
           <input type="range" min="0" max="1" step="0.01" value={target.t}
