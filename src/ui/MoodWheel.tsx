@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { moodConfig, moodPoint } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
 import { MOOD_NAMES, type Mood } from '../model/types';
@@ -7,10 +8,11 @@ import { wheelBackground, wheelColor } from './moodPalette';
 type Plane = Pick<MoodPoint, 'v' | 'a'>;
 export type WheelTrailSegment = { id: number; from: Plane; to: Plane };
 
-export function MoodWheel({ point, customs = [], trail, onChange }: {
+export function MoodWheel({ point, customs = [], trail, onChange, cornerAction }: {
   point: Plane;
   customs?: Mood[];
   trail?: readonly WheelTrailSegment[];
+  cornerAction?: ReactNode;
   onChange?: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
 }) {
   const selected = toWheel(point.v, point.a);
@@ -19,9 +21,7 @@ export function MoodWheel({ point, customs = [], trail, onChange }: {
     onChange?.(fromWheel(2 * (event.clientX - box.left) / box.width - 1, 2 * (event.clientY - box.top) / box.height - 1), 'wheel');
   };
 
-  return (
-    <>
-      {onChange && <p className="ms-note">Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.</p>}
+  const wheel = (
       <svg
         viewBox="-100 -100 200 200"
         className="ms-wheel"
@@ -58,6 +58,12 @@ export function MoodWheel({ point, customs = [], trail, onChange }: {
           <circle r={5} stroke="white" strokeWidth={1.5} fill={onChange ? 'none' : wheelColor(point.v, point.a)} />
         </g>
       </svg>
+  );
+
+  return (
+    <>
+      {onChange && <p className="ms-note">Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.</p>}
+      {cornerAction ? <div className="ms-wheel-wrap">{wheel}{cornerAction}</div> : wheel}
       {onChange && (['v', 'a'] as const).map((axis) => (
         <label className="ms-coordinate" key={axis}>
           <span>{axis === 'v' ? 'Valence' : 'Arousal'}</span>

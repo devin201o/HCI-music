@@ -1,3 +1,4 @@
+import ColorizeIcon from '@mui/icons-material/ColorizeOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { useRef, useState } from 'react';
 import type { MoodPoint } from '../config/moodSpace';
@@ -43,14 +44,18 @@ export function ReviseMoodPanel({ target, palette, picking, togglePicker, onChan
           <h2>Paint Mood</h2>
           <MoodGrip mood={current} palette={palette} origin="selection" />
         </div>
-        <MoodWheel point={target} onChange={onChange} />
+        <MoodWheel point={target} onChange={onChange} cornerAction={
+          <button type="button" className="revise-mood-picker" aria-pressed={picking}
+            aria-label="Pick from trajectory" title="Pick from trajectory" onClick={togglePicker}>
+            <ColorizeIcon fontSize="small" aria-hidden="true" />
+          </button>
+        } />
         <label className="ms-coordinate ms-tension">
           <span>Tension</span>
           <input type="range" min="0" max="1" step="0.01" value={target.t}
             onChange={(e) => onChange({ t: Number(e.target.value) }, 'tension slider')} />
           <span>{target.t.toFixed(2)}</span>
         </label>
-        <button type="button" className="revise-mood-picker" aria-pressed={picking} onClick={togglePicker}>Pick from trajectory</button>
         {picking && <p className="ms-note" role="status">Click the Mood trajectory row. Esc cancels.</p>}
         <label className="revise-mood-field">
           <span>Name <span className="dim">(optional)</span></span>
