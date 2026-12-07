@@ -2,38 +2,38 @@ import { moodConfig, moodPoint } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
 import { MOOD_NAMES, type Mood } from '../model/types';
 import { fromWheel, toWheel } from './moodWheelGeometry';
-import { wheelBackground } from './moodPalette';
+import { wheelBackground, wheelColor } from './moodPalette';
 
 type Plane = Pick<MoodPoint, 'v' | 'a'>;
 export type WheelTrailSegment = { id: number; from: Plane; to: Plane };
 
-export function MoodWheel({ point, customs, trail, onChange }: {
+export function MoodWheel({ point, customs = [], trail, onChange }: {
   point: Plane;
-  customs: Mood[];
+  customs?: Mood[];
   trail?: readonly WheelTrailSegment[];
-  onChange: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
+  onChange?: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
 }) {
   const selected = toWheel(point.v, point.a);
   const place = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    onChange(fromWheel(2 * (event.clientX - box.left) / box.width - 1, 2 * (event.clientY - box.top) / box.height - 1), 'wheel');
+    onChange?.(fromWheel(2 * (event.clientX - box.left) / box.width - 1, 2 * (event.clientY - box.top) / box.height - 1), 'wheel');
   };
 
   return (
     <>
-      <p className="ms-note">Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.</p>
+      {onChange && <p className="ms-note">Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.</p>}
       <svg
         viewBox="-100 -100 200 200"
         className="ms-wheel"
         style={{ background: wheelBackground }}
         role="img"
-        aria-label="Mood wheel: valence increases to the right, arousal increases upwards. Use the coordinate sliders below to adjust."
-        onPointerDown={(e) => {
+        aria-label={onChange ? 'Mood wheel: valence increases to the right, arousal increases upwards. Use the coordinate sliders below to adjust.' : 'Live mood wheel'}
+        onPointerDown={onChange ? (e) => {
           if (e.button !== 0 || !e.isPrimary) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           place(e);
-        }}
-        onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && place(e)}
+        } : undefined}
+        onPointerMove={onChange ? (e) => e.currentTarget.hasPointerCapture(e.pointerId) && place(e) : undefined}
       >
         <path d="M-100 0H100 M0 -100V100" className="ms-axis" />
         {trail && <g className="ms-live-trail" aria-hidden="true" pointerEvents="none">
@@ -49,16 +49,16 @@ export function MoodWheel({ point, customs, trail, onChange }: {
           return (
             <g key={m} transform={`translate(${x * 100} ${y * 100})`}>
               <circle r={2.8} fill={cfg.color} stroke="#242430" strokeWidth={0.8} />
-              <text x={x > 0 ? -4 : 4} y={3} textAnchor={x > 0 ? 'end' : 'start'} className="ms-label">{cfg.label}</text>
+              {onChange && <text x={x > 0 ? -4 : 4} y={3} textAnchor={x > 0 ? 'end' : 'start'} className="ms-label">{cfg.label}</text>}
             </g>
           );
         })}
         <g transform={`translate(${100 * selected.x} ${100 * selected.y})`} fill="none">
           <circle r={5} stroke="#161823" strokeWidth={3} />
-          <circle r={5} stroke="white" strokeWidth={1.5} />
+          <circle r={5} stroke="white" strokeWidth={1.5} fill={onChange ? 'none' : wheelColor(point.v, point.a)} />
         </g>
       </svg>
-      {(['v', 'a'] as const).map((axis) => (
+      {onChange && (['v', 'a'] as const).map((axis) => (
         <label className="ms-coordinate" key={axis}>
           <span>{axis === 'v' ? 'Valence' : 'Arousal'}</span>
           <input type="range" min={-1} max={1} step={0.01} value={point[axis]}

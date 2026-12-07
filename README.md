@@ -38,7 +38,7 @@ This renders the MIDI once into `public/wizard/score.wav` and copies the PhraseS
 
 Open **`/?mode=revise`** in the Vite dev server. Upload an MP4 or drop it on the empty video panel. Choose a point on the mood wheel and set tension, or use **Pick from trajectory** to copy all three values from the **Mood trajectory** row. To reuse a mood, drag the swatch by its top-right handle into **Mood palette** (or click the handle). The saved swatch keeps the coordinates, name, and prompt; click it to restore them. If you leave **Name (optional)** blank, the app names it after the closest built-in mood. The palette is stored in your browser. Fill in **Prompt (optional)** to attach supplemental musical direction to each paint stroke while the field is filled.
 
-Drag across **Mood trajectory** and release to request an edit. A click still seeks, or samples the mood when **Pick from trajectory** is on. In the Paint Mood panel, **Selection** keeps your chosen target; **Live** shows the trajectory at the playhead and captures that mood when you start a stroke. The preview color is your target, not the result.
+Drag across **Mood trajectory** and release to request an edit. A click still seeks, or samples the mood when **Pick from trajectory** is on. The read-only **Live mood** wheel below the video follows the trajectory at the playhead without changing your Paint Mood target. The paint preview color is your target, not the result.
 
 Keep watching or seek while the server revises and renders. When the new take is ready, the audio, mood color, and dashed tension trace switch together at the current video time. The new curve is **predicted from the revised score**, not an audio assessment.
 

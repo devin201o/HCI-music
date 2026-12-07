@@ -10,7 +10,7 @@ export interface TrajectoryPaint {
   gestureKey: string;
   view: ReviseView;
   limit: number;
-  getTarget: () => MoodPoint;
+  target: MoodPoint;
   prompt: string;
   draft: Paint | null;
   onDraft: (paint: Paint | null) => void;
@@ -77,7 +77,7 @@ export function useTrajectoryPaint(px: number, config: TrajectoryPaint | undefin
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
       gesture.current = { id: e.pointerId, strokeId: crypto.randomUUID(), x: e.clientX, y: e.clientY, start: t,
-        target: config.getTarget(), prompt: config.prompt.trim() || undefined, el: e.currentTarget, latest: null, moved: false };
+        target: config.target, prompt: config.prompt.trim() || undefined, el: e.currentTarget, latest: null, moved: false };
       return true;
     },
     move(e: Event) {
@@ -108,6 +108,7 @@ export function PaintMarks({ px, config }: { px: number; config: TrajectoryPaint
   const { view, draft } = config;
   const active = draft ?? view.pending?.paint ?? view.failure?.paint;
   const activeState = draft ? 'draft' : view.pending ? 'pending' : 'failed';
+  const inset = activeState === 'pending' ? 2 : 1;
   const geometry = (paint: Paint) => ({ x: paint.startTick / TICKS_PER_SECOND * px,
     width: Math.max(1, (paint.endTick - paint.startTick) / TICKS_PER_SECOND * px) });
   const color = ({ target }: Paint) => wheelColor(target.v, target.a);
@@ -115,7 +116,7 @@ export function PaintMarks({ px, config }: { px: number; config: TrajectoryPaint
     {view.paints.map((paint, i) => <rect key={i} {...geometry(paint)} y={INTENSITY_H - 4} height={4} fill={color(paint)}>
       <title>{paintLabel(paint)} · Target V {paint.target.v.toFixed(2)} · A {paint.target.a.toFixed(2)} · T {paint.target.t.toFixed(2)}{paint.prompt ? ` · Prompt: ${paint.prompt}` : ''}</title>
     </rect>)}
-    {active && <rect {...geometry(active)} y={1} height={INTENSITY_H - 2} rx={2}
+    {active && <rect {...geometry(active)} y={inset} height={INTENSITY_H - 2 * inset} rx={2}
       className={`trajectory-paint-preview ${activeState}`} fill={color(active)} pointerEvents="none" />}
   </g>;
 }

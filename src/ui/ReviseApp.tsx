@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { fixedPlayer, player, usePlayhead } from '../audio/instance';
+import { fixedPlayer, player } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
 import { MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
 import { parsePhraseSliceTrajectory } from '../model/trajectory';
@@ -8,6 +8,7 @@ import { useStore } from '../state/store';
 import { Notice } from './App';
 import { AgentTranscript } from './AgentTranscript';
 import { ReviseMoodPanel } from './ReviseMoodPanel';
+import { useReviseMoodPalette } from './ReviseMoodPalette';
 import { ReferenceTeleprompt } from './ReferenceTeleprompt';
 import { pickVideo } from './loadVideo';
 import { wheelColor } from './moodPalette';
@@ -21,8 +22,8 @@ const BASE = `${REVISE_API}/baseline`;
 
 function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAudioElement>; referenceEnd: number }) {
   const view = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const palette = useReviseMoodPalette();
   const [target, setTarget] = useState<MoodPoint>({ v: 0, a: 0, t: 0.35 });
-  const [followMood, setFollowMood] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [draft, setDraft] = useState<Paint | null>(null);
   const [showReference, setShowReference] = useState(false);
@@ -67,17 +68,13 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
 
   const { assessments: applied } = view;
   const trajectoryView = { applied, showReference };
-  const sampleLiveTarget = useCallback((time: number) => trajectory
-    ? moodAtTime(trajectory, Math.min(time, trajectory.duration_seconds), { applied, showReference }) ?? target : target,
-  [trajectory, applied, showReference, target]);
-  const liveTargetAt = followMood ? sampleLiveTarget : undefined;
-  const getTarget = () => liveTargetAt?.(usePlayhead.getState().time) ?? target;
+  const sampleLiveMood = useCallback((time: number) => trajectory &&
+    moodAtTime(trajectory, Math.min(time, trajectory.duration_seconds), { applied, showReference }),
+  [trajectory, applied, showReference]);
   const changeTarget = (change: Partial<MoodPoint>, source: string, timeSeconds?: number) => {
-    const previous = getTarget();
-    const next = { ...previous, ...change };
-    auditRevise('mood.change', { source, previous, target: next, timeSeconds });
+    const next = { ...target, ...change };
+    auditRevise('mood.change', { source, previous: target, target: next, timeSeconds });
     setTarget(next);
-    setFollowMood(false);
     setPickingMood(false);
   };
 
@@ -102,13 +99,9 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
       <section className="stage revise-stage">
         <div className="revise-video">
           <VideoPane key={video} fixed onDuration={(seconds) => setMetadata({ video, seconds })} />
-          {video && <ReferenceTeleprompt />}
+          {video && <ReferenceTeleprompt key={`cue:${video}`} sampleMood={sampleLiveMood} palette={palette} />}
         </div>
-        <ReviseMoodPanel target={target} liveTargetAt={liveTargetAt} onFollowChange={live => {
-          auditRevise('mood.follow', { live });
-          setFollowMood(live);
-          if (live) setPickingMood(false);
-        }} picking={pickingMood} togglePicker={() => setPickingMood(!pickingMood)}
+        <ReviseMoodPanel target={target} palette={palette} picking={pickingMood} togglePicker={() => setPickingMood(!pickingMood)}
           onChange={changeTarget} prompt={prompt} onPromptChange={setPrompt} />
       </section>
       <section className="revise-bar" aria-label="Revision status and history">
@@ -144,7 +137,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
       </section>
       <Timeline readOnly trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
-        trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, view, limit, getTarget, prompt, draft,
+        trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, view, limit, target, prompt, draft,
           onDraft: setDraft, onSubmit: (paint, strokeId) => void session.submit(paint, { strokeId }) }} />
     </>
   );
