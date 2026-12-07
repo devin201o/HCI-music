@@ -1,3 +1,4 @@
+import BrushIcon from '@mui/icons-material/Brush';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { fixedPlayer, player } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
@@ -20,14 +21,19 @@ import { VideoPane } from './VideoPane';
 
 const BASE = `${REVISE_API}/baseline`;
 
-function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAudioElement>; referenceEnd: number }) {
+function PaintEditor({ session, referenceEnd, paintEnabled, pickingMood, setPickingMood }: {
+  session: ReviseSession<HTMLAudioElement>;
+  referenceEnd: number;
+  paintEnabled: boolean;
+  pickingMood: boolean;
+  setPickingMood: (picking: boolean) => void;
+}) {
   const view = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const palette = useReviseMoodPalette();
   const [target, setTarget] = useState<MoodPoint>({ v: 0, a: 0, t: 0.35 });
   const [prompt, setPrompt] = useState('');
   const [draft, setDraft] = useState<Paint | null>(null);
   const [showReference, setShowReference] = useState(false);
-  const [pickingMood, setPickingMood] = useState(false);
   const [metadata, setMetadata] = useState<{ video: string; seconds: number }>();
   const video = useStore((s) => s.video?.url ?? '');
   const trajectory = useStore(s => s.history.present.moodTrajectory);
@@ -43,7 +49,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
       session.reset(video ? 'video changed' : 'video removed');
       if (!video) useStore.getState().setVideoDuration(referenceEnd, true);
     }
-  }, [video, session, referenceEnd]);
+  }, [video, session, referenceEnd, setPickingMood]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -64,7 +70,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [session, pickingMood]);
+  }, [session, pickingMood, setPickingMood]);
 
   const { assessments: applied } = view;
   const trajectoryView = { applied, showReference };
@@ -118,7 +124,8 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
                 : showReference ? 'Showing the original mood trajectory.'
                   : moodSource === 'predicted' ? 'Predicted mood · based on the revised score, not the rendered audio.'
                   : moodSource === 'assessed' ? 'Assessed mood · based on the rendered audio.'
-                  : limit > 0 ? `Pick a mood and drag on the Mood trajectory (up to ${MAX_PAINT_SECONDS} s).`
+                  : limit > 0 ? (paintEnabled ? `Pick a mood and drag on the Mood trajectory (up to ${MAX_PAINT_SECONDS} s).`
+                    : 'Turn on Paint mood in the tool rail to revise a passage.')
                   : 'Load a video to select a passage.'}
             </div>
           </div>
@@ -137,7 +144,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
       </section>
       <Timeline readOnly trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
-        trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, view, limit, target, prompt, draft,
+        trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, enabled: paintEnabled, view, limit, target, prompt, draft,
           onDraft: setDraft, onSubmit: (paint, strokeId) => void session.submit(paint, { strokeId }) }} />
     </>
   );
@@ -152,6 +159,9 @@ export function ReviseApp() {
   const [ready, setReady] = useState<{ session: ReviseSession<HTMLAudioElement>; referenceEnd: number }>();
   const [error, setError] = useState('');
   const [transcriptOpen, setTranscriptOpen] = useState(true);
+  const [paintEnabled, setPaintEnabled] = useState(true);
+  const [pickingMood, setPickingMood] = useState(false);
+  const paintSelected = paintEnabled && !pickingMood;
   const hasVideo = useStore((s) => !!s.video);
 
   useEffect(() => {
@@ -218,12 +228,25 @@ export function ReviseApp() {
         {ready && <button className="agent-transcript-toggle" aria-pressed={transcriptOpen}
           onClick={() => setTranscriptOpen(open => !open)}>Agent transcript</button>}
       </header>
-      <main className={`main${ready && transcriptOpen ? ' revise-with-transcript' : ''}`}>
-        {ready ? <>
-          <div className="revise-editor"><PaintEditor session={ready.session} referenceEnd={ready.referenceEnd} /></div>
-          {transcriptOpen && <SessionTranscript session={ready.session} />}
-        </> : <p className="help" role="status">{error || 'Loading the original take…'}</p>}
-      </main>
+      <div className="workspace">
+        <nav className="tool-rail" aria-label="Tools">
+          <div className="rail-inner">
+            <button type="button" className="rail-btn" aria-pressed={paintSelected} disabled={!ready}
+              title={paintSelected ? 'Turn off painting to seek by dragging' : 'Drag on the Mood trajectory to paint a revision'}
+              onClick={() => { setPickingMood(false); setPaintEnabled(!paintSelected); }}>
+              <span className="rail-icon"><BrushIcon fontSize="inherit" /></span>
+              Paint mood
+            </button>
+          </div>
+        </nav>
+        <main className={`main${ready && transcriptOpen ? ' revise-with-transcript' : ''}`}>
+          {ready ? <>
+            <div className="revise-editor"><PaintEditor session={ready.session} referenceEnd={ready.referenceEnd}
+              paintEnabled={paintEnabled} pickingMood={pickingMood} setPickingMood={setPickingMood} /></div>
+            {transcriptOpen && <SessionTranscript session={ready.session} />}
+          </> : <p className="help" role="status">{error || 'Loading the original take…'}</p>}
+        </main>
+      </div>
       {ready && <footer className="help"><b>Space</b> play/pause · <b>Click</b> ruler to seek · <b>Ctrl+wheel</b> zoom · <b>Esc</b> cancel</footer>}
       <Notice />
     </div>

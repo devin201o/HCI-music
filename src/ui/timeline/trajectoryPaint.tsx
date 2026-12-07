@@ -9,6 +9,7 @@ import { SynthesisField } from './SynthesisField';
 
 export interface TrajectoryPaint {
   gestureKey: string;
+  enabled: boolean;
   view: ReviseView;
   limit: number;
   target: MoodPoint;
@@ -25,7 +26,7 @@ const DRAG_PX = 4;
 /** On the trajectory, a tap still seeks; only a horizontal drag can paint. */
 export function useTrajectoryPaint(px: number, config: TrajectoryPaint | undefined, picking: boolean, seek: (seconds: number) => void) {
   const gesture = useRef<Stroke | null>(null);
-  const enabled = !!config && config.limit > 0 && !config.view.pending && !picking;
+  const enabled = !!config?.enabled && config.limit > 0 && !config.view.pending && !picking;
   const onDraft = config?.onDraft;
   const finish = useCallback((reason: string, end?: { endSeconds: number; paint: Paint | null }) => {
     const g = gesture.current;

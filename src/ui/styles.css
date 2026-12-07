@@ -988,6 +988,7 @@ svg.lane .ghost text {
 /* -------------------------------------------------------------- paint to revise */
 
 .revise-app { min-width: 720px; }
+.revise-app .rail-btn[aria-pressed='true'] { border-color: var(--accent); background: #293955; }
 .revise-editor { display: flex; flex-direction: column; min-width: 0; }
 .revise-with-transcript { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 28vw, 405px); }
 .agent-transcript-toggle { margin-left: auto; }
@@ -1099,7 +1100,7 @@ svg.lane .ghost text {
 .agent-score-status ul { list-style: none; margin: 4px 0 0; padding: 0; }
 .agent-score-status li { border-top: 1px solid var(--line); padding: 5px 0; }
 .agent-score-status li > span { display: block; }
-@media (max-width: 1010px) {
+@media (max-width: 1080px) {
   .revise-with-transcript { grid-template-columns: minmax(0, 1fr); }
   .agent-transcript { position: static; height: 340px; margin: 10px 14px; }
 }

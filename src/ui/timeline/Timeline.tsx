@@ -242,7 +242,8 @@ export function Timeline({ readOnly = false, trajectoryPaint, trajectoryView }: 
         <div className="tl-head plot-head" style={{ height: INTENSITY_H }}>
           <span className="head-title" title={doc.moodTrajectory ? 'Color: mood. Dashed line: tension.' : undefined}>{readOnly ? 'Mood trajectory' : 'Intensity'}</span>
           {readOnly && <span className="dim small">{trajectoryView?.pickMood ? 'Click to pick mood'
-            : trajectoryPaint && trajectoryPaint.limit > 0 && !trajectoryPaint.view.pending ? 'Drag to revise · click to seek'
+            : trajectoryPaint && !trajectoryPaint.enabled ? 'Click or drag to seek'
+              : trajectoryPaint && trajectoryPaint.limit > 0 && !trajectoryPaint.view.pending ? 'Drag to revise · click to seek'
               : `${moodSource ? `${moodSource} mood` : 'mood reference'} · dashed line: tension`}</span>}
           {!readOnly && LAYER_ORDER.map((l) => (
             <span key={l} className="threshold-label" style={{ top: intensityY(LAYERS[l].threshold) - 13 }}>
