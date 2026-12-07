@@ -1257,30 +1257,9 @@ svg.lane .ghost text {
 .revise-palette-tension { margin-left: auto; flex-shrink: 0; color: var(--dim); }
 .revise-palette-swatches button[aria-pressed='true'] { border-color: var(--accent); background: #293955; }
 .revise-mood .ms-note { font-size: 11px; }
-.revise-mood .ms-wheel-wrap {
-  position: relative;
-  display: flow-root;
-  container: mood-wheel / inline-size;
-  margin-block: 11px;
-}
-.revise-mood .ms-wheel-wrap .ms-wheel { width: min(100%, 154px); margin: 32px auto 0; }
-/* Keep the eyedropper beside the wheel when the controls have a wide enough side margin. */
-@container mood-wheel (min-width: 218px) {
-  .revise-mood .ms-wheel-wrap .ms-wheel { margin-block-start: 0; }
-}
+.revise-mood .ms-wheel { width: min(100%, 154px); margin: 11px auto; }
 .revise-mood .ms-label { font-size: 10px; }
 .revise-mood .ms-coordinate { font-size: 11px; }
-.revise-mood-picker {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 2px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-}
-.revise-mood-picker[aria-pressed='true'] { border-color: var(--accent); background: #293955; }
 .revise-mood-field { display: grid; gap: 4px; margin-top: 10px; font-size: 12px; }
 .revise-mood-field input {
   min-width: 0;
