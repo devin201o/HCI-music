@@ -562,11 +562,6 @@ svg.lane text,
   stroke-dasharray: 3 3;
   opacity: 0.7;
 }
-.trajectory-uncertain {
-  fill: #20202b;
-  stroke: white;
-  stroke-width: 0.7;
-}
 .trajectory-dialog {
   width: min(520px, calc(100vw - 24px));
 }
@@ -1148,7 +1143,6 @@ svg.lane .ghost text {
 .frame-teleprompt-mood { margin-left: auto; font-variant-numeric: tabular-nums; }
 .frame-teleprompt p { margin: 4px 0 0; font-size: 12px; }
 .frame-teleprompt .frame-teleprompt-description { color: var(--text); font-size: 14px; font-weight: 600; }
-.frame-teleprompt .frame-teleprompt-uncertain { color: var(--dim); font-size: 11px; }
 .frame-live-mood {
   display: flex;
   flex-direction: column;

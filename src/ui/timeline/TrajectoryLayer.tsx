@@ -71,7 +71,6 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
         const uncertain = f.uncertain_axes?.join(', ');
         return (
           <g key={f.time_seconds}>
-            {uncertain && <circle className="trajectory-uncertain" cx={f.time_seconds * px} cy={4} r={1.5} />}
             <rect x={left * px} width={(right - left) * px} height={INTENSITY_H} fill="transparent">
               <title>{[
                 `${formatTime(f.time_seconds)} — V ${f.valence} · A ${f.arousal} · T ${f.tension}`,
@@ -105,7 +104,6 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
               const uncertain = frame.uncertain_axes?.join(', ');
               return (
                 <g key={frame.time_seconds}>
-                  {uncertain && <circle className="trajectory-uncertain" cx={frame.time_seconds * px} cy={4} r={1.5} />}
                   <rect x={before * px} width={(after - before) * px} height={INTENSITY_H} fill="transparent">
                     <title>{[
                       `${source === 'predicted' ? 'Predicted' : 'Assessed'} mood · ${formatTime(frame.time_seconds)} — V ${frame.valence} · A ${frame.arousal} · T ${frame.tension}`,

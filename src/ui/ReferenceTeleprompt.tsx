@@ -77,7 +77,6 @@ export function ReferenceTeleprompt({ sampleMood, palette }: { sampleMood: Sampl
         {cue ? <>
           {cue.description && <p className="frame-teleprompt-description">{cue.description}</p>}
           {cue.musical_evidence && <p>{cue.musical_evidence}</p>}
-          {!!cue.uncertain_axes?.length && <p className="frame-teleprompt-uncertain">Uncertain: {cue.uncertain_axes.join(', ')}</p>}
         </> : <p className="dim">No reference cue at this time.</p>}
       </div>
       <LiveMoodWheel sample={sampleMood} palette={palette} />
