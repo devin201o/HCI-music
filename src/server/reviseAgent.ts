@@ -37,8 +37,10 @@ interface EditProposal {
 
 export function buildEditPrompt(intent: EditRequest, score: ScoreContext, reference: unknown, repair?: string, joint?: JointContext) {
   return [
-    { role: 'system', content: `${SYSTEM}\n${joint ? PHRASES : SCORE_ONLY}${score.phrases ? `\n${EDIT_PHRASES}` : ''}` },
-    { role: 'user', content: JSON.stringify({ target: intent.target, ...(!score.phrases ? { reference } : {}), score, ...(joint ? {
+    { role: 'system', content: `${SYSTEM}\n${joint ? PHRASES : SCORE_ONLY}${score.phrases ? `\n${EDIT_PHRASES}` : ''}${intent.prompt
+      ? '\nThe optional musical_direction is supplemental for this paint only. Follow it where it fits the mood target, edit range and score rules.' : ''}` },
+    { role: 'user', content: JSON.stringify({ target: intent.target, ...(intent.prompt ? { musical_direction: intent.prompt } : {}),
+      ...(!score.phrases ? { reference } : {}), score, ...(joint ? {
       length_quarters: score.lengthTicks / score.ppq, parent_mood: joint.parentMood,
     } : {}), ...(repair ? {
       repair: `The previous proposal was rejected: ${repair}. Recompute and return a complete valid replacement.`,

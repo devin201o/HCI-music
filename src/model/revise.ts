@@ -8,12 +8,14 @@ export const GRID_TICKS = 120;
 export const SCORE_END_TICK = 391_440;
 export const MAX_PAINT_SECONDS = 32;
 export const MAX_PAINT_TICKS = MAX_PAINT_SECONDS * TICKS_PER_SECOND;
+export const MAX_PAINT_PROMPT_LENGTH = 500;
 export const BASE_REVISION = 'original';
 
 export interface Paint {
   startTick: number;
   endTick: number;
   target: MoodPoint;
+  prompt?: string;
 }
 export interface EditRequest extends Paint {
   sessionId: string;

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
-import { BASE_REVISION, GRID_TICKS, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
+import { BASE_REVISION, GRID_TICKS, MAX_PAINT_PROMPT_LENGTH, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
 import { parseTrajectory } from '../model/trajectory';
 import type { TranscriptFrame } from '../model/reviseTranscript';
 import { analyzeTake, CONTEXT_SECONDS, surroundingMood } from './analyzeTake';
@@ -25,7 +25,7 @@ const bounded = (x: unknown, lo: number, hi: number): x is number => typeof x ==
 
 export function validateIntent(raw: unknown, referenceSeconds: number): EditRequest {
   if (!raw || typeof raw !== 'object') throw new ReviseHttpError(400, 'Expected a paint request.');
-  const { sessionId, requestId, baseRevision, startTick: start, endTick: end, target } = raw as Partial<EditRequest>;
+  const { sessionId, requestId, baseRevision, startTick: start, endTick: end, target, prompt } = raw as Partial<EditRequest>;
   if (!validId(sessionId) || !validId(requestId) || (baseRevision !== BASE_REVISION && !validId(baseRevision))) {
     throw new ReviseHttpError(400, 'Missing or invalid revision IDs.');
   }
@@ -36,8 +36,12 @@ export function validateIntent(raw: unknown, referenceSeconds: number): EditRequ
   if (!target || !bounded(target.v, -1, 1) || !bounded(target.a, -1, 1) || !bounded(target.t, 0, 1)) {
     throw new ReviseHttpError(400, 'Invalid mood target.');
   }
+  if (prompt !== undefined && (typeof prompt !== 'string' || prompt.length > MAX_PAINT_PROMPT_LENGTH)) {
+    throw new ReviseHttpError(400, `Paint prompt must be text up to ${MAX_PAINT_PROMPT_LENGTH} characters.`);
+  }
+  const direction = prompt?.trim();
   return { sessionId, requestId, baseRevision, startTick: start, endTick: end,
-    target: { v: target.v, a: target.a, t: target.t } };
+    target: { v: target.v, a: target.a, t: target.t }, ...(direction ? { prompt: direction } : {}) };
 }
 
 async function body(req: IncomingMessage, maxBytes: number, capture?: (raw: string) => void): Promise<unknown> {

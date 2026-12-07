@@ -34,6 +34,10 @@ function nearestBuiltin(p: MoodPoint): BuiltinMood {
   return MOOD_NAMES.reduce((best, m) => (dist2(p, MOOD_POINTS[m]) < dist2(p, MOOD_POINTS[best]) ? m : best));
 }
 
+export function estimateMoodName(point: MoodPoint): string {
+  return MOODS[nearestBuiltin(point)].label;
+}
+
 /** Colour blended from the anchors' colours, weighted by closeness (exact at an anchor). */
 function colorAt(p: MoodPoint): string {
   let w = 0;

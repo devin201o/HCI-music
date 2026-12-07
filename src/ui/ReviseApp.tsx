@@ -21,6 +21,7 @@ const BASE = `${REVISE_API}/baseline`;
 function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAudioElement>; referenceEnd: number }) {
   const view = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [target, setTarget] = useState<MoodPoint>({ v: 0, a: 0, t: 0.35 });
+  const [prompt, setPrompt] = useState('');
   const [draft, setDraft] = useState<Paint | null>(null);
   const [showReference, setShowReference] = useState(false);
   const [pickingMood, setPickingMood] = useState(false);
@@ -89,7 +90,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
       <section className="stage revise-stage">
         <VideoPane key={video} fixed onDuration={(seconds) => setMetadata({ video, seconds })} />
         <ReviseMoodPanel target={target} picking={pickingMood} togglePicker={() => setPickingMood(!pickingMood)}
-          onChange={changeTarget} />
+          onChange={changeTarget} prompt={prompt} onPromptChange={setPrompt} />
       </section>
       <section className="revise-bar" aria-label="Revision status and history">
         <div className="revise-readout">
@@ -125,7 +126,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
       </section>
       <Timeline readOnly trajectoryView={{ applied: view.assessments, preview: draft ?? pending?.paint, showReference,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }} paintLane={(lane) => (
-        <PaintLane key={`${video}:${view.revision}`} {...lane} view={view} limit={limit} target={target}
+        <PaintLane key={`${video}:${view.revision}`} {...lane} view={view} limit={limit} target={target} prompt={prompt}
           draft={draft} onDraft={setDraft} onSubmit={(paint, strokeId) => void session.submit(paint, { strokeId })} />
       )} />
     </>

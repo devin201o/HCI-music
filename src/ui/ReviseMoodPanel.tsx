@@ -1,22 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MoodPoint } from '../config/moodSpace';
+import { estimateMoodName, type MoodPoint } from '../config/moodSpace';
+import { MAX_PAINT_PROMPT_LENGTH } from '../model/revise';
 import { MoodWheel } from './MoodWheel';
 import { wheelColor } from './moodPalette';
 import { auditRevise } from './reviseAuditClient';
 
 const MIME = 'application/x-arc-revise-mood';
 const PALETTE_KEY = 'arc-score:revise-mood-palette';
-const same = (a: MoodPoint, b: MoodPoint) => a.v === b.v && a.a === b.a && a.t === b.t;
+const MAX_NAME_LENGTH = 64;
+type SavedMood = MoodPoint & { name: string; prompt: string };
+const same = (a: SavedMood, b: SavedMood) => a.v === b.v && a.a === b.a && a.t === b.t && a.name === b.name && a.prompt === b.prompt;
 const label = ({ v, a, t }: MoodPoint) => `Valence ${v.toFixed(2)}, arousal ${a.toFixed(2)}, tension ${t.toFixed(2)}`;
+const snapshot = (point: MoodPoint, name: string, prompt: string): SavedMood => ({
+  ...point, name: name.trim().slice(0, MAX_NAME_LENGTH) || estimateMoodName(point),
+  prompt: prompt.trim().slice(0, MAX_PAINT_PROMPT_LENGTH),
+});
 
-function loadPalette(): MoodPoint[] {
+function loadPalette(): SavedMood[] {
   try {
     const saved: unknown = JSON.parse(window.localStorage.getItem(PALETTE_KEY) ?? '[]');
-    if (Array.isArray(saved)) return saved.filter((item): item is MoodPoint => {
-      if (!item || typeof item !== 'object') return false;
-      const { v, a, t } = item as Partial<MoodPoint>;
-      return typeof v === 'number' && v >= -1 && v <= 1 && typeof a === 'number' && a >= -1 && a <= 1
-        && typeof t === 'number' && t >= 0 && t <= 1;
+    if (Array.isArray(saved)) return saved.flatMap((item: unknown) => {
+      if (!item || typeof item !== 'object') return [];
+      const { v, a, t, name, prompt } = item as Partial<SavedMood>;
+      if (typeof v !== 'number' || !(v >= -1 && v <= 1) || typeof a !== 'number' || !(a >= -1 && a <= 1)
+        || typeof t !== 'number' || !(t >= 0 && t <= 1)) return [];
+      return [snapshot({ v, a, t }, typeof name === 'string' ? name : '', typeof prompt === 'string' ? prompt : '')];
     });
   } catch { /* The palette still works without browser storage. */ }
   return [];
@@ -26,25 +34,34 @@ function Swatch({ point }: { point: MoodPoint }) {
   return <span className="revise-mood-dot" aria-hidden="true" style={{ background: wheelColor(point.v, point.a) }} />;
 }
 
-export function ReviseMoodPanel({ target, picking, togglePicker, onChange }: {
+export function ReviseMoodPanel({ target, picking, togglePicker, onChange, prompt, onPromptChange }: {
   target: MoodPoint;
   picking: boolean;
   togglePicker: () => void;
   onChange: (change: Partial<MoodPoint>, source: string) => void;
+  prompt: string;
+  onPromptChange: (prompt: string) => void;
 }) {
   const [palette, setPalette] = useState(loadPalette);
+  const [name, setName] = useState('');
   const [dragging, setDragging] = useState(false);
-  const pulled = useRef<MoodPoint | null>(null);
+  const pulled = useRef<SavedMood | null>(null);
+  const current = snapshot(target, name, prompt);
 
   useEffect(() => {
     try { window.localStorage.setItem(PALETTE_KEY, JSON.stringify(palette)); }
     catch { /* A storage failure should not prevent saving a mood for this visit. */ }
   }, [palette]);
 
-  const saveMood = (point: MoodPoint, source: 'drop' | 'handle') => {
-    if (palette.some((saved) => same(saved, point))) return;
-    setPalette([...palette, { ...point }]);
-    auditRevise('mood.reify', { mood: point, source });
+  const saveMood = (mood: SavedMood, source: 'drop' | 'handle') => {
+    if (palette.some((saved) => same(saved, mood))) return;
+    setPalette([...palette, mood]);
+    auditRevise('mood.reify', { mood, source });
+  };
+  const useMood = ({ v, a, t, name, prompt }: SavedMood) => {
+    onChange({ v, a, t }, 'mood palette');
+    setName(name);
+    onPromptChange(prompt);
   };
   const finishDrag = () => { pulled.current = null; setDragging(false); };
 
@@ -53,11 +70,11 @@ export function ReviseMoodPanel({ target, picking, togglePicker, onChange }: {
       <div className="revise-mood-heading">
         <h2>Paint Mood</h2>
         <button type="button" className={`revise-mood-grip${dragging ? ' dragging' : ''}`} draggable
-          aria-label={`Save current mood to palette. ${label(target)}`}
-          title={`Drag to the mood palette or click to save. ${label(target)}`}
-          onClick={() => saveMood(target, 'handle')}
+          aria-label={`Save ${current.name} to palette. ${label(target)}`}
+          title={`Drag to the mood palette or click to save ${current.name}. ${label(target)}`}
+          onClick={() => saveMood(current, 'handle')}
           onDragStart={(e) => {
-            pulled.current = { ...target };
+            pulled.current = current;
             e.dataTransfer.effectAllowed = 'copy';
             e.dataTransfer.setData(MIME, JSON.stringify(pulled.current));
             setDragging(true);
@@ -78,6 +95,16 @@ export function ReviseMoodPanel({ target, picking, togglePicker, onChange }: {
       </label>
       <button type="button" className="revise-mood-picker" aria-pressed={picking} onClick={togglePicker}>Pick from trajectory</button>
       {picking && <p className="ms-note" role="status">Click the Mood trajectory row. Esc cancels.</p>}
+      <label className="revise-mood-field">
+        <span>Name <span className="dim">(optional)</span></span>
+        <input type="text" value={name} maxLength={MAX_NAME_LENGTH} placeholder={current.name}
+          onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label className="revise-mood-field">
+        <span>Prompt <span className="dim">(optional)</span></span>
+        <input type="text" value={prompt} maxLength={MAX_PAINT_PROMPT_LENGTH} placeholder="e.g. Let the clarinet lead"
+          onChange={(e) => onPromptChange(e.target.value)} />
+      </label>
       <section className={`revise-palette${dragging ? ' drop-active' : ''}`} aria-label="Mood palette"
         onDragOver={(e) => {
           if (!pulled.current || !e.dataTransfer.types.includes(MIME)) return;
@@ -94,10 +121,10 @@ export function ReviseMoodPanel({ target, picking, togglePicker, onChange }: {
         <h3>Mood palette</h3>
         <p className="dim" aria-live="polite">{dragging ? 'Drop to save this mood.' : palette.length ? 'Click a swatch to use it.' : 'Drag the current swatch here.'}</p>
         {palette.length > 0 && <div className="revise-palette-swatches">
-          {palette.map((point) => <button type="button" key={`${point.v}/${point.a}/${point.t}`}
-            aria-label={`Use saved mood. ${label(point)}`} title={label(point)} aria-pressed={same(target, point)}
-            onClick={() => onChange(point, 'mood palette')}>
-            <Swatch point={point} /> <span>T {point.t.toFixed(2)}</span>
+          {palette.map((mood) => <button type="button" key={JSON.stringify(mood)}
+            aria-label={`Use ${mood.name}. ${label(mood)}`} aria-pressed={same(current, mood)} aria-description={mood.prompt || undefined}
+            title={`${mood.name} · ${label(mood)}${mood.prompt ? `\nPrompt: ${mood.prompt}` : ''}`} onClick={() => useMood(mood)}>
+            <Swatch point={mood} /> <span className="revise-palette-name">{mood.name}</span> <span>T {mood.t.toFixed(2)}</span>
           </button>)}
         </div>}
       </section>

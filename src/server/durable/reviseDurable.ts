@@ -20,7 +20,7 @@ const running = (phase: Job['phase']) => phase === 'revising' || phase === 'rend
 const missingParent = () => new ReviseHttpError(409, 'That take is no longer available. Reload the video to start again.');
 const busy = () => new ReviseHttpError(409, 'Finish or cancel the previous revision first.');
 const sameIntent = (a: EditRequest, b: EditRequest) => a.sessionId === b.sessionId && a.requestId === b.requestId &&
-  a.baseRevision === b.baseRevision && a.startTick === b.startTick && a.endTick === b.endTick &&
+  a.baseRevision === b.baseRevision && a.startTick === b.startTick && a.endTick === b.endTick && a.prompt === b.prompt &&
   a.target.v === b.target.v && a.target.a === b.target.a && a.target.t === b.target.t;
 
 type Log = (event: string, data: object) => void;
@@ -177,8 +177,10 @@ export class DurableReviseJobs {
         if (state.requests.length >= 32) throw new ReviseHttpError(429, 'This session reached its edit limit. Load the video again to start fresh.');
         if (parent && (await tx.doc(ScoreJob, convo.id, baseRevision, parent)).phase !== 'ready') throw missingParent();
         const hint = parent ? ` The parent take's latest predicted anchors are ${JSON.stringify(parent.prediction)} (only within that prior paint).` : '';
+        const direction = intent.prompt ? `\nSupplemental musical direction for this paint only (subject to the mood target, writable range and score rules): ${JSON.stringify(intent.prompt)}`
+          : '\nNo supplemental direction attached.';
         await convo.admit(tx, { type: 'input', requestId, whenBusy: 'reject', content:
-          `New paint goal ${requestId}, selected parent ${baseRevision}. Writable ticks [${intent.startTick}, ${intent.endTick}); target V/A/T ${JSON.stringify(intent.target)}.${hint}\nRead the current draft with startLine=0. Edit just this passage and set predicted anchors. Validate and seal with goal_complete.` });
+          `New paint goal ${requestId}, selected parent ${baseRevision}. Writable ticks [${intent.startTick}, ${intent.endTick}); target V/A/T ${JSON.stringify(intent.target)}.${hint}\nRead the current draft with startLine=0. Edit just this passage and set predicted anchors. Validate and seal with goal_complete. Directions from previous paints do not carry over.${direction}` });
         await tx.doc(ScoreJob, convo.id, requestId, job);
         state.active = requestId;
         state.parent = baseRevision; // Browser selection, including an Undo branch, is named by this paint intent.

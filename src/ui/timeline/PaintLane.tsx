@@ -11,13 +11,14 @@ interface Props extends LaneProps {
   view: ReviseView;
   limit: number;
   target: MoodPoint;
+  prompt: string;
   draft: Paint | null;
   onDraft: (paint: Paint | null) => void;
   onSubmit: (paint: Paint, strokeId: string) => void;
 }
 
-export function PaintLane({ px, width, view, limit, target, draft, onDraft, onSubmit }: Props) {
-  const gesture = useRef<{ id: number; strokeId: string; x: number; start: number; target: MoodPoint;
+export function PaintLane({ px, width, view, limit, target, prompt, draft, onDraft, onSubmit }: Props) {
+  const gesture = useRef<{ id: number; strokeId: string; x: number; start: number; target: MoodPoint; prompt?: string;
     el: SVGSVGElement; latest: Paint | null; releaseAudit: () => void } | null>(null);
   const finish = useCallback((reason: string, end?: { endSeconds: number; paint: Paint | null }) => {
     const g = gesture.current;
@@ -25,7 +26,7 @@ export function PaintLane({ px, width, view, limit, target, draft, onDraft, onSu
     gesture.current = null;
     if (g.el.hasPointerCapture(g.id)) g.el.releasePointerCapture(g.id);
     auditRevise(reason === 'pointerup' ? 'paint.release' : 'paint.cancel', {
-      strokeId: g.strokeId, reason, anchorSeconds: g.start, target: g.target, lastPreview: g.latest, ...end,
+      strokeId: g.strokeId, reason, anchorSeconds: g.start, target: g.target, prompt: g.prompt, lastPreview: g.latest, ...end,
     });
     g.releaseAudit();
     onDraft(null);
@@ -47,7 +48,7 @@ export function PaintLane({ px, width, view, limit, target, draft, onDraft, onSu
     const g = gesture.current;
     if (!g || g.id !== e.pointerId || Math.abs(e.clientX - g.x) < 4 || !limit || view.pending) return null;
     const range = paintBounds(g.start, timeAt(e), limit);
-    return range.startTick < range.endTick ? { ...range, target: g.target } : null;
+    return range.startTick < range.endTick ? { ...range, target: g.target, ...(g.prompt ? { prompt: g.prompt } : {}) } : null;
   };
   const historic = view.paints.map((paint, i) => ({ paint, state: 'committed', key: i }));
   const active = draft ?? view.pending?.paint ?? view.failure?.paint;
@@ -67,9 +68,10 @@ export function PaintLane({ px, width, view, limit, target, draft, onDraft, onSu
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
         const strokeId = crypto.randomUUID();
-        gesture.current = { id: e.pointerId, strokeId, x: e.clientX, start: t, target, el: e.currentTarget,
+        const direction = prompt.trim() || undefined;
+        gesture.current = { id: e.pointerId, strokeId, x: e.clientX, start: t, target, prompt: direction, el: e.currentTarget,
           latest: null, releaseAudit: holdReviseAudit() };
-        auditRevise('paint.start', { strokeId, anchorSeconds: t, limitSeconds: limit, target, pointerType: e.pointerType });
+        auditRevise('paint.start', { strokeId, anchorSeconds: t, limitSeconds: limit, target, prompt: direction, pointerType: e.pointerType });
       }}
       onPointerMove={(e) => {
         const g = gesture.current;
@@ -100,7 +102,7 @@ export function PaintLane({ px, width, view, limit, target, draft, onDraft, onSu
           const w = Math.max(1, (paint.endTick - paint.startTick) / TICKS_PER_SECOND * px);
           const color = wheelColor(paint.target.v, paint.target.a);
           return <g key={key} className={`paint-mark ${state}`}>
-            <title>{paintLabel(paint)} · Valence {paint.target.v.toFixed(2)}, arousal {paint.target.a.toFixed(2)}, tension {paint.target.t.toFixed(2)}</title>
+            <title>{paintLabel(paint)} · Valence {paint.target.v.toFixed(2)}, arousal {paint.target.a.toFixed(2)}, tension {paint.target.t.toFixed(2)}{paint.prompt ? ` · Prompt: ${paint.prompt}` : ''}</title>
             <rect x={x} y={5} width={w} height={PAINT_H - 11} rx={3} fill={color} stroke={color} />
             {w > 55 && <text x={x + 5} y={24}>{`T ${paint.target.t.toFixed(2)}`}</text>}
           </g>;
