@@ -304,9 +304,9 @@ input.num {
   padding: 12px 24px;
   max-width: 380px;
 }
-.video-empty-dragging {
+.video-frame-dragging {
   outline: 2px dashed var(--accent);
-  border-radius: 6px;
+  outline-offset: -2px;
 }
 .video-empty .big {
   font-size: 15px;

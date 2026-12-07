@@ -28,7 +28,27 @@ export function VideoPane({ fixed = false, onDuration }: { fixed?: boolean; onDu
 
   return (
     <div className="video-pane">
-      <div className="video-frame">
+      <div className={`video-frame${!video && dragging ? ' video-frame-dragging' : ''}`}
+        onDragEnter={video ? undefined : (e) => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          if (++dragDepth.current === 1) setDragging(true);
+        }}
+        onDragOver={video ? undefined : (e) => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+        }}
+        onDragLeave={video ? undefined : () => {
+          if (dragDepth.current > 0 && --dragDepth.current === 0) setDragging(false);
+        }}
+        onDrop={video ? undefined : (e) => {
+          e.preventDefault();
+          dragDepth.current = 0;
+          setDragging(false);
+          const file = e.dataTransfer.files[0];
+          if (file) loadVideo(file, 'drop');
+        }}>
         {video ? (
           <video
             ref={ref}
@@ -62,27 +82,7 @@ export function VideoPane({ fixed = false, onDuration }: { fixed?: boolean; onDu
             }}
           />
         ) : (
-          <div className={`video-empty${dragging ? ' video-empty-dragging' : ''}`}
-            onDragEnter={(e) => {
-              if (!e.dataTransfer.types.includes('Files')) return;
-              e.preventDefault();
-              if (++dragDepth.current === 1) setDragging(true);
-            }}
-            onDragOver={(e) => {
-              if (!e.dataTransfer.types.includes('Files')) return;
-              e.preventDefault();
-              e.dataTransfer.dropEffect = 'copy';
-            }}
-            onDragLeave={() => {
-              if (dragDepth.current > 0 && --dragDepth.current === 0) setDragging(false);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              dragDepth.current = 0;
-              setDragging(false);
-              const file = e.dataTransfer.files[0];
-              if (file) loadVideo(file, 'drop');
-            }}>
+          <div className="video-empty">
             <p className="big">No video</p>
             <p>
               {expected
