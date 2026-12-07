@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 const CELL = 6;
+const TIME_SCALE = 3;
 const RADIUS = (CELL - 1) / 2;
 const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 const smooth = (u: number) => u * u * (3 - 2 * u);
@@ -31,6 +32,7 @@ export function SynthesisField({ x, y, width, height }: { x: number; y: number; 
     const viewport = mask.closest('.tl-scroll');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, last = -Infinity, offset = -1;
+    let origin: number | undefined;
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
       if (now - last < 32) return;
@@ -55,7 +57,8 @@ export function SynthesisField({ x, y, width, height }: { x: number; y: number; 
       }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, visibleWidth, height);
-      const t = now / 1000;
+      origin ??= now;
+      const t = (origin + (now - origin) * TIME_SCALE) / 1000;
       for (let row = 0; row * CELL < height; row++) {
         for (let col = first; col < end; col++) {
           const flow = noise(col * 0.13 - t * 0.21, row * 0.13 + t * 0.09, t * 0.24);
