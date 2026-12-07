@@ -20,4 +20,4 @@ trap 'rm -rf "$out"' EXIT
 cp composition.mid "$out/score.mid"
 node .revise/renderer/render-take.mjs "$out/score.mid" "$out/score.wav"
 mv -T "$out" .revise/baseline
-echo "Revise assets ready. Open /?mode=revise on the dev server."
+echo "Revise assets ready. Open / on the dev server."

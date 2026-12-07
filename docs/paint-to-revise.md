@@ -2,7 +2,7 @@
 
 **One stroke asks for one musical revision. Until the replacement can actually play, the previous take remains the score.**
 
-Keep the current fixed-score Wizard as a control. Build the experiment behind a separate `?mode=revise`, using the same video clock, upload, thumbnails, cut marks, and reference gradient. Start with Paint Mood only. No new chat box, intensity editor, automatic reanalysis, or agent per instrument.
+Keep the fixed-score Wizard (`/?mode=wizard`) as a control. Revise (`/`) uses the same video clock, upload, thumbnails, cut marks, and reference gradient. Start with Paint Mood only. No new chat box, intensity editor, automatic reanalysis, or agent per instrument.
 
 ## The interaction
 
@@ -24,7 +24,7 @@ The browser sends intent, not a prompt: `{requestId, sessionId, baseRevision, st
 
 ## Build in this order; stop at each proof
 
-Steps 1–3 are implemented in the Vite dev server and `?mode=revise`. The Chromium integration check used a local model stub and the real splice and audio renderer. A subsequent live `gpt-6.1-terra` request through the local provider also produced a validated, seekable take. Jobs and take history are session-local; durable storage is not implemented. [`scripts/revise/`](../scripts/revise/README.md) includes the worker, fixtures and matched-gain A/B recipe.
+Steps 1–3 are implemented in the Vite dev server and Revise UI. The Chromium integration check used a local model stub and the real splice and audio renderer. A subsequent live `gpt-6.1-terra` request through the local provider also produced a validated, seekable take. This score-patch flow keeps jobs and take history in memory. See [Durable PhraseSlice Revise](durable-revise.md) for the optional persistent backend. [`scripts/revise/`](../scripts/revise/README.md) includes the worker, fixtures and matched-gain A/B recipe.
 
 | Step | Deliverable | Must pass before proceeding |
 | --- | --- | --- |

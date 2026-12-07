@@ -2,9 +2,9 @@
 
 A browser prototype for scoring short video clips without musical training. It has three modes:
 
-- **Procedural editor (`/`):** Shape an intensity curve, add markers, and paint moods on the timeline. A synthesizer scores the clip using fixed mappings. Loading a video suggests a first draft you can accept or dismiss.
+- **Revise (`/`, also `/?mode=revise`):** Paint a mood onto a passage of the current score. A model revises just that passage, then you hear the rendered take alongside its predicted mood curve.
+- **Procedural editor (`/?mode=procedural`):** Shape an intensity curve, add markers, and paint moods on the timeline. A synthesizer scores the clip using fixed mappings. Loading a video suggests a first draft you can accept or dismiss.
 - **Wizard (`/?mode=wizard`):** A fixed soundtrack and mood trajectory serve as the comparison condition. Uploading a video doesn’t change the score.
-- **Revise (`/?mode=revise`):** Paint a mood onto a passage of the current score. A model revises just that passage, then you hear the rendered take alongside its predicted mood curve.
 
 The HCI question is whether someone can predict what an edit will sound like.
 
@@ -36,7 +36,7 @@ This renders the MIDI once into `public/wizard/score.wav` and copies the PhraseS
 
 ## Paint to revise
 
-Open **`/?mode=revise`** in the Vite dev server. Upload an MP4 or drop it on the empty video panel. Choose a point on the mood wheel and set tension, or use **Pick from trajectory** to copy all three values from the **Mood trajectory** row. To reuse a mood, drag the swatch by its top-right handle into **Mood palette** (or click the handle). The saved swatch keeps the coordinates, name, and prompt; click it to restore them. If you leave **Name (optional)** blank, the app names it after the closest built-in mood. The palette is stored in your browser. Fill in **Prompt (optional)** to attach supplemental musical direction to each paint stroke while the field is filled.
+Open **`/`** in the Vite dev server. Upload an MP4 or drop it on the empty video panel. Choose a point on the mood wheel and set tension, or use **Pick from trajectory** to copy all three values from the **Mood trajectory** row. To reuse a mood, drag the swatch by its top-right handle into **Mood palette** (or click the handle). The saved swatch keeps the coordinates, name, and prompt; click it to restore them. If you leave **Name (optional)** blank, the app names it after the closest built-in mood. The palette is stored in your browser. Fill in **Prompt (optional)** to attach supplemental musical direction to each paint stroke while the field is filled.
 
 Drag across **Mood trajectory** and release to request an edit. A click still seeks, or samples the mood when **Pick from trajectory** is on. The read-only **Live mood** wheel below the video follows the trajectory at the playhead without changing your Paint Mood target. The paint preview color is your target, not the result.
 
