@@ -1,9 +1,11 @@
 import { SCORE_END_TICK, TICKS_PER_SECOND, type Paint } from '../../model/revise';
 import { formatMoodLine, MOOD_PREFIX, moodLines, parseScoreMood } from '../../model/scoreMood';
+import { formatTensionRequest, TENSION_REQUEST_PREFIX, tensionAtTick } from '../../model/tensionCurve';
 import { parseCompactLine, readMidi } from './vendor/phraseslice/midi';
 import { compilePhraseSlice, lintPhraseSlice, parsePhraseSlice, type PhraseSlice } from './vendor/phraseslice/phrase-slice';
 
 type Interval = Pick<Paint, 'startTick' | 'endTick'>;
+type DraftGoal = Interval & Pick<Paint, 'tensionCurve'>;
 export type Replacement = { oldText: string; newText: string };
 
 export class DraftEditError extends Error {}
@@ -85,13 +87,19 @@ export function validateSeed(source: string, midi: Uint8Array) {
   }
 }
 
-/** Reserve one editable text line. Prior spans stay byte-for-byte unchanged, including on overlap. */
-export function openDraft(parent: string, interval: Interval) {
-  const text = splitAtPaintEdges(parent, interval);
-  return `${text}${text.endsWith('\n') ? '' : '\n'}${formatMoodLine(interval)}\n`;
+/** Reserve the current mood line and, for a drawing, a temporary request comment. */
+export function openDraft(parent: string, goal: DraftGoal) {
+  const text = splitAtPaintEdges(parent, goal);
+  const request = goal.tensionCurve ? `${formatTensionRequest(goal.tensionCurve)}\n` : '';
+  return `${text}${text.endsWith('\n') ? '' : '\n'}${request}${formatMoodLine(goal)}\n`;
 }
 
-export function draftLayout(source: string, interval: Interval) {
+export function sealDraftText(text: string, requestLine?: number) {
+  if (requestLine === undefined) return text;
+  return text.split('\n').filter((line, i) => i + 1 !== requestLine && !line.startsWith(TENSION_REQUEST_PREFIX)).join('\n');
+}
+
+export function draftLayout(source: string, interval: DraftGoal) {
   const score = parsePhraseSlice(source);
   const parts = new Set<number>();
   const clocks: { line: number; startTick: number; endTick: number; phrase: string }[] = [];
@@ -102,10 +110,12 @@ export function draftLayout(source: string, interval: Interval) {
     clocks.push({ line: slice.line, startTick: slice.startTick!, endTick: slice.endTick!, phrase: phrase.name });
     slice.parts.forEach(p => parts.add(p.line));
   }
-  return { parts, clocks, moodLine: moodLines(source).at(-1)?.line, excerptStart: Math.max(1, (firstOverlapping ?? 1) - 12) };
+  const moodLine = moodLines(source).at(-1)?.line;
+  const requestLine = interval.tensionCurve && moodLine !== undefined ? moodLine - 1 : undefined;
+  return { parts, clocks, moodLine, requestLine, excerptStart: Math.max(1, (firstOverlapping ?? 1) - 12) };
 }
 
-export function applyReplacements(source: string, replacements: readonly Replacement[], allowedLines: ReadonlySet<number>, moodLine?: number) {
+export function applyReplacements(source: string, replacements: readonly Replacement[], allowedLines: ReadonlySet<number>, moodLine?: number, requestLine?: number) {
   const matches = replacements.map(({ oldText, newText }, i) => {
     const at = oldText && source.indexOf(oldText);
     if (typeof at !== 'number' || at < 0 || source.indexOf(oldText, at + 1) !== -1) {
@@ -125,6 +135,10 @@ export function applyReplacements(source: string, replacements: readonly Replace
   if (original.length !== edited.length) throw new DraftEditError('Do not add or remove lines; replace the marked lines in place.');
   for (const [i, line] of original.entries()) {
     if (line === edited[i]) continue;
+    if (i + 1 === requestLine) {
+      if (edited[i] !== '') throw new DraftEditError(`Line ${i + 1}: leave the @user_request comment intact or replace its text with an empty string.`);
+      continue;
+    }
     if (i + 1 === moodLine) {
       if (!edited[i].startsWith(MOOD_PREFIX) || edited[i].length > 8192) {
         throw new DraftEditError(`Line ${i + 1}: keep the @mood prefix and fit the record on this line.`);
@@ -139,7 +153,7 @@ export function applyReplacements(source: string, replacements: readonly Replace
   return after;
 }
 
-export function checkDraft(text: string, parent: string, intent: Interval, clocks: readonly { startTick: number }[]) {
+export function checkDraft(text: string, parent: string, intent: DraftGoal, clocks: readonly { startTick: number }[]) {
   const issues = lintPhraseSlice(text, { parent, interval: intent, requireChange: true });
   const before = moodLines(parent), after = moodLines(text);
   const current = after.at(-1);
@@ -154,9 +168,23 @@ export function checkDraft(text: string, parent: string, intent: Interval, clock
       if (span.startTick !== intent.startTick || span.endTick !== intent.endTick) {
         message = `The current @mood must keep the paint bounds [${intent.startTick}, ${intent.endTick}).`;
       } else {
-        const validStarts = new Set(clocks.map(c => c.startTick));
-        const invalid = span.keyframes.find(frame => !validStarts.has(Math.round(frame.time_seconds * TICKS_PER_SECOND)));
-        if (invalid) message = `@mood anchor at tick ${Math.round(invalid.time_seconds * TICKS_PER_SECOND)} is not a writable slice start.`;
+        const requested = intent.tensionCurve;
+        const prediction = span.keyframes.map(frame => ({ tick: Math.round(frame.time_seconds * TICKS_PER_SECOND), t: frame.tension }));
+        const allowed = new Set([...clocks.map(c => c.startTick), ...(requested?.map(point => point.tick) ?? [])]);
+        const invalid = prediction.find(({ tick }) => !allowed.has(tick));
+        if (invalid) message = `@mood anchor at tick ${invalid.tick} is not a writable slice start${requested ? ' or drawn knot' : ''}.`;
+        else if (requested) {
+          // Both curves are linear between knots; their max difference is at a knot of either curve.
+          // The final knot tests the left limit of the exclusive end, not the inherited right side.
+          const knots = new Set([...requested, ...prediction].map(point => point.tick));
+          for (const tick of [...knots].sort((a, b) => a - b)) {
+            const want = tensionAtTick(requested, tick), actual = tensionAtTick(prediction, tick);
+            if (Math.abs(want - actual) > 1e-10) {
+              message = `Drawn tension at tick ${tick} must be ${want}; @mood gives ${actual}. Copy the drawing's T knots and keep any intermediate T values on its line.`;
+              break;
+            }
+          }
+        }
       }
     } catch (error) { message = error instanceof Error ? error.message : String(error); }
   }

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { paintTime, TICKS_PER_SECOND } from '../model/revise';
 import { MOOD_PREFIX, ORIGINAL_SCORE_FILE, parseMoodLine } from '../model/scoreMood';
+import { ACTUALIZE_TENSION_GOAL, TENSION_REQUEST_PREFIX } from '../model/tensionCurve';
 
 function json(text?: string): unknown {
   if (text === undefined) return;
@@ -70,6 +71,15 @@ export function scoreToolView(name: string, args: string, output?: string, faile
 
 // Keep reference notes readable in the excerpt; the raw score lines are still below it.
 function scoreLine(source: string) {
+  if (source.startsWith(TENSION_REQUEST_PREFIX)) {
+    const request = object(json(source.slice(TENSION_REQUEST_PREFIX.length)));
+    if (request?.kind === ACTUALIZE_TENSION_GOAL && Array.isArray(request.tension)) {
+      return ['@user_request · drawn tension', ...request.tension.flatMap(point => {
+        const d = object(point), tick = integer(d?.tick);
+        return tick !== undefined && typeof d?.t === 'number' ? [`${paintTime(tick)} · T ${d.t}`] : [];
+      })].join('\n');
+    }
+  }
   if (source.startsWith(MOOD_PREFIX)) {
     try {
       const { startTick, endTick, keyframes } = parseMoodLine(source);
@@ -98,7 +108,7 @@ export const ScoreToolPreview = memo(function ScoreToolPreview({ view }: { view:
     {excerpt ? <div className="agent-patch agent-score-excerpt">
       <header><code>{excerpt.filename}</code><span>{excerpt.version ? `Draft v${excerpt.version}` : 'Read-only reference'}</span></header>
       <div className="agent-score-meta">
-        <span>Lines {excerpt.from}–{excerpt.to} of {excerpt.total}{excerpt.lines.some(line => +line.number > +excerpt.to) ? ' + mood records' : ''}</span>{excerpt.version && <b>* Editable</b>}
+        <span>Lines {excerpt.from}–{excerpt.to} of {excerpt.total}{excerpt.lines.some(line => +line.number > +excerpt.to) ? ' + goal records' : ''}</span>{excerpt.version && <b>* Editable</b>}
       </div>
       {excerpt.lines.map(line => <div key={line.number}
         className={`agent-score-line${line.writable ? ' writable' : ''}${/^\s*(?:phrase|slice)\s/.test(line.source) ? ' heading' : ''}`}>

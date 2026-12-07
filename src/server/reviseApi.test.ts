@@ -27,6 +27,15 @@ describe('paint request and reply contracts', () => {
     expect(() => validateIntent(intent, 262)).toThrow('musical grid');
     expect(() => validateIntent({ ...intent, baseRevision: '../../composition' }, 407)).toThrow('revision IDs');
   });
+  it('validates the submitted tension curve, including both end knots', () => {
+    const tensionCurve = [{ tick: intent.startTick, t: 0.25 }, { tick: intent.startTick + 120, t: 1 }, { tick: intent.endTick, t: 0 }];
+    expect(validateIntent({ ...intent, tensionCurve }, 407)).toEqual({ ...intent, target: { ...intent.target, t: 0.25 }, tensionCurve });
+    for (const invalid of [null, tensionCurve.slice(0, 2), [tensionCurve[1], tensionCurve[0], tensionCurve[2]],
+      [tensionCurve[0], { ...tensionCurve[1], tick: intent.startTick + 1 }, tensionCurve[2]],
+      [tensionCurve[0], { ...tensionCurve[1], t: Infinity }, tensionCurve[2]]]) {
+      expect(() => validateIntent({ ...intent, tensionCurve: invalid }, 407)).toThrow('tension curve');
+    }
+  });
   it('validates model track IDs and body shape before the MIDI worker', () => {
     const reply = (tracks: unknown) => ({ choices: [{ message: { content: JSON.stringify({ tracks }) } }] });
     const track = { id: 'Clarinet', body: 'C4 q' };

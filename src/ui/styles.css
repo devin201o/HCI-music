@@ -1301,6 +1301,15 @@ svg.lane .ghost text {
   margin: 0 4px 0 8px;
 }
 .trajectory-lane.trajectory-painting { cursor: crosshair; touch-action: none; }
+.trajectory-tension-target {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px var(--bg));
+  pointer-events: none;
+}
 .trajectory-paint-preview { stroke: var(--text); stroke-width: 1.5; }
 .trajectory-paint-preview.draft { fill-opacity: 0.34; }
 .trajectory-paint-preview.pending {

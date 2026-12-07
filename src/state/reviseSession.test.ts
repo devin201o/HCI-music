@@ -55,6 +55,28 @@ describe('Revise session', () => {
     expect(ports.request).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a drawing as the pending target and installs only the sealed mood with its audio', async () => {
+    const { session, ports, proposal, prepared } = setup();
+    const drawing = { ...paint, tensionCurve: [{ tick: paint.startTick, t: 0.72 }, { tick: paint.endTick, t: 0.1 }] };
+    const base = { duration_seconds: 407, keyframes: assessment.keyframes };
+    const actual = { ...assessment, keyframes: drawing.tensionCurve.map(({ tick, t }) => ({
+      time_seconds: tick / 960, valence: 0.25, arousal: -0.25, tension: t,
+    })) };
+    const editing = session.submit(drawing);
+    expect(ports.request.mock.calls[0][0]).toMatchObject(drawing);
+    expect(session.getSnapshot()).toMatchObject({ pending: { paint: drawing }, assessments: [] });
+    proposal.resolve({ phase: 'ready', revision: 'fixture', audioUrl: 'drawn.wav', mood: { base, spans: [actual] } });
+    await Promise.resolve();
+    expect(session.getSnapshot()).toMatchObject({ pending: { phase: 'loading' }, assessments: [] });
+    expect(ports.select.mock.calls).toEqual([['baseline.wav']]);
+    prepared.resolve('drawn.wav');
+    await editing;
+    expect(ports.select).toHaveBeenLastCalledWith('drawn.wav');
+    expect(session.getSnapshot()).toMatchObject({ moodBase: base, assessments: [actual] });
+    session.step(-1);
+    expect(session.getSnapshot().assessments).toEqual([]);
+  });
+
   it('uses the full mood supplied by each sealed take and restores it on undo', async () => {
     const { session, ports, prepared } = setup();
     prepared.resolve('take-A');

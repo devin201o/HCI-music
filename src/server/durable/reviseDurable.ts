@@ -7,6 +7,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../../model/revise';
 import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
+import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, sameTensionCurve } from '../../model/tensionCurve';
 import { ReviseHttpError } from '../reviseJobs';
 import type { LlmEnv } from '../structuredLlm';
 import { openDraft } from './phraseDraft';
@@ -22,7 +23,7 @@ const missingParent = () => new ReviseHttpError(409, 'That take is no longer ava
 const busy = () => new ReviseHttpError(409, 'Finish or cancel the previous revision first.');
 const sameIntent = (a: EditRequest, b: EditRequest) => a.sessionId === b.sessionId && a.requestId === b.requestId &&
   a.baseRevision === b.baseRevision && a.startTick === b.startTick && a.endTick === b.endTick && a.prompt === b.prompt &&
-  a.target.v === b.target.v && a.target.a === b.target.a && a.target.t === b.target.t;
+  a.target.v === b.target.v && a.target.a === b.target.a && a.target.t === b.target.t && sameTensionCurve(a.tensionCurve, b.tensionCurve);
 
 type Log = (event: string, data: object) => void;
 interface Options {
@@ -186,8 +187,11 @@ export class DurableReviseJobs {
         if (parent && (await tx.doc(ScoreJob, convo.id, baseRevision, parent)).phase !== 'ready') throw missingParent();
         const direction = intent.prompt ? `\nSupplemental musical direction for this paint only (subject to the mood target, writable range and score rules): ${JSON.stringify(intent.prompt)}`
           : '\nNo supplemental direction attached.';
+        const goal = intent.tensionCurve
+          ? `${ACTUALIZE_TENSION_GOAL}: Change the notes so the music follows the user's drawn tension. Keep valence and arousal as close to the parent as possible and report what the revised score actually expresses. Use each drawn tick and T value for the marked @mood anchors. Drawn ticks are allowed even when they are not slice starts; the end knot is the limit from the left. The original request, also in the draft, is:\n${formatTensionRequest(intent.tensionCurve)}`
+          : `Paint mood target V/A/T ${JSON.stringify(intent.target)}.`;
         await convo.admit(tx, { type: 'input', requestId, whenBusy: 'reject', content:
-          `New paint goal ${requestId}, selected parent ${baseRevision}. Writable ticks [${intent.startTick}, ${intent.endTick}); target V/A/T ${JSON.stringify(intent.target)}.\nRead ${SCORE_FILE} with startLine=0. Edit just this passage and fill its marked @mood line with predicted anchors. Validate and seal with goal_complete. Directions from previous paints do not carry over.${direction}` });
+          `New paint goal ${requestId}, selected parent ${baseRevision}. Writable ticks [${intent.startTick}, ${intent.endTick}).\n${goal}\nRead ${SCORE_FILE} with startLine=0. Edit just this passage and fill its marked @mood line. Validate and seal with goal_complete. Directions from previous paints do not carry over.${direction}` });
         await tx.doc(ScoreJob, convo.id, requestId, job);
         state.active = requestId;
         state.parent = baseRevision; // Browser selection, including an Undo branch, is named by this paint intent.

@@ -5,7 +5,7 @@ import type { MoodTrajectory } from '../../model/trajectory';
 import { trajectoryStops } from '../moodPalette';
 import type { LaneProps } from './drag';
 import { formatTime } from './drag';
-import { INTENSITY_H } from './geometry';
+import { INTENSITY_H, tensionY } from './geometry';
 
 export interface TrajectoryView {
   applied: readonly RevisionMoodSpan[];
@@ -31,7 +31,7 @@ export function moodAtTime(trajectory: MoodTrajectory, time: number, view?: Traj
   }
   const index = frames.findIndex((frame) => frame.time_seconds >= time);
   const right = index === -1 ? frames.at(-1)! : frames[index];
-  const left = index > 0 ? frames[index - 1] : right;
+  const left = index > 0 && right.time_seconds !== time ? frames[index - 1] : right;
   const f = left === right ? 0 : (time - left.time_seconds) / (right.time_seconds - left.time_seconds);
   const mix = (a: number, b: number) => a + (b - a) * f;
   return { v: mix(left.valence, right.valence), a: mix(left.arousal, right.arousal), t: mix(left.tension, right.tension) };
@@ -47,7 +47,7 @@ export function TrajectoryLayer({ trajectory, px, width, view, behindIntensity =
   // The procedural editor overlays its intensity curve; dedicated trajectory lanes don't.
   const y = behindIntensity
     ? (t: number) => INTENSITY_H - 4 - t * 14
-    : (t: number) => 6 + (1 - t) * (INTENSITY_H - 12);
+    : tensionY;
   const tension = [
     `0,${y(frames[0].tension)}`,
     ...frames.map((f) => `${f.time_seconds * px},${y(f.tension)}`),
@@ -91,7 +91,8 @@ export function TrajectoryLayer({ trajectory, px, width, view, behindIntensity =
         const id = `${gradient}-assessment-${i}`;
         const colors = trajectoryStops(keyframes);
         const assessedTension = keyframes.map((frame) => `${frame.time_seconds * px},${y(frame.tension)}`);
-        assessedTension.push(`${right},${y(keyframes.at(-1)!.tension)}`);
+        const last = keyframes.at(-1)!;
+        if (last.time_seconds !== end) assessedTension.push(`${right},${y(last.tension)}`);
         return (
           <g key={i} className="trajectory-applied">
             <defs>

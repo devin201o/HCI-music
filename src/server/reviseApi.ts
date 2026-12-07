@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 import { BASE_REVISION, GRID_TICKS, MAX_PAINT_PROMPT_LENGTH, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
 import { parsePhraseSliceTrajectory, type MoodTrajectory } from '../model/trajectory';
+import { parseTensionCurve, TENSION_CURVE_HEADER } from '../model/tensionCurve';
 import type { TranscriptFrame } from '../model/reviseTranscript';
 import { analyzeTake, CONTEXT_SECONDS, surroundingMood } from './analyzeTake';
 import { InvalidPatch, proposeEdit, type ScoreContext } from './reviseAgent';
@@ -25,7 +26,7 @@ const bounded = (x: unknown, lo: number, hi: number): x is number => typeof x ==
 
 export function validateIntent(raw: unknown, referenceSeconds: number): EditRequest {
   if (!raw || typeof raw !== 'object') throw new ReviseHttpError(400, 'Expected a paint request.');
-  const { sessionId, requestId, baseRevision, startTick: start, endTick: end, target, prompt } = raw as Partial<EditRequest>;
+  const { sessionId, requestId, baseRevision, startTick: start, endTick: end, target, prompt, tensionCurve: drawing } = raw as Partial<EditRequest>;
   if (!validId(sessionId) || !validId(requestId) || (baseRevision !== BASE_REVISION && !validId(baseRevision))) {
     throw new ReviseHttpError(400, 'Missing or invalid revision IDs.');
   }
@@ -39,9 +40,15 @@ export function validateIntent(raw: unknown, referenceSeconds: number): EditRequ
   if (prompt !== undefined && (typeof prompt !== 'string' || prompt.length > MAX_PAINT_PROMPT_LENGTH)) {
     throw new ReviseHttpError(400, `Paint prompt must be text up to ${MAX_PAINT_PROMPT_LENGTH} characters.`);
   }
+  let tensionCurve: EditRequest['tensionCurve'];
+  if (drawing !== undefined) {
+    try { tensionCurve = parseTensionCurve(drawing, { startTick: start, endTick: end }); }
+    catch (err) { throw new ReviseHttpError(400, (err as Error).message); }
+  }
   const direction = prompt?.trim();
   return { sessionId, requestId, baseRevision, startTick: start, endTick: end,
-    target: { v: target.v, a: target.a, t: target.t }, ...(direction ? { prompt: direction } : {}) };
+    target: { v: target.v, a: target.a, t: tensionCurve?.[0].t ?? target.t }, ...(direction ? { prompt: direction } : {}),
+    ...(tensionCurve ? { tensionCurve } : {}) };
 }
 
 async function body(req: IncomingMessage, maxBytes: number, capture?: (raw: string) => void): Promise<unknown> {
@@ -350,6 +357,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
               throw new ReviseHttpError(503, setup);
             });
             const intent = validateIntent(raw, (await reference()).duration_seconds);
+            if (intent.tensionCurve && !durable) throw new ReviseHttpError(409, 'Drawing a tension curve requires Durable Revise.');
             await audit.append('edit.submitted', { clientId, ...intent }).catch(() => {
               throw new ReviseHttpError(503, 'Could not write the revision audit log. Check .revise/revise.log permissions.');
             });
@@ -376,6 +384,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           if (resource === 'baseline' && path.length === 2) {
             if (a === 'score.phraseslice' && method === 'GET') {
               const { text } = await baselineScore();
+              if (durable) res.setHeader(TENSION_CURVE_HEADER, '1');
               res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end(text);
               return;
             }

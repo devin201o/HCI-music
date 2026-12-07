@@ -1,6 +1,7 @@
 import type { MoodPoint } from '../config/moodSpace';
 import { clamp } from './types';
 import type { MoodFrame, MoodTrajectory } from './trajectory';
+import type { TensionPoint } from './tensionCurve';
 
 export const REVISE_API = '/api/revise';
 export const TICKS_PER_SECOND = 960; // 120 BPM at 480 PPQ
@@ -16,6 +17,7 @@ export interface Paint {
   endTick: number;
   target: MoodPoint;
   prompt?: string;
+  tensionCurve?: TensionPoint[];
 }
 export interface EditRequest extends Paint {
   sessionId: string;
@@ -41,11 +43,14 @@ export type EditStatus =
   | { phase: 'failed'; error: string; retryAnalysis?: true }
   | { phase: 'cancelled' };
 
-export function paintBounds(anchorSec: number, endSec: number, limitSec: number) {
+export function paintTick(seconds: number, limitSec: number) {
   const last = Math.min(SCORE_END_TICK, Math.floor(limitSec * TICKS_PER_SECOND / GRID_TICKS) * GRID_TICKS);
-  const snap = (sec: number) => clamp(Math.round(sec * TICKS_PER_SECOND / GRID_TICKS) * GRID_TICKS, 0, last);
-  const start = snap(anchorSec);
-  const end = clamp(snap(endSec), start - MAX_PAINT_TICKS, start + MAX_PAINT_TICKS);
+  return clamp(Math.round(seconds * TICKS_PER_SECOND / GRID_TICKS) * GRID_TICKS, 0, last);
+}
+
+export function paintBounds(anchorSec: number, endSec: number, limitSec: number) {
+  const start = paintTick(anchorSec, limitSec);
+  const end = clamp(paintTick(endSec, limitSec), start - MAX_PAINT_TICKS, start + MAX_PAINT_TICKS);
   return { startTick: Math.min(start, end), endTick: Math.max(start, end) };
 }
 

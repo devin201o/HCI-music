@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { formatMoodLine, parseScoreMood } from '../../model/scoreMood';
-import { applyReplacements, checkDraft, draftLayout, openDraft, splitAtPaintEdges, validateSeed } from './phraseDraft';
+import { formatTensionRequest } from '../../model/tensionCurve';
+import { applyReplacements, checkDraft, draftLayout, openDraft, sealDraftText, splitAtPaintEdges, validateSeed } from './phraseDraft';
 import { compilePhraseSlice, lintPhraseSlice, parsePhraseSlice } from './vendor/phraseslice/phrase-slice';
 
 const seed = readFileSync('scripts/revise/fixtures/phraseslices_score.txt', 'utf8');
@@ -66,6 +67,27 @@ describe('PhraseSlice draft contract', () => {
     expect(checkDraft(edited.replace(formatMoodLine(range), formatMoodLine({ ...range, endTick: range.endTick + 120 }, anchors)), seed, range, clocks))
       .toContainEqual(expect.objectContaining({ code: 'mood', message: expect.stringContaining('keep the paint bounds') }));
     expect(() => parseScoreMood(edited)).toThrow('needs 1–96 anchors');
+  });
+
+  it('compares the entire curve against the immutable drawing, even if its temporary comment is cleared', () => {
+    const goal = { ...range, tensionCurve: [{ tick: range.startTick, t: 0.2 }, { tick: range.endTick, t: 0.2 }] };
+    const withRequest = openDraft(seed, goal);
+    const comment = formatTensionRequest(goal.tensionCurve);
+    const slot = draftLayout(withRequest, goal);
+    const exact = formatMoodLine(goal, goal.tensionCurve.map(point => ({ ...point, v: 0.1, a: 0.2 })));
+    const overshoot = formatMoodLine(goal, [{ ...goal.tensionCurve[0], v: 0.1, a: 0.2 },
+      { tick: 207360, v: 0.1, a: 0.2, t: 0.5 }, { ...goal.tensionCurve[1], v: 0.1, a: 0.2 }]);
+    expect(() => applyReplacements(withRequest, [{ oldText: comment, newText: comment.replace('0.2', '0.5') }],
+      slot.parts, slot.moodLine, slot.requestLine)).toThrow('leave the @user_request comment');
+    const cleared = applyReplacements(withRequest, [{ oldText: comment, newText: '' }, { oldText: originalPart, newText: valid },
+      { oldText: formatMoodLine(goal), newText: overshoot }], slot.parts, slot.moodLine, slot.requestLine);
+    expect(checkDraft(cleared, seed, goal, slot.clocks)).toContainEqual(expect.objectContaining({ code: 'mood',
+      message: expect.stringContaining('Drawn tension at tick 207360') }));
+    const repaired = cleared.replace(overshoot, exact);
+    expect(checkDraft(repaired, seed, goal, slot.clocks)).toEqual([]);
+    expect(sealDraftText(repaired, slot.requestLine)).toBe(change(valid).replace(formatMoodLine(range), exact));
+    const noNotes = withRequest.replace(formatMoodLine(goal), exact);
+    expect(checkDraft(noNotes, seed, goal, slot.clocks)).toContainEqual(expect.objectContaining({ code: 'no-sounding-change' }));
   });
 
   it('rejects rewriting inherited mood, even when the inherited span overlaps the paint', () => {

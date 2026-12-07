@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { BASE_REVISION, TICKS_PER_SECOND, type EditRequest, type ScoreMood } from '../../model/revise';
 import { formatMoodLine, ORIGINAL_SCORE_FILE, parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
+import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, TENSION_REQUEST_PREFIX } from '../../model/tensionCurve';
 import { moodAtTime } from '../../ui/timeline/TrajectoryLayer';
 import { draftLayout, openDraft } from './phraseDraft';
 import { DurableReviseJobs } from './reviseDurable';
@@ -171,6 +172,56 @@ describe('SQLite Revise backend', () => {
       await rm(directory, { recursive: true, force: true });
     }
   }, 20_000);
+
+  it('actualizes a drawn curve, blocks an approximate curve, and seals without the temporary request comment', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'arc-score-draw-tension-'));
+    const render = vi.fn(testWav);
+    const { faux, log, options } = harnessOptions(directory, render);
+    const service = await DurableReviseJobs.open(options);
+    try {
+      const tensionCurve = [{ tick: intent.startTick, t: 0.2 }, { tick: intent.startTick + 120, t: 0.9 }, { tick: intent.endTick, t: 0.5 }];
+      const goal = { ...intent, target: { ...intent.target, t: 0.2 }, tensionCurve };
+      const comment = formatTensionRequest(tensionCurve);
+      const knots = tensionCurve.map(point => ({ ...point, v: 0.12, a: 0.3 }));
+      const missingPeak = formatMoodLine(goal, [knots[0], knots[2]]), exact = formatMoodLine(goal, knots);
+      const results: { failed: boolean; text: string }[] = [];
+      let heardGoal = '';
+      faux.setResponses([({ messages }) => {
+        const first = messages.find(message => message.role === 'user');
+        if (first?.role === 'user' && typeof first.content === 'string') heardGoal = first.content;
+        return read;
+      }, capture(results, edit(1, [part, good], [formatMoodLine(goal), missingPeak])), capture(results, seal(2)),
+      capture(results, edit(2, [missingPeak, exact])), capture(results, seal(3))]);
+      expect(await service.submit(goal)).toEqual({ phase: 'revising' });
+      await expect(service.submit({ ...goal, tensionCurve: [{ ...tensionCurve[0] }, { ...tensionCurve[1], t: 0.8 }, tensionCurve[2]] }))
+        .rejects.toThrow('different edit');
+      await phase(service, goal, 'ready');
+      expect(heardGoal).toContain(ACTUALIZE_TENSION_GOAL);
+      expect(heardGoal).toContain(comment);
+      expect(results[0]).toMatchObject({ failed: false, text: expect.stringContaining(`* | ${comment}`) });
+      expect(results[1]).toMatchObject({ failed: true, text: expect.stringContaining(`Drawn tension at tick ${tensionCurve[1].tick}`) });
+      expect(results[2]).toMatchObject({ failed: true, text: expect.stringContaining('"sealed":false') });
+      expect(results[3]).toMatchObject({ failed: false, text: expect.stringContaining('"count":0') });
+      expect(render).toHaveBeenCalledTimes(1);
+      const take = (await service.take(goal.sessionId, goal.requestId))!;
+      const text = await readFile(take.score, 'utf8');
+      expect(text).not.toContain(TENSION_REQUEST_PREFIX);
+      expect(text).toBe(draft.replace(part, good).replace(formatMoodLine(goal), exact));
+      expect(await readFile(take.midi)).toEqual(Buffer.from(compilePhraseSlice(text)));
+      const mood = parseScoreMood(text), original = parseScoreMood(seed);
+      expect(await service.status(goal.sessionId, goal.requestId)).toMatchObject({ mood });
+      expect(sample(mood, goal.startTick - 0.01)).toEqual(sample(original, goal.startTick - 0.01));
+      expect(sample(mood, tensionCurve[1].tick)?.t).toBe(0.9);
+      expect(sample(mood, goal.endTick - 0.01)?.t).toBeCloseTo(0.5, 5);
+      expect(sample(mood, goal.endTick)).toEqual(sample(original, goal.endTick));
+      expect(log.mock.calls.filter(([event]) => event === 'durable.ready')).toMatchObject([
+        ['durable.ready', { seal: { hash: scoreHash(text), version: 3 } }],
+      ]);
+    } finally {
+      await service.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  }, 15_000);
 
   it('keeps cancelled, unsealed and reset drafts out of the take history', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'arc-score-cancel-'));

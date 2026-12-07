@@ -35,8 +35,9 @@ export function parseMoodLine(raw: string): RevisionMoodSpan {
   const keyframes = anchors.map((anchor: unknown, i: number) => {
     if (!record(anchor) || Object.keys(anchor).length !== 4) throw new Error(`@mood anchor ${i + 1} needs tick, v, a, and t.`);
     const { tick, v, a, t } = anchor;
-    if (!inRange(tick, startTick, endTick - 1) || !Number.isInteger(tick) || tick <= previous || (i === 0 && tick !== startTick)) {
-      throw new Error(`@mood anchors must start at tick ${startTick}, then strictly increase before ${endTick}.`);
+    // An end knot, if present, sets the limit from the left; the span still excludes endTick.
+    if (!inRange(tick, startTick, endTick) || !Number.isInteger(tick) || tick <= previous || (i === 0 && tick !== startTick)) {
+      throw new Error(`@mood anchors must start at tick ${startTick}, then strictly increase up to ${endTick}.`);
     }
     if (!inRange(v, -1, 1) || !inRange(a, -1, 1) || !inRange(t, 0, 1)) {
       throw new Error(`@mood anchor ${i + 1}: V/A must be finite in [-1,1] and T in [0,1].`);
