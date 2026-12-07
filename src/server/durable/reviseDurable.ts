@@ -34,8 +34,8 @@ interface Options {
   editMs?: number;
 }
 
-export function terraModels({ key, model: id, baseUrl }: LlmEnv) {
-  if (!id?.startsWith('chatgpt/')) throw new ReviseHttpError(503, 'Durable Revise requires a chatgpt/ Responses model.');
+export function gatewayModels({ key, model: id, baseUrl }: LlmEnv) {
+  if (!id) throw new ReviseHttpError(503, 'Durable Revise requires LLM_MODEL to be set.');
   const provider = 'arc-gateway';
   const models = createModels();
   models.setProvider(createProvider({ id: provider, baseUrl, auth: { apiKey: {

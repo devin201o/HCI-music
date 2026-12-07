@@ -278,12 +278,12 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
       // Keep the legacy path independent of SQLite and the PhraseSlice seed unless the flag is on.
       const openJobs = async () => {
         if (!durable) return new ReviseJobs(baselineFiles, run);
-        const [{ DurableReviseJobs, terraModels }, { validateSeed }, { wavRenderer }] = await Promise.all([
+        const [{ DurableReviseJobs, gatewayModels }, { validateSeed }, { wavRenderer }] = await Promise.all([
           import('./durable/reviseDurable'), import('./durable/phraseDraft'), import('./durable/renderScore'),
         ]);
         const [{ text: seed }, midi] = await Promise.all([baselineScore(), readFile(baselineFiles.midi)]);
         validateSeed(seed, midi);
-        return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable'), seed, ...terraModels(llm),
+        return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable'), seed, ...gatewayModels(llm),
           render: wavRenderer(renderer, root), log: (event, data) => audit.record(event, data) });
       };
       const opened = openJobs().catch(err => {
