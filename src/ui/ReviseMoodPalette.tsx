@@ -5,10 +5,12 @@ import { wheelColor } from './moodPalette';
 import { auditRevise } from './reviseAuditClient';
 
 const MIME = 'application/x-arc-revise-mood';
+const SWATCH_MIME = 'application/x-arc-revise-swatch';
 const PALETTE_KEY = 'arc-score:revise-mood-palette';
 export const MAX_NAME_LENGTH = 64;
 export type SavedMood = MoodPoint & { name: string; prompt: string };
 type Origin = 'selection' | 'live';
+type DragOrigin = Origin | 'swatch';
 export const sameMood = (a: SavedMood, b: SavedMood) => a.v === b.v && a.a === b.a && a.t === b.t && a.name === b.name && a.prompt === b.prompt;
 export const moodLabel = ({ v, a, t }: MoodPoint) => `Valence ${v.toFixed(2)}, arousal ${a.toFixed(2)}, tension ${t.toFixed(2)}`;
 export const snapshotMood = (point: MoodPoint, name = '', prompt = ''): SavedMood => ({
@@ -32,8 +34,8 @@ function loadPalette(): SavedMood[] {
 
 export function useReviseMoodPalette() {
   const [items, setItems] = useState(loadPalette);
-  const [dragging, setDragging] = useState<Origin | null>(null);
-  const pulled = useRef<{ mood: SavedMood; origin: Origin } | null>(null);
+  const [dragging, setDragging] = useState<DragOrigin | null>(null);
+  const pulled = useRef<{ mood: SavedMood; origin: DragOrigin } | null>(null);
 
   useEffect(() => {
     try { window.localStorage.setItem(PALETTE_KEY, JSON.stringify(items)); }
@@ -45,27 +47,47 @@ export function useReviseMoodPalette() {
     setItems([...items, mood]);
     auditRevise('mood.reify', { mood, source, origin });
   };
+  const remove = (mood: SavedMood, source: 'drop' | 'button') => {
+    setItems(items => items.filter(saved => !sameMood(saved, mood)));
+    auditRevise('mood.delete', { mood, source });
+  };
   const finish = () => { pulled.current = null; setDragging(null); };
+  const draggedSwatch = (e: DragEvent) =>
+    pulled.current?.origin === 'swatch' && e.dataTransfer.types.includes(SWATCH_MIME) ? pulled.current.mood : undefined;
 
   return {
-    items, dragging, save, finish,
-    start(data: DataTransfer, mood: SavedMood, origin: Origin) {
-      data.effectAllowed = 'copy';
-      data.setData(MIME, JSON.stringify(mood));
+    items, dragging, save, remove, finish,
+    start(data: DataTransfer, mood: SavedMood, origin: DragOrigin) {
+      data.effectAllowed = origin === 'swatch' ? 'move' : 'copy';
+      if (origin === 'swatch') data.setData(SWATCH_MIME, '1');
+      else data.setData(MIME, JSON.stringify(mood));
       pulled.current = { mood, origin };
       setDragging(origin);
     },
     dragOver(e: DragEvent) {
-      if (!pulled.current || !e.dataTransfer.types.includes(MIME)) return;
+      if (!pulled.current || pulled.current.origin === 'swatch' || !e.dataTransfer.types.includes(MIME)) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
     },
     drop(e: DragEvent) {
       const snapshot = pulled.current;
-      if (!snapshot || !e.dataTransfer.types.includes(MIME)) return;
+      if (!snapshot || snapshot.origin === 'swatch' || !e.dataTransfer.types.includes(MIME)) return;
       e.preventDefault();
       finish();
       save(snapshot.mood, 'drop', snapshot.origin);
+    },
+    trashOver(e: DragEvent) {
+      if (!draggedSwatch(e)) return false;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      return true;
+    },
+    trashDrop(e: DragEvent) {
+      const mood = draggedSwatch(e);
+      if (!mood) return;
+      e.preventDefault();
+      finish();
+      remove(mood, 'drop');
     },
   };
 }
