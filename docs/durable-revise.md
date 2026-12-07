@@ -1,6 +1,6 @@
-# Durable PhraseSlice Revise (dev experiment)
+# Durable PhraseSlice Revise
 
-Run `pnpm prepare:revise` as for legacy Revise. With Node 22.19+ and a gateway model that supports the Responses API, set `REVISE_BACKEND=durable` in `.env` and restart Vite. Open `/`. Unset the flag to restore the score-patch backend. `REVISE_MOOD_MODE=assessed` always uses the separate legacy Gemini assessment path. Use only one dev server with durable Revise enabled per checkout.
+Follow the [demo quickstart](../README.md#run-it). `npm run prepare:revise` only needs Node and npm to prepare the baseline and renderer; Durable Revise uses the bundled TypeScript parser. Leave `REVISE_BACKEND` and `REVISE_MOOD_MODE` unset, and use a gateway model that supports the Responses API. Open `/`. Run only one dev server per checkout.
 
 The bundled [PhraseSlice score](../scripts/revise/fixtures/phraseslices_score.txt) is available to the agent as `phraseslices_score.original.txt` and is the source for **Show reference**. `read` requires an explicit filename. Only `phraseslices_score.txt` is writable. It starts with the selected take’s exact notes and mood; the host splits slices at the painted edges and adds one marked `@mood` line. The agent edits both the marked instrument bodies and that line by exact text replacement.
 
@@ -27,8 +27,8 @@ There is one durable conversation per video session. Each new paint starts from 
 ## Verification
 
 ```sh
-pnpm test src/server/durable src/state/reviseSession.test.ts
-pnpm build
+npm test -- src/server/durable src/state/reviseSession.test.ts
+npm run build
 ```
 
 The tests cover lossless splitting, explicit file reads, lint and repair of invalid notes and mood, and SQLite recovery after sealing. A two-paint test compiles the stored score by itself and checks that the parsed mood matches the ready take, including exact paint edges. It then branches from the first take and checks that the second paint doesn’t leak into the branch. A drawing test checks that an approximate T curve fails both tools, then seals a cleaned score after repair. Playback state tests cover restoring derived mood on undo and keeping a drawing separate from the active mood until its audio is ready.

@@ -214,7 +214,7 @@ export function ReviseApp() {
       const response = await fetch(`${BASE}/score.phraseslice`, { headers: reviseAuditHeaders(), signal: abort.signal });
       if (!response.ok || !response.headers.get('Content-Type')?.includes('text/plain')) {
         const status = await response.json().catch(() => null);
-        throw new Error(status?.error ?? 'Revise needs the Vite dev server. Run pnpm prepare:revise first.');
+        throw new Error(status?.error ?? 'Revise needs the Vite dev server. Run npm run prepare:revise first.');
       }
       const moodTrajectory = parsePhraseSliceTrajectory(await response.text());
       const original = await audio.prepareScore(`${BASE}/score.wav`, abort.signal);

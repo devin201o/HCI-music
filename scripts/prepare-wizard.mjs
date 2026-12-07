@@ -6,7 +6,7 @@ import { parsePhraseSliceTrajectory } from '../src/model/trajectory.ts';
 
 const [midi, phraseSlice, soundfont] = process.argv.slice(2);
 if (!midi || !phraseSlice || !soundfont) {
-  console.error('Usage: pnpm prepare:wizard <score.mid> <PhraseSlice score> <general-midi.sf2>');
+  console.error('Usage: npm run prepare:wizard -- <score.mid> <PhraseSlice score> <general-midi.sf2>');
   process.exit(1);
 }
 

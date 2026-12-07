@@ -127,11 +127,11 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const renderer = join(root, '.revise', 'renderer', 'render-take.mjs');
   const llm = { key: env.LLM_API_KEY, model: env.LLM_MODEL, baseUrl: env.LLM_BASE_URL || 'https://openrouter.ai/api/v1' };
   const jointMood = env.REVISE_MOOD_MODE !== 'assessed';
-  const durable = jointMood && env.REVISE_BACKEND === 'durable';
+  const durable = jointMood && (env.REVISE_BACKEND || 'durable') === 'durable';
   const phraseAware = jointMood && env.REVISE_PHRASE_CONTEXT !== 'off';
   const phraseSources = ['composition_phrases_with_semantic_content.txt', 'composition_phrases.txt'];
   const analysisLlm = { ...llm, model: env.LLM_ANALYSIS_MODEL || 'openrouter/google/gemini-4-hydrogen' };
-  const setup = 'Run pnpm prepare:revise to install the revision tools and score.';
+  const setup = 'Run npm run prepare:revise to prepare the baseline score and renderer.';
   let score: Promise<{ text: string; reference: MoodTrajectory }> | undefined;
   const baselineScore = () => score ??= readFile(baselineSource, 'utf8')
     .then(text => ({ text, reference: parsePhraseSliceTrajectory(text) }))
@@ -353,8 +353,11 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
             if (!llm.key || !llm.model) throw new ReviseHttpError(503, 'Set LLM_API_KEY and LLM_MODEL in .env and restart the dev server.');
             try { checkModel(llm.model); if (!jointMood) checkModel(analysisLlm.model); }
             catch (err) { throw new ReviseHttpError(503, (err as Error).message); }
-            await Promise.all([access(renderer), access(baselineFiles.midi), ...(durable ? [] : [access(python)])]).catch(() => {
+            await Promise.all([access(renderer), access(baselineFiles.midi)]).catch(() => {
               throw new ReviseHttpError(503, setup);
+            });
+            if (!durable) await access(python).catch(() => {
+              throw new ReviseHttpError(503, 'Legacy Revise requires separate Python worker setup. Unset REVISE_BACKEND and REVISE_MOOD_MODE to use Durable Revise.');
             });
             const intent = validateIntent(raw, (await reference()).duration_seconds);
             if (intent.tensionCurve && !durable) throw new ReviseHttpError(409, 'Drawing a tension curve requires Durable Revise.');

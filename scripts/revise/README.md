@@ -1,10 +1,10 @@
 # Local splice proof
 
-This directory contains the MIDI worker, renderer and headless splice proof for [Paint to revise](../../docs/paint-to-revise.md). The feature uses the original `composition.mid` as its starting point and never rewrites the parent MIDI, trajectory, or Wizard render. Run `pnpm prepare:revise` from the repository root to prepare the local app's baseline and workers.
+This directory contains the MIDI worker, renderer and headless splice proof for [Paint to revise](../../docs/paint-to-revise.md). The feature uses the original `composition.mid` as its starting point and never rewrites the parent MIDI, trajectory, or Wizard render. Run `npm run prepare:revise` from the repository root to prepare the demo's baseline and renderer. This does not require Python.
 
-## Validate and generate the take
+## Legacy splice proof (optional)
 
-From the repository root, use the `text-to-midi/` clone. If it is missing:
+The commands below are for testing the historical Python MIDI worker, not for setting up the demo. From the repository root, use the `text-to-midi/` clone. If it is missing:
 
 ```sh
 git clone https://github.com/potkolainen/text-to-midi.git text-to-midi
@@ -37,7 +37,7 @@ Render **both** takes, using the same bank, renderer, 0.8 gain and 2 s release t
 repo=$PWD
 mkdir "$scratch/renderer"
 printf '{"name":"revise-listening-test","private":true}\n' > "$scratch/renderer/package.json"
-pnpm --dir "$scratch/renderer" add -E spessasynth_core@4.4.15 generaluser@1.47.1
+npm --prefix "$scratch/renderer" install --save-exact spessasynth_core@4.4.15 generaluser@1.47.1
 cp scripts/revise/render-take.mjs "$scratch/renderer/"
 node "$scratch/renderer/render-take.mjs" "$repo/composition.mid" "$scratch/baseline.wav"
 node "$scratch/renderer/render-take.mjs" "$scratch/furtive.mid" "$scratch/furtive.wav"

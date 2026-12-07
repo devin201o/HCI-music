@@ -72,7 +72,7 @@ export function AgentTranscript({ sessionId }: { sessionId: string }) {
       <header><h2>Agent transcript</h2><span role="status" className={trace.busy && connection === 'online' ? 'agent-live' : 'dim'}>{status}</span></header>
       <div className="agent-log" role="log" aria-live="off" tabIndex={0} aria-label="Conversation"
         ref={scroll} onScroll={e => { const el = e.currentTarget; follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32; }}>
-        {trace.unavailable ? <p className="dim">Enable <code>REVISE_BACKEND=durable</code> to see the live transcript.</p>
+        {trace.unavailable ? <p className="dim">The live transcript is only available with Durable Revise.</p>
           : !rows.length && <p className="dim">{trace.busy ? 'The agent is working…' : 'Paint a mood to start the conversation.'}</p>}
         {trace.earlier && <p className="dim">Showing recent transcript entries.</p>}
         {rows.map(row => {
