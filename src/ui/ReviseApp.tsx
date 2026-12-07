@@ -1,19 +1,20 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { fixedPlayer, player } from '../audio/instance';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { fixedPlayer, player, usePlayhead } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
 import { MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
-import { parseTrajectory } from '../model/trajectory';
+import { parsePhraseSliceTrajectory } from '../model/trajectory';
 import { ReviseSession } from '../state/reviseSession';
 import { useStore } from '../state/store';
 import { Notice } from './App';
 import { AgentTranscript } from './AgentTranscript';
 import { ReviseMoodPanel } from './ReviseMoodPanel';
+import { ReferenceTeleprompt } from './ReferenceTeleprompt';
 import { pickVideo } from './loadVideo';
 import { wheelColor } from './moodPalette';
 import { cancelRevision, closeRevisionSession, requestRevision } from './reviseClient';
 import { auditRevise, bindReviseAudit, flushReviseAuditOnExit, reviseAuditHeaders } from './reviseAuditClient';
-import { PaintLane } from './timeline/PaintLane';
 import { Timeline } from './timeline/Timeline';
+import { moodAtTime } from './timeline/TrajectoryLayer';
 import { VideoPane } from './VideoPane';
 
 const BASE = `${REVISE_API}/baseline`;
@@ -21,12 +22,14 @@ const BASE = `${REVISE_API}/baseline`;
 function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAudioElement>; referenceEnd: number }) {
   const view = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [target, setTarget] = useState<MoodPoint>({ v: 0, a: 0, t: 0.35 });
+  const [followMood, setFollowMood] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [draft, setDraft] = useState<Paint | null>(null);
   const [showReference, setShowReference] = useState(false);
   const [pickingMood, setPickingMood] = useState(false);
   const [metadata, setMetadata] = useState<{ video: string; seconds: number }>();
   const video = useStore((s) => s.video?.url ?? '');
+  const trajectory = useStore(s => s.history.present.moodTrajectory);
   const lastVideo = useRef(video);
   const limit = video && metadata?.video === video ? Math.min(metadata.seconds, referenceEnd, SCORE_END_TICK / TICKS_PER_SECOND) : 0;
 
@@ -62,10 +65,19 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
     return () => window.removeEventListener('keydown', key);
   }, [session, pickingMood]);
 
+  const { assessments: applied } = view;
+  const trajectoryView = { applied, showReference };
+  const sampleLiveTarget = useCallback((time: number) => trajectory
+    ? moodAtTime(trajectory, Math.min(time, trajectory.duration_seconds), { applied, showReference }) ?? target : target,
+  [trajectory, applied, showReference, target]);
+  const liveTargetAt = followMood ? sampleLiveTarget : undefined;
+  const getTarget = () => liveTargetAt?.(usePlayhead.getState().time) ?? target;
   const changeTarget = (change: Partial<MoodPoint>, source: string, timeSeconds?: number) => {
-    const next = { ...target, ...change };
-    auditRevise('mood.change', { source, previous: target, target: next, timeSeconds });
+    const previous = getTarget();
+    const next = { ...previous, ...change };
+    auditRevise('mood.change', { source, previous, target: next, timeSeconds });
     setTarget(next);
+    setFollowMood(false);
     setPickingMood(false);
   };
 
@@ -88,13 +100,19 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
   return (
     <>
       <section className="stage revise-stage">
-        <VideoPane key={video} fixed onDuration={(seconds) => setMetadata({ video, seconds })} />
-        <ReviseMoodPanel target={target} picking={pickingMood} togglePicker={() => setPickingMood(!pickingMood)}
+        <div className="revise-video">
+          <VideoPane key={video} fixed onDuration={(seconds) => setMetadata({ video, seconds })} />
+          {video && <ReferenceTeleprompt />}
+        </div>
+        <ReviseMoodPanel target={target} liveTargetAt={liveTargetAt} onFollowChange={live => {
+          auditRevise('mood.follow', { live });
+          setFollowMood(live);
+          if (live) setPickingMood(false);
+        }} picking={pickingMood} togglePicker={() => setPickingMood(!pickingMood)}
           onChange={changeTarget} prompt={prompt} onPromptChange={setPrompt} />
       </section>
       <section className="revise-bar" aria-label="Revision status and history">
         <div className="revise-readout">
-          {pending && <span className="revise-spinner" aria-hidden="true" />}
           <div>
             <div role="status" aria-live={draft ? 'off' : 'polite'} aria-atomic="true">
               <b>{status}</b>{shown && <> <span className="revise-swatch" style={{ background: wheelColor(shown.target.v, shown.target.a) }} />
@@ -107,7 +125,7 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
                 : showReference ? 'Showing the original mood trajectory.'
                   : moodSource === 'predicted' ? 'Predicted mood · based on the revised score, not the rendered audio.'
                   : moodSource === 'assessed' ? 'Assessed mood · based on the rendered audio.'
-                  : limit > 0 ? `Pick a mood and drag on the Paint Mood lane (up to ${MAX_PAINT_SECONDS} s).`
+                  : limit > 0 ? `Pick a mood and drag on the Mood trajectory (up to ${MAX_PAINT_SECONDS} s).`
                   : 'Load a video to select a passage.'}
             </div>
           </div>
@@ -124,11 +142,10 @@ function PaintEditor({ session, referenceEnd }: { session: ReviseSession<HTMLAud
           <button type="button" disabled={!canReset} onClick={resetToBaseline}>Reset to baseline</button>
         </div>
       </section>
-      <Timeline readOnly trajectoryView={{ applied: view.assessments, preview: draft ?? pending?.paint, showReference,
-        pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }} paintLane={(lane) => (
-        <PaintLane key={`${video}:${view.revision}`} {...lane} view={view} limit={limit} target={target} prompt={prompt}
-          draft={draft} onDraft={setDraft} onSubmit={(paint, strokeId) => void session.submit(paint, { strokeId })} />
-      )} />
+      <Timeline readOnly trajectoryView={{ ...trajectoryView,
+        pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
+        trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, view, limit, getTarget, prompt, draft,
+          onDraft: setDraft, onSubmit: (paint, strokeId) => void session.submit(paint, { strokeId }) }} />
     </>
   );
 }
@@ -164,12 +181,12 @@ export function ReviseApp() {
     };
     window.addEventListener('pagehide', pageHide);
     void (async () => {
-      const response = await fetch(`${BASE}/trajectory.json`, { headers: reviseAuditHeaders(), signal: abort.signal });
-      if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) {
+      const response = await fetch(`${BASE}/score.phraseslice`, { headers: reviseAuditHeaders(), signal: abort.signal });
+      if (!response.ok || !response.headers.get('Content-Type')?.includes('text/plain')) {
         const status = await response.json().catch(() => null);
         throw new Error(status?.error ?? 'Revise needs the Vite dev server. Run pnpm prepare:revise first.');
       }
-      const moodTrajectory = parseTrajectory(await response.json());
+      const moodTrajectory = parsePhraseSliceTrajectory(await response.text());
       const original = await audio.prepareScore(`${BASE}/score.wav`, abort.signal);
       if (abort.signal.aborted) { audio.discardScore(original); return; }
       session = new ReviseSession(original, {

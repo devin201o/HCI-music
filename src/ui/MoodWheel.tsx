@@ -5,10 +5,12 @@ import { fromWheel, toWheel } from './moodWheelGeometry';
 import { wheelBackground } from './moodPalette';
 
 type Plane = Pick<MoodPoint, 'v' | 'a'>;
+export type WheelTrailSegment = { id: number; from: Plane; to: Plane };
 
-export function MoodWheel({ point, customs, onChange }: {
+export function MoodWheel({ point, customs, trail, onChange }: {
   point: Plane;
   customs: Mood[];
+  trail?: readonly WheelTrailSegment[];
   onChange: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
 }) {
   const selected = toWheel(point.v, point.a);
@@ -34,6 +36,12 @@ export function MoodWheel({ point, customs, onChange }: {
         onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && place(e)}
       >
         <path d="M-100 0H100 M0 -100V100" className="ms-axis" />
+        {trail && <g className="ms-live-trail" aria-hidden="true" pointerEvents="none">
+          {trail.map(({ id, from, to }) => {
+            const start = toWheel(from.v, from.a), end = toWheel(to.v, to.a);
+            return <line key={id} x1={start.x * 100} y1={start.y * 100} x2={end.x * 100} y2={end.y * 100} />;
+          })}
+        </g>}
         {[...MOOD_NAMES, ...customs].map((m) => {
           const p = moodPoint(m);
           const { x, y } = toWheel(p.v, p.a);

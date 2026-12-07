@@ -13,8 +13,8 @@ const change = (newText: string) => applyReplacements(draft, [{ oldText: origina
 const valid = '    Clarinet: r e F#5 h v57 A5 q v54 r s';
 
 describe('PhraseSlice draft contract', () => {
-  it('bundles the exact original sounding events and reference records', () => {
-    expect(() => validateSeed(seed, readFileSync('composition.mid'), JSON.parse(readFileSync('trajectory.json', 'utf8')))).not.toThrow();
+  it('bundles the exact original sounding events', () => {
+    expect(() => validateSeed(seed, readFileSync('composition.mid'))).not.toThrow();
     expect(parsePhraseSlice(seed).phrases).toHaveLength(38);
   });
 

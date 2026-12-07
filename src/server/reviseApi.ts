@@ -9,7 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 import { BASE_REVISION, GRID_TICKS, MAX_PAINT_PROMPT_LENGTH, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
-import { parseTrajectory } from '../model/trajectory';
+import { parsePhraseSliceTrajectory, type MoodTrajectory } from '../model/trajectory';
 import type { TranscriptFrame } from '../model/reviseTranscript';
 import { analyzeTake, CONTEXT_SECONDS, surroundingMood } from './analyzeTake';
 import { InvalidPatch, proposeEdit, type ScoreContext } from './reviseAgent';
@@ -114,7 +114,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const audit = new ReviseAudit(join(root, '.revise', 'revise.log'));
   const baseline = join(root, '.revise', 'baseline');
   const baselineFiles = { midi: join(baseline, 'score.mid'), wav: join(baseline, 'score.wav') };
-  const referenceFile = join(baseline, 'trajectory.json');
+  const baselineSource = join(root, 'scripts', 'revise', 'fixtures', 'phraseslices_score.txt');
   const python = join(root, '.revise', 'venv', 'bin', 'python');
   const pyEnv = { ...process.env, PYTHONPATH: join(root, 'text-to-midi', 'src'), PYTHONDONTWRITEBYTECODE: '1' };
   const renderer = join(root, '.revise', 'renderer', 'render-take.mjs');
@@ -125,10 +125,11 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const phraseSources = ['composition_phrases_with_semantic_content.txt', 'composition_phrases.txt'];
   const analysisLlm = { ...llm, model: env.LLM_ANALYSIS_MODEL || 'openrouter/google/gemini-4-hydrogen' };
   const setup = 'Run pnpm prepare:revise to install the revision tools and score.';
-  const reference = async () => {
-    try { return parseTrajectory(JSON.parse(await readFile(referenceFile, 'utf8'))); }
-    catch { throw new ReviseHttpError(503, setup); }
-  };
+  let score: Promise<{ text: string; reference: MoodTrajectory }> | undefined;
+  const baselineScore = () => score ??= readFile(baselineSource, 'utf8')
+    .then(text => ({ text, reference: parsePhraseSliceTrajectory(text) }))
+    .catch(error => { throw new ReviseHttpError(503, `Could not load the bundled PhraseSlice score: ${(error as Error).message}`); });
+  const reference = async () => (await baselineScore()).reference;
 
   const run: RunEdit = async (intent, parent, signal, progress, staged) => {
     const { startTick, endTick, sessionId, requestId, baseRevision } = intent;
@@ -157,7 +158,6 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
     const saveTake = async (assessment: RevisionMoodSpan, phrases?: PhraseSpan[]) => {
       signal.throwIfAborted();
       const assessments = [...prior, assessment];
-      await writeFile(join(directory, 'trajectory.json'), JSON.stringify(assessments));
       const phraseMap = phrases && join(directory, 'phrases.json');
       if (phraseMap) await writeFile(phraseMap, JSON.stringify(phrases));
       await log(assessment.source === 'predicted' ? 'edit.predicted' : 'edit.assessed', { assessment });
@@ -281,11 +281,8 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
         const [{ DurableReviseJobs, terraModels }, { validateSeed }, { wavRenderer }] = await Promise.all([
           import('./durable/reviseDurable'), import('./durable/phraseDraft'), import('./durable/renderScore'),
         ]);
-        const [seed, midi, trajectory] = await Promise.all([
-          readFile(join(root, 'scripts', 'revise', 'fixtures', 'phraseslices_score.txt'), 'utf8'),
-          readFile(baselineFiles.midi), readFile(referenceFile, 'utf8'),
-        ]);
-        validateSeed(seed, midi, JSON.parse(trajectory));
+        const [{ text: seed }, midi] = await Promise.all([baselineScore(), readFile(baselineFiles.midi)]);
+        validateSeed(seed, midi);
         return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable'), seed, ...terraModels(llm),
           render: wavRenderer(renderer, root), log: (event, data) => audit.record(event, data) });
       };
@@ -377,7 +374,11 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
             return;
           }
           if (resource === 'baseline' && path.length === 2) {
-            if (a === 'trajectory.json' && method === 'GET') return json(200, await reference());
+            if (a === 'score.phraseslice' && method === 'GET') {
+              const { text } = await baselineScore();
+              res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end(text);
+              return;
+            }
             if (a === 'score.wav' && (method === 'GET' || method === 'HEAD')) {
               await access(baselineFiles.wav).catch(() => { throw new ReviseHttpError(503, setup); });
               return await sendWav(req, res, baselineFiles.wav);

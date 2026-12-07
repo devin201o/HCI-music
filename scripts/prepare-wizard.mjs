@@ -2,20 +2,18 @@ import { copyFile, mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parsePhraseSliceTrajectory } from '../src/model/trajectory.ts';
 
-const [midi, trajectory, soundfont] = process.argv.slice(2);
-if (!midi || !trajectory || !soundfont) {
-  console.error('Usage: pnpm prepare:wizard <score.mid> <trajectory.json> <general-midi.sf2>');
+const [midi, phraseSlice, soundfont] = process.argv.slice(2);
+if (!midi || !phraseSlice || !soundfont) {
+  console.error('Usage: pnpm prepare:wizard <score.mid> <PhraseSlice score> <general-midi.sf2>');
   process.exit(1);
 }
 
 try {
-  const [header, text] = await Promise.all([readFile(midi), readFile(trajectory, 'utf8')]);
+  const [header, text] = await Promise.all([readFile(midi), readFile(phraseSlice, 'utf8')]);
   if (header.toString('ascii', 0, 4) !== 'MThd') throw new Error('The score is not a Standard MIDI file.');
-  const ref = JSON.parse(text);
-  if (!Number.isFinite(ref?.duration_seconds) || !Array.isArray(ref.keyframes) || !ref.keyframes.length) {
-    throw new Error('Expected a mood trajectory JSON with duration_seconds and keyframes.');
-  }
+  parsePhraseSliceTrajectory(text);
   const out = fileURLToPath(new URL('../public/wizard/', import.meta.url));
   await mkdir(out, { recursive: true });
   const temp = join(out, 'score.tmp.wav');
@@ -27,7 +25,7 @@ try {
     if (render.error) throw render.error;
     if (render.status !== 0) throw new Error('FluidSynth did not render the score.');
     await rename(temp, join(out, 'score.wav'));
-    await copyFile(trajectory, join(out, 'trajectory.json'));
+    await copyFile(phraseSlice, join(out, 'score.phraseslice'));
   } finally {
     await rm(temp, { force: true });
   }

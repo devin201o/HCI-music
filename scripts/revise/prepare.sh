@@ -18,7 +18,6 @@ cp scripts/revise/render-take.mjs .revise/renderer/
 out=$(mktemp -d .revise/baseline.XXXXXX)
 trap 'rm -rf "$out"' EXIT
 cp composition.mid "$out/score.mid"
-cp trajectory.json "$out/trajectory.json"
 node .revise/renderer/render-take.mjs "$out/score.mid" "$out/score.wav"
 mv -T "$out" .revise/baseline
 echo "Revise assets ready. Open /?mode=revise on the dev server."

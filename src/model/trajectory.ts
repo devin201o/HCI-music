@@ -41,3 +41,27 @@ export function parseTrajectory(input: unknown): MoodTrajectory {
   return { duration_seconds, keyframes, summary: typeof input.summary === 'string' ? input.summary : undefined,
     limitations: strings(input.limitations) };
 }
+
+/** Read the reference records directly from a PhraseSlice score; no MIDI parser is needed in the UI. */
+export function parsePhraseSliceTrajectory(source: string): MoodTrajectory {
+  let header: Record<string, unknown> | undefined;
+  const keyframes: unknown[] = [];
+  for (const [i, line] of source.split(/\r?\n/).entries()) {
+    const match = /^(?:;\s*#\s*)?@(trajectory|frame)(?:\s+|$)(.*)$/.exec(line.trim());
+    if (!match) continue;
+    const [, kind, payload] = match;
+    let data: unknown;
+    try { data = JSON.parse(payload); }
+    catch { throw new Error(`Line ${i + 1}: invalid @${kind} record.`); }
+    if (!record(data)) throw new Error(`Line ${i + 1}: expected an @${kind} object.`);
+    if (kind === 'trajectory') {
+      if (header) throw new Error(`Line ${i + 1}: duplicate @trajectory.`);
+      header = data;
+    } else {
+      if (!header) throw new Error(`Line ${i + 1}: @frame requires a preceding @trajectory.`);
+      keyframes.push(data);
+    }
+  }
+  if (!header) throw new Error('The PhraseSlice score is missing @trajectory.');
+  return parseTrajectory({ ...header, keyframes });
+}

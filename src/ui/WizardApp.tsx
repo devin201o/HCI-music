@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fixedPlayer, player } from '../audio/instance';
 import { wizardAsset } from '../config/wizard';
-import { parseTrajectory } from '../model/trajectory';
+import { parsePhraseSliceTrajectory } from '../model/trajectory';
 import { useStore } from '../state/store';
 import { Notice } from './App';
 import { pickVideo } from './loadVideo';
@@ -10,11 +10,11 @@ import { VideoPane } from './VideoPane';
 
 let assets: ReturnType<typeof loadAssets> | undefined;
 async function loadAssets() {
-  const response = await fetch(wizardAsset('trajectory.json'));
-  if (!response.ok) throw new Error('The reference trajectory isn’t installed.');
+  const response = await fetch(wizardAsset('score.phraseslice'));
+  if (!response.ok) throw new Error('The Wizard PhraseSlice score isn’t installed.');
   let trajectory;
-  try { trajectory = parseTrajectory(await response.json()); }
-  catch (err) { throw new Error('Could not read the reference trajectory. Check public/wizard/trajectory.json.', { cause: err }); }
+  try { trajectory = parsePhraseSliceTrajectory(await response.text()); }
+  catch (err) { throw new Error('Could not read the reference cues. Check public/wizard/score.phraseslice.', { cause: err }); }
   await fixedPlayer!.loadScore(wizardAsset('score.wav'));
   return trajectory;
 }

@@ -28,17 +28,17 @@ The participant view at `/?mode=wizard` uses the same fixed soundtrack and mood 
 To install the score, use [FluidSynth](https://www.fluidsynth.org/) and a licensed General MIDI SoundFont:
 
 ```sh
-pnpm prepare:wizard path/to/score.mid path/to/trajectory.json path/to/general-midi.sf2
+pnpm prepare:wizard composition.mid scripts/revise/fixtures/phraseslices_score.txt path/to/general-midi.sf2
 pnpm dev
 ```
 
-This renders the MIDI once into `public/wizard/score.wav` and copies the trajectory to `public/wizard/trajectory.json`. You can also place an existing render and its trajectory at those paths. For example, after preparing Revise below, copy `.revise/baseline/score.wav` and `.revise/baseline/trajectory.json` there to use the same baseline in both modes. The prepared assets are local and ignored by Git; prepare them **before** building a deployment. Open the printed local URL with `?mode=wizard`, upload an MP4 the browser supports (H.264 is a safe default), and press Play. The video is the clock: both assets start at zero with no retiming or looping. Short clips cut the score off; longer clips continue in silence after the soundtrack ends. Replace the video to restart from zero.
+This renders the MIDI once into `public/wizard/score.wav` and copies the PhraseSlice score to `public/wizard/score.phraseslice`. You can also place an existing render and its matching PhraseSlice at those paths. If you already have the original Wizard WAV installed, copy `scripts/revise/fixtures/phraseslices_score.txt` to `public/wizard/score.phraseslice` without rerendering. The prepared assets are local and ignored by Git; prepare them **before** building a deployment. Open the printed local URL with `?mode=wizard`, upload an MP4 the browser supports (H.264 is a safe default), and press Play. The video is the clock: both assets start at zero with no retiming or looping. Short clips cut the score off; longer clips continue in silence after the soundtrack ends. Replace the video to restart from zero.
 
 ## Paint to revise
 
 Open **`/?mode=revise`** in the Vite dev server. Upload an MP4 or drop it on the empty video panel. Choose a point on the mood wheel and set tension, or use **Pick from trajectory** to copy all three values from the **Mood trajectory** row. To reuse a mood, drag the swatch by its top-right handle into **Mood palette** (or click the handle). The saved swatch keeps the coordinates, name, and prompt; click it to restore them. If you leave **Name (optional)** blank, the app names it after the closest built-in mood. The palette is stored in your browser. Fill in **Prompt (optional)** to attach supplemental musical direction to each paint stroke while the field is filled.
 
-Drag across **Paint Mood** and release to request an edit. The painted color is your target, not the result.
+Drag across **Mood trajectory** and release to request an edit. A click still seeks, or samples the mood when **Pick from trajectory** is on. In the Paint Mood panel, **Selection** keeps your chosen target; **Live** shows the trajectory at the playhead and captures that mood when you start a stroke. The preview color is your target, not the result.
 
 Keep watching or seek while the server revises and renders. When the new take is ready, the audio, mood color, and dashed tension trace switch together at the current video time. The new curve is **predicted from the revised score**, not an audio assessment.
 
@@ -46,7 +46,7 @@ Keep watching or seek while the server revises and renders. When the new take is
 
 ```sh
 # Install the pinned text-to-midi converter first (see scripts/revise/README.md).
-# Requires uv; the baseline composition.mid and trajectory.json are in the repo.
+# Requires uv; the baseline MIDI and PhraseSlice score are in the repo.
 pnpm prepare:revise
 cp -n .env.example .env  # set LLM_BASE_URL, LLM_API_KEY, and LLM_MODEL
 pnpm dev
@@ -60,7 +60,7 @@ Use a gateway reachable from your machine. The example `http://127.0.0.1:4000/v1
 
 **Optional durable score editing.** Set `REVISE_BACKEND=durable` and restart Vite (Node 22.19+). This gives Terra a private PhraseSlice draft and lets it fix lint errors in the same goal. Sealed jobs survive a server restart. See [Durable PhraseSlice Revise](docs/durable-revise.md) for setup and verification.
 
-The video stays in the browser. Revise doesn’t overwrite the original score or Wizard assets. Takes are session-local; the default score-patch backend doesn’t keep them after restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
+The [bundled PhraseSlice score](scripts/revise/fixtures/phraseslices_score.txt) is the source of the reference curve and hover descriptions. Revise reads its `@trajectory` and `@frame` records directly. The video stays in the browser. Revise doesn’t overwrite the original score or Wizard assets. Takes are session-local; the default score-patch backend doesn’t keep them after restart. See [the design](docs/paint-to-revise.md) and [splice/test instructions](scripts/revise/README.md).
 
 ### Revise audit log
 

@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react';
 import type { MoodPoint } from '../../config/moodSpace';
-import { TICKS_PER_SECOND, type RevisionMoodSpan, type Paint } from '../../model/revise';
+import { TICKS_PER_SECOND, type RevisionMoodSpan } from '../../model/revise';
 import type { MoodTrajectory } from '../../model/trajectory';
 import { trajectoryStops } from '../moodPalette';
 import type { LaneProps } from './drag';
@@ -9,7 +9,6 @@ import { INTENSITY_H } from './geometry';
 
 export interface TrajectoryView {
   applied: readonly RevisionMoodSpan[];
-  preview?: Paint;
   showReference: boolean;
   pickMood?: (point: MoodPoint, timeSeconds: number) => void;
 }
@@ -52,8 +51,6 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
   ].join(' ');
 
   const applied = visibleSpans(view);
-  const preview = view && !view.showReference ? view.preview : undefined;
-  const xAt = (tick: number) => tick / TICKS_PER_SECOND * px;
 
   return (
     <g className="trajectory-layer" aria-label={applied.length
@@ -121,9 +118,6 @@ export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { t
           </g>
         );
       })}
-      {preview && <rect className="trajectory-preview" pointerEvents="none"
-        x={xAt(preview.startTick)} y={1}
-        width={xAt(preview.endTick - preview.startTick)} height={INTENSITY_H - 2} />}
     </g>
   );
 }

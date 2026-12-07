@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePlayhead } from '../audio/instance';
 import { estimateMoodName, type MoodPoint } from '../config/moodSpace';
 import { MAX_PAINT_PROMPT_LENGTH } from '../model/revise';
-import { MoodWheel } from './MoodWheel';
+import { MoodWheel, type WheelTrailSegment } from './MoodWheel';
 import { wheelColor } from './moodPalette';
 import { auditRevise } from './reviseAuditClient';
 
@@ -34,8 +35,41 @@ function Swatch({ point }: { point: MoodPoint }) {
   return <span className="revise-mood-dot" aria-hidden="true" style={{ background: wheelColor(point.v, point.a) }} />;
 }
 
-export function ReviseMoodPanel({ target, picking, togglePicker, onChange, prompt, onPromptChange }: {
+function useLiveTrail(sample?: (time: number) => MoodPoint) {
+  const [trail, setTrail] = useState<WheelTrailSegment[]>([]);
+  const id = useRef(0);
+  useEffect(() => {
+    const clear = () => setTrail(previous => previous.length ? [] : previous);
+    clear();
+    if (!sample) return;
+    let last: { time: number; point: MoodPoint } | undefined;
+    return usePlayhead.subscribe(({ time, playing }, prev) => {
+      const dt = time - prev.time;
+      if (dt < 0 || dt > 0.2 || (!playing && !prev.playing && dt !== 0)) {
+        last = undefined;
+        clear(); // A seek should not draw a line across the wheel.
+      }
+      if (!playing) { last = undefined; return; } // Let the existing trail fade naturally.
+      if (last && time - last.time < 0.08) return;
+      const point = sample(time);
+      if (last) {
+        const distance = Math.hypot(point.v - last.point.v, point.a - last.point.a);
+        if (distance > 0.5) clear(); // Abrupt jumps between takes or cue spans are not motion paths.
+        else if (distance > 0.001) {
+          const segment = { id: id.current++, from: last.point, to: point };
+          setTrail(previous => [...previous.slice(-150), segment]); // Keep a full 12 seconds of samples.
+        }
+      }
+      last = { time, point };
+    });
+  }, [sample]);
+  return sample ? trail : undefined;
+}
+
+export function ReviseMoodPanel({ target: selection, liveTargetAt, onFollowChange, picking, togglePicker, onChange, prompt, onPromptChange }: {
   target: MoodPoint;
+  liveTargetAt?: (time: number) => MoodPoint;
+  onFollowChange: (live: boolean) => void;
   picking: boolean;
   togglePicker: () => void;
   onChange: (change: Partial<MoodPoint>, source: string) => void;
@@ -46,6 +80,9 @@ export function ReviseMoodPanel({ target, picking, togglePicker, onChange, promp
   const [name, setName] = useState('');
   const [dragging, setDragging] = useState(false);
   const pulled = useRef<SavedMood | null>(null);
+  const time = usePlayhead(s => liveTargetAt ? s.time : 0);
+  const target = liveTargetAt?.(time) ?? selection;
+  const trail = useLiveTrail(liveTargetAt);
   const current = snapshot(target, name, prompt);
 
   useEffect(() => {
@@ -66,9 +103,9 @@ export function ReviseMoodPanel({ target, picking, togglePicker, onChange, promp
   const finishDrag = () => { pulled.current = null; setDragging(false); };
 
   return (
-    <aside className="revise-mood" aria-label="Paint mood target">
+    <aside className={`revise-mood${liveTargetAt ? ' is-live' : ''}`} aria-label="Paint mood target">
       <div className="revise-mood-heading">
-        <h2>Paint Mood</h2>
+        <h2>Paint Mood{liveTargetAt && <span className="revise-mood-live-badge" aria-hidden="true">LIVE</span>}</h2>
         <button type="button" className={`revise-mood-grip${dragging ? ' dragging' : ''}`} draggable
           aria-label={`Save ${current.name} to palette. ${label(target)}`}
           title={`Drag to the mood palette or click to save ${current.name}. ${label(target)}`}
@@ -86,7 +123,14 @@ export function ReviseMoodPanel({ target, picking, togglePicker, onChange, promp
           </svg>
         </button>
       </div>
-      <MoodWheel point={target} customs={[]} onChange={onChange} />
+      <label className="revise-mood-source" title="Follow the mood trajectory at the playhead">
+        <input type="checkbox" role="switch" aria-label="Follow the mood trajectory at the playhead"
+          checked={!!liveTargetAt} onChange={e => onFollowChange(e.target.checked)} />
+        <span className="revise-mood-selection" aria-hidden="true">Selection</span>
+        <span className="revise-mood-switch" aria-hidden="true" />
+        <span className="revise-mood-live" aria-hidden="true">Live</span>
+      </label>
+      <MoodWheel point={target} customs={[]} trail={trail} onChange={onChange} />
       <label className="ms-coordinate ms-tension">
         <span>Tension</span>
         <input type="range" min="0" max="1" step="0.01" value={target.t}

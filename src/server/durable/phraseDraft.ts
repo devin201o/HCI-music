@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from 'node:util';
 import { SCORE_END_TICK, TICKS_PER_SECOND, type Paint, type RevisionMoodSpan } from '../../model/revise';
 import { parseCompactLine, readMidi } from './vendor/phraseslice/midi';
 import { compilePhraseSlice, lintPhraseSlice, parsePhraseSlice, type PhraseSlice } from './vendor/phraseslice/phrase-slice';
@@ -75,17 +74,13 @@ function soundEvents(midi: Uint8Array) {
     .map(e => JSON.stringify(e)).sort())];
 }
 
-export function validateSeed(source: string, midi: Uint8Array, trajectory: unknown) {
+export function validateSeed(source: string, midi: Uint8Array) {
   const score = parsePhraseSlice(source);
   if (score.tempo * score.ppq / 60 !== TICKS_PER_SECOND || score.phrases.at(-1)?.slices.at(-1)?.endTick !== SCORE_END_TICK) {
     throw new Error('PhraseSlice baseline has a different clock.');
   }
   if (JSON.stringify(soundEvents(compilePhraseSlice(score))) !== JSON.stringify(soundEvents(midi))) {
     throw new Error('PhraseSlice seed does not match the original MIDI.');
-  }
-  const frames = score.phrases.flatMap(p => p.slices.flatMap(s => s.frames.map(f => f.data)));
-  if (score.trajectory.length !== 1 || !isDeepStrictEqual({ ...score.trajectory[0].data, keyframes: frames }, trajectory)) {
-    throw new Error('PhraseSlice references do not match the original trajectory.');
   }
 }
 

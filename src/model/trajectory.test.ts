@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import cartoon from '../examples/cartoonTrajectory.json';
+import cartoon from '../../scripts/revise/fixtures/phraseslices_score.txt?raw';
 import { wheelColor, trajectoryStops } from '../ui/moodPalette';
 import { parseProject, serializeProject } from './project';
-import { parseTrajectory, type MoodFrame } from './trajectory';
+import { parsePhraseSliceTrajectory, parseTrajectory, type MoodFrame } from './trajectory';
 import { blankDoc, defaultSettings } from './types';
 
 const frame = (time_seconds: number, valence = 0) => ({ time_seconds, valence, arousal: 0, tension: 0.5 });
@@ -10,8 +10,10 @@ const input = (...keyframes: MoodFrame[]) => ({ duration_seconds: 407, keyframes
 
 describe('mood trajectory', () => {
   it('loads the cartoon example with the abrupt 308–309s transition intact', () => {
-    const t = parseTrajectory(cartoon);
+    const t = parsePhraseSliceTrajectory(cartoon);
     expect(t.duration_seconds).toBe(407);
+    expect(t.keyframes).toHaveLength(159);
+    expect(t.keyframes[0]).toMatchObject({ description: 'Bright, theatrical opening anticipation.', musical_evidence: expect.any(String) });
     const change = t.keyframes.findIndex((f) => f.time_seconds === 308);
     expect(change).toBeGreaterThan(0);
     expect(t.keyframes.slice(change, change + 2).map((f) => [f.time_seconds, f.valence, f.tension]))
