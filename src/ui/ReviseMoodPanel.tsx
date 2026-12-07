@@ -4,6 +4,14 @@ import { MAX_PAINT_PROMPT_LENGTH } from '../model/revise';
 import { MoodWheel } from './MoodWheel';
 import { MAX_NAME_LENGTH, MoodGrip, MoodSwatch, moodLabel, sameMood, snapshotMood, type RevisePalette, type SavedMood } from './ReviseMoodPalette';
 
+function TensionGlyph({ value }: { value: number }) {
+  // The quadratic's y coordinate is linear in value; its x coordinate follows the curve.
+  return <svg className="revise-palette-tension" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+    <path d="M3 17 Q3 10 17 3" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+    <circle cx={3 + 14 * value ** 2} cy={17 - 14 * value} r="2.3" fill="var(--accent)" />
+  </svg>;
+}
+
 export function ReviseMoodPanel({ target, palette, picking, togglePicker, onChange, prompt, onPromptChange }: {
   target: MoodPoint;
   palette: RevisePalette;
@@ -56,7 +64,9 @@ export function ReviseMoodPanel({ target, palette, picking, togglePicker, onChan
           {palette.items.map((mood) => <button type="button" key={JSON.stringify(mood)}
             aria-label={`Use ${mood.name}. ${moodLabel(mood)}`} aria-pressed={sameMood(current, mood)} aria-description={mood.prompt || undefined}
             title={`${mood.name} · ${moodLabel(mood)}${mood.prompt ? `\nPrompt: ${mood.prompt}` : ''}`} onClick={() => useMood(mood)}>
-            <MoodSwatch point={mood} /> <span className="revise-palette-name">{mood.name}</span> <span>T {mood.t.toFixed(2)}</span>
+            <MoodSwatch point={mood} />
+            <span className="revise-palette-name">{mood.name}</span>
+            <TensionGlyph value={mood.t} />
           </button>)}
         </div>}
       </section>

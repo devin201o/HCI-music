@@ -1232,7 +1232,7 @@ svg.lane .ghost text {
 }
 .revise-palette-swatches button { min-width: 0; overflow: hidden; padding: 4px 6px; font-size: 11px; white-space: nowrap; }
 .revise-palette-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.revise-palette-swatches button > :last-child { margin-left: auto; flex-shrink: 0; }
+.revise-palette-tension { margin-left: auto; flex-shrink: 0; color: var(--dim); }
 .revise-palette-swatches button[aria-pressed='true'] { border-color: var(--accent); background: #293955; }
 .revise-mood .ms-note { font-size: 11px; }
 .revise-mood .ms-wheel { width: min(100%, 154px); margin: 11px auto; }
