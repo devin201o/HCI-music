@@ -37,13 +37,17 @@ export function moodAtTime(trajectory: MoodTrajectory, time: number, view?: Traj
   return { v: mix(left.valence, right.valence), a: mix(left.arousal, right.arousal), t: mix(left.tension, right.tension) };
 }
 
-export function TrajectoryLayer({ trajectory, px, width, view }: LaneProps & { trajectory: MoodTrajectory; view?: TrajectoryView }) {
+export function TrajectoryLayer({ trajectory, px, width, view, behindIntensity = false }: LaneProps & {
+  trajectory: MoodTrajectory; view?: TrajectoryView; behindIntensity?: boolean;
+}) {
   const gradient = useId();
   const frames = trajectory.keyframes;
   const end = trajectory.duration_seconds;
   const stops = useMemo(() => trajectoryStops(frames), [frames]);
-  // Keep tension visually separate from the editable intensity curve.
-  const y = (t: number) => INTENSITY_H - 4 - t * 14;
+  // The procedural editor overlays its intensity curve; dedicated trajectory lanes don't.
+  const y = behindIntensity
+    ? (t: number) => INTENSITY_H - 4 - t * 14
+    : (t: number) => 6 + (1 - t) * (INTENSITY_H - 12);
   const tension = [
     `0,${y(frames[0].tension)}`,
     ...frames.map((f) => `${f.time_seconds * px},${y(f.tension)}`),

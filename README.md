@@ -23,7 +23,7 @@ The procedural editor works entirely in the browser without credentials. The opt
 
 ## Wizard of Oz demo
 
-The participant view at `/?mode=wizard` uses the same fixed soundtrack and mood gradient for every uploaded MP4. It samples video frames for timeline thumbnails and cut marks, but does not create scoring suggestions, call an LLM, or generate notes. The intensity lane is a read-only reference, and the volume control adjusts only the score.
+The participant view at `/?mode=wizard` uses the same fixed soundtrack and mood gradient for every uploaded MP4. It samples video frames for timeline thumbnails and cut marks, but does not create scoring suggestions, call an LLM, or generate notes. The Mood trajectory lane is a read-only reference, and the volume control adjusts only the score.
 
 To install the score, use [FluidSynth](https://www.fluidsynth.org/) and a licensed General MIDI SoundFont:
 

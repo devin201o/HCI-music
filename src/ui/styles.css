@@ -429,7 +429,7 @@ input.num {
 .tl-head .dim {
   font-weight: 400;
 }
-.intensity-head {
+.plot-head {
   justify-content: flex-start;
 }
 .head-title {
@@ -619,10 +619,11 @@ svg.lane text,
   background: #191b21;
   cursor: copy;
 }
-.intensity-lane.reference-only {
+.trajectory-lane {
+  background: #191b21;
   cursor: pointer;
 }
-.intensity-head .small {
+.plot-head .small {
   margin-top: 18px;
 }
 .intensity-lane.tool-draw {
@@ -1252,7 +1253,7 @@ svg.lane .ghost text {
   font: inherit;
   user-select: text;
 }
-.intensity-lane.reference-only.mood-picking { cursor: crosshair; outline: 2px solid var(--accent); outline-offset: -2px; }
+.trajectory-lane.mood-picking { cursor: crosshair; outline: 2px solid var(--accent); outline-offset: -2px; }
 .revise-bar {
   display: flex;
   align-items: center;
@@ -1278,7 +1279,7 @@ svg.lane .ghost text {
   border-radius: 50%;
   margin: 0 4px 0 8px;
 }
-.intensity-lane.reference-only.trajectory-painting { cursor: crosshair; touch-action: none; }
+.trajectory-lane.trajectory-painting { cursor: crosshair; touch-action: none; }
 .trajectory-paint-preview { stroke: var(--text); stroke-width: 1.5; }
 .trajectory-paint-preview.draft { fill-opacity: 0.34; }
 .trajectory-paint-preview.pending {

@@ -149,7 +149,7 @@ function ReferenceLane({ px, width, trajectory, view, paint }: LaneProps & {
     if (mood) view?.pickMood?.(mood, time);
   };
   return (
-    <svg width={width} height={INTENSITY_H} className={`lane intensity-lane reference-only${picking ? ' mood-picking' : gesture.enabled ? ' trajectory-painting' : ''}`}
+    <svg width={width} height={INTENSITY_H} className={`lane trajectory-lane${picking ? ' mood-picking' : gesture.enabled ? ' trajectory-painting' : ''}`}
       onPointerDown={picking ? undefined : (e) => {
         if (e.button !== 0 || !e.isPrimary) return;
         if (!gesture.start(e)) seekDrag(e, px, 'reference lane');
@@ -239,8 +239,8 @@ export function Timeline({ readOnly = false, trajectoryPaint, trajectoryView }: 
             <span className="dim small">click to add {MARKERS[markerTool].label.toLowerCase()}</span>
           </div>
         )}
-        <div className="tl-head intensity-head" style={{ height: INTENSITY_H }}>
-          <span className="head-title" title={doc.moodTrajectory ? 'Color: mood. Dashed line: tension.' : undefined}>{trajectoryView ? 'Mood trajectory' : 'Intensity'}</span>
+        <div className="tl-head plot-head" style={{ height: INTENSITY_H }}>
+          <span className="head-title" title={doc.moodTrajectory ? 'Color: mood. Dashed line: tension.' : undefined}>{readOnly ? 'Mood trajectory' : 'Intensity'}</span>
           {readOnly && <span className="dim small">{trajectoryView?.pickMood ? 'Click to pick mood'
             : trajectoryPaint && trajectoryPaint.limit > 0 && !trajectoryPaint.view.pending ? 'Drag to revise · click to seek'
               : `${moodSource ? `${moodSource} mood` : 'mood reference'} · dashed line: tension`}</span>}
