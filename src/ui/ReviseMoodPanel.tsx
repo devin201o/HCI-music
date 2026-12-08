@@ -17,13 +17,11 @@ function TensionGlyph({ value }: { value: number }) {
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-/** Accept a frame dragged from the video, describe it with the LLM and add the description to the prompt. */
-function useFrameDrop(prompt: string, onPromptChange: (prompt: string) => void) {
+/** Accept a frame dragged from the video, describe it with the LLM and make the description the prompt. */
+function useFrameDrop(onPromptChange: (prompt: string) => void) {
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const latest = useRef(prompt);
-  latest.current = prompt;
   const pending = useRef<AbortController>(null);
   useEffect(() => () => pending.current?.abort(), []);
 
@@ -47,9 +45,8 @@ function useFrameDrop(prompt: string, onPromptChange: (prompt: string) => void) 
     auditRevise('prompt.frame_drop', { seconds: frame.seconds });
     try {
       const description = await describeVideoFrame(frame.image, abort.signal);
-      const scene = `Scene at ${clock(frame.seconds)}: ${description}`;
-      const current = latest.current.trim();
-      onPromptChange((current ? `${current} ${scene}` : scene).slice(0, MAX_PAINT_PROMPT_LENGTH));
+      // A new frame replaces whatever the prompt said before.
+      onPromptChange(`Scene at ${clock(frame.seconds)}: ${description}`.slice(0, MAX_PAINT_PROMPT_LENGTH));
       auditRevise('prompt.frame_described', { seconds: frame.seconds, description });
     } catch (err) {
       if (abort.signal.aborted) return;
@@ -77,7 +74,7 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
   const [name, setName] = useState('');
   const [removing, setRemoving] = useState(false);
   const [overTrash, setOverTrash] = useState(false);
-  const frame = useFrameDrop(prompt, onPromptChange);
+  const frame = useFrameDrop(onPromptChange);
   const swatches = useRef<HTMLDivElement>(null);
   const trash = useRef<HTMLButtonElement>(null);
   const draggingSwatch = palette.dragging === 'swatch';
