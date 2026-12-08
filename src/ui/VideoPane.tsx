@@ -7,10 +7,42 @@ import { auditRevise } from './reviseAuditClient';
 import { Transport } from './Transport';
 import { startFrameDrag } from './videoFrame';
 
-export function VideoPane({ fixed = false, frameDrag = false, onDuration }: {
+/** File name, mute and remove for the loaded video. */
+export function VideoFileControls() {
+  const video = useStore((s) => s.video);
+  const muted = useStore((s) => s.videoMuted);
+  const store = useStore.getState;
+  if (!video) return null;
+  return (
+    <>
+      <span className="dim file-name" title={video.name}>{video.name}</span>
+      <label className="check">
+        <input type="checkbox" checked={muted} onChange={(e) => {
+          const muted = e.target.checked;
+          auditRevise('video.mute', { muted });
+          store().setVideoMuted(muted);
+        }} />
+        Mute the video's own sound
+      </label>
+      <button
+        onClick={() => {
+          auditRevise('video.remove', { name: video.name });
+          player.pause();
+          store().setVideo(null);
+        }}
+      >
+        Remove video
+      </button>
+    </>
+  );
+}
+
+export function VideoPane({ fixed = false, frameDrag = false, transportBelow = false, onDuration }: {
   fixed?: boolean;
   /** Let the user drag the frame on screen out of the player, e.g. into the Revise prompt. */
   frameDrag?: boolean;
+  /** Put play and volume in a row under the picture instead of on top of it. */
+  transportBelow?: boolean;
   onDuration?: (seconds: number) => void;
 }) {
   const video = useStore((s) => s.video);
@@ -105,31 +137,11 @@ export function VideoPane({ fixed = false, frameDrag = false, onDuration }: {
             <button className="primary" onClick={pickVideo}>Load video…</button>
           </div>
         )}
-        <Transport disabled={fixed && !video} />
+        {!transportBelow && <Transport disabled={fixed && !video} />}
       </div>
       <div className="video-controls">
-        {video && (
-          <>
-            <span className="dim file-name" title={video.name}>{video.name}</span>
-            <label className="check">
-              <input type="checkbox" checked={muted} onChange={(e) => {
-                const muted = e.target.checked;
-                auditRevise('video.mute', { muted });
-                store().setVideoMuted(muted);
-              }} />
-              Mute the video's own sound
-            </label>
-            <button
-              onClick={() => {
-                auditRevise('video.remove', { name: video.name });
-                player.pause();
-                store().setVideo(null);
-              }}
-            >
-              Remove video
-            </button>
-          </>
-        )}
+        {transportBelow && <Transport disabled={fixed && !video} />}
+        {!transportBelow && <VideoFileControls />}
       </div>
     </div>
   );

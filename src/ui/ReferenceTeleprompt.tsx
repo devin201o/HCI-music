@@ -56,7 +56,12 @@ function LiveMoodWheel({ sample, palette }: { sample: SampleMood; palette: Revis
   </div>;
 }
 
-export function ReferenceTeleprompt({ sampleMood, palette }: { sampleMood: SampleMood; palette: RevisePalette }) {
+export function ReferenceTeleprompt({ sampleMood, palette, placeholder }: {
+  sampleMood: SampleMood;
+  palette: RevisePalette;
+  /** Shown instead of the cue, e.g. while no video is loaded. */
+  placeholder?: string;
+}) {
   const trajectory = useStore(s => s.history.present.moodTrajectory);
   const cue = usePlayhead(({ time }) => {
     if (!trajectory || time < 0 || time > trajectory.duration_seconds) return undefined;
@@ -69,12 +74,12 @@ export function ReferenceTeleprompt({ sampleMood, palette }: { sampleMood: Sampl
       <div className="frame-teleprompt-cue" tabIndex={0}>
         <header>
           <span>Reference cue</span>
-          {cue && <>
+          {!placeholder && cue && <>
             <span>{paintTime(cue.time_seconds * TICKS_PER_SECOND)}</span>
             <span className="frame-teleprompt-mood">V {cue.valence.toFixed(2)} · A {cue.arousal.toFixed(2)} · T {cue.tension.toFixed(2)}</span>
           </>}
         </header>
-        {cue ? <>
+        {placeholder ? <p className="dim">{placeholder}</p> : cue ? <>
           {cue.description && <p className="frame-teleprompt-description">{cue.description}</p>}
           {cue.musical_evidence && <p>{cue.musical_evidence}</p>}
         </> : <p className="dim">No reference cue at this time.</p>}

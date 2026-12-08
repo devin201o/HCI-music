@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { moodConfig, moodPoint } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
 import { MOOD_NAMES, type Mood } from '../model/types';
@@ -7,12 +8,17 @@ import { wheelBackground, wheelColor } from './moodPalette';
 type Plane = Pick<MoodPoint, 'v' | 'a'>;
 export type WheelTrailSegment = { id: number; from: Plane; to: Plane };
 
-export function MoodWheel({ point, preview, customs = [], trail, onChange }: {
+const HINT = 'Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.';
+
+export function MoodWheel({ point, preview, customs = [], trail, onChange, hintAsTooltip, below }: {
   point: Plane;
   /** A suggested point, drawn as a dashed ring until the user accepts it. */
   preview?: Plane;
   customs?: Mood[];
   trail?: readonly WheelTrailSegment[];
+  hintAsTooltip?: boolean;
+  /** Content between the wheel and its sliders. */
+  below?: ReactNode;
   onChange?: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
 }) {
   const selected = toWheel(point.v, point.a);
@@ -36,6 +42,7 @@ export function MoodWheel({ point, preview, customs = [], trail, onChange }: {
         } : undefined}
         onPointerMove={onChange ? (e) => e.currentTarget.hasPointerCapture(e.pointerId) && place(e) : undefined}
       >
+        {hintAsTooltip && <title>{HINT}</title>}
         <path d="M-100 0H100 M0 -100V100" className="ms-axis" />
         {trail && <g className="ms-live-trail" aria-hidden="true" pointerEvents="none">
           {trail.map(({ id, from, to }) => {
@@ -67,8 +74,9 @@ export function MoodWheel({ point, preview, customs = [], trail, onChange }: {
 
   return (
     <>
-      {onChange && <p className="ms-note">Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.</p>}
+      {onChange && !hintAsTooltip && <p className="ms-note">{HINT}</p>}
       {wheel}
+      {below}
       {onChange && (['v', 'a'] as const).map((axis) => (
         <label className="ms-coordinate" key={axis}>
           <span>{axis === 'v' ? 'Valence' : 'Arousal'}</span>
