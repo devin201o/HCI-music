@@ -7,7 +7,6 @@ import { MoodWheel } from './MoodWheel';
 import { auditRevise } from './reviseAuditClient';
 import { describeVideoFrame, hasVideoFrame, readVideoFrame } from './videoFrame';
 import { MAX_NAME_LENGTH, MoodGrip, MoodSwatch, moodLabel, sameMood, snapshotMood, type RevisePalette, type SavedMood } from './ReviseMoodPalette';
-import { auditRevise } from './reviseAuditClient';
 
 function TensionGlyph({ value }: { value: number }) {
   // The quadratic's y coordinate is linear in value; its x coordinate follows the curve.
