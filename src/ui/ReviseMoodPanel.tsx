@@ -130,6 +130,54 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
   };
   const saved = !!suggestion && palette.items.some((mood) => sameMood(mood, suggestion));
 
+  const paletteStrip = (
+    <section className={`revise-palette${draggingToSave ? ' drop-active' : ''}${draggingSwatch || removing ? ' expanded' : ''}`}
+      aria-label="Mood palette" onDragOver={palette.dragOver} onDrop={palette.drop}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setRemoving(false); }}
+      onKeyDown={e => {
+        if (e.key !== 'Escape' || !removing) return;
+        e.stopPropagation();
+        setRemoving(false);
+        trash.current?.focus();
+      }}>
+      <h3>Mood palette</h3>
+      <p className="dim" aria-live="polite">{draggingToSave ? 'Drop to save this mood.'
+        : removing ? 'Choose a swatch to delete.'
+          : draggingSwatch ? 'Drop on the trash to delete.' : palette.items.length ? 'Click a swatch to use it.' : 'Drag a swatch here.'}</p>
+      {palette.items.length > 0 && <div className="revise-palette-swatches" ref={swatches}>
+        {palette.items.map((mood) => <button type="button" key={JSON.stringify(mood)} draggable
+          aria-label={`${removing ? 'Delete' : 'Use'} ${mood.name}. ${moodLabel(mood)}`}
+          aria-pressed={removing ? undefined : sameMood(current, mood)} aria-description={mood.prompt || undefined}
+          title={`${mood.name} · ${moodLabel(mood)}${mood.prompt ? `\nPrompt: ${mood.prompt}` : ''}`}
+          onClick={() => {
+            if (!removing) return useMood(mood);
+            palette.remove(mood, 'button');
+            setRemoving(false);
+            trash.current?.focus();
+          }}
+          onDragStart={e => { setRemoving(false); palette.start(e.dataTransfer, mood, 'swatch'); }}
+          onDragEnd={() => { palette.finish(); setOverTrash(false); }}>
+          <MoodSwatch point={mood} />
+          <span className="revise-palette-name">{mood.name}</span>
+          <TensionGlyph value={mood.t} />
+        </button>)}
+      </div>}
+      <button type="button" ref={trash} className={`revise-palette-trash${draggingSwatch && overTrash ? ' drop-active' : ''}`}
+        aria-label="Delete a saved mood" aria-pressed={removing} aria-disabled={!palette.items.length}
+        title="Drop a swatch here to delete it, or click to choose a swatch."
+        onDragOver={e => { if (palette.trashOver(e)) setOverTrash(true); }}
+        onDragLeave={() => setOverTrash(false)}
+        onDrop={e => { palette.trashDrop(e); setOverTrash(false); }}
+        onClick={() => {
+          if (!palette.items.length) return;
+          setRemoving(!removing);
+          if (!removing) swatches.current?.querySelector('button')?.focus();
+        }}>
+        <DeleteOutlineIcon fontSize="small" />
+      </button>
+    </section>
+  );
+
   return (
     <aside className="revise-mood" aria-label="Paint mood target">
       <div className="revise-mood-controls">
@@ -169,7 +217,7 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
             </div>}
           </div>
         </div>
-        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} />
+        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} hintAsTooltip below={paletteStrip} />
         <label className="ms-coordinate ms-tension">
           <span>Tension</span>
           <input type="range" min="0" max="1" step="0.01" value={target.t}
@@ -200,51 +248,6 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
           </span>}
         </label>
       </div>
-      <section className={`revise-palette${draggingToSave ? ' drop-active' : ''}${draggingSwatch || removing ? ' expanded' : ''}`}
-        aria-label="Mood palette" onDragOver={palette.dragOver} onDrop={palette.drop}
-        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setRemoving(false); }}
-        onKeyDown={e => {
-          if (e.key !== 'Escape' || !removing) return;
-          e.stopPropagation();
-          setRemoving(false);
-          trash.current?.focus();
-        }}>
-        <h3>Mood palette</h3>
-        <p className="dim" aria-live="polite">{draggingToSave ? 'Drop to save this mood.'
-          : removing ? 'Choose a swatch to delete.'
-            : draggingSwatch ? 'Drop on the trash to delete.' : palette.items.length ? 'Click a swatch to use it.' : 'Drag a swatch here.'}</p>
-        {palette.items.length > 0 && <div className="revise-palette-swatches" ref={swatches}>
-          {palette.items.map((mood) => <button type="button" key={JSON.stringify(mood)} draggable
-            aria-label={`${removing ? 'Delete' : 'Use'} ${mood.name}. ${moodLabel(mood)}`}
-            aria-pressed={removing ? undefined : sameMood(current, mood)} aria-description={mood.prompt || undefined}
-            title={`${mood.name} · ${moodLabel(mood)}${mood.prompt ? `\nPrompt: ${mood.prompt}` : ''}`}
-            onClick={() => {
-              if (!removing) return useMood(mood);
-              palette.remove(mood, 'button');
-              setRemoving(false);
-              trash.current?.focus();
-            }}
-            onDragStart={e => { setRemoving(false); palette.start(e.dataTransfer, mood, 'swatch'); }}
-            onDragEnd={() => { palette.finish(); setOverTrash(false); }}>
-            <MoodSwatch point={mood} />
-            <span className="revise-palette-name">{mood.name}</span>
-            <TensionGlyph value={mood.t} />
-          </button>)}
-        </div>}
-        <button type="button" ref={trash} className={`revise-palette-trash${draggingSwatch && overTrash ? ' drop-active' : ''}`}
-          aria-label="Delete a saved mood" aria-pressed={removing} aria-disabled={!palette.items.length}
-          title="Drop a swatch here to delete it, or click to choose a swatch."
-          onDragOver={e => { if (palette.trashOver(e)) setOverTrash(true); }}
-          onDragLeave={() => setOverTrash(false)}
-          onDrop={e => { palette.trashDrop(e); setOverTrash(false); }}
-          onClick={() => {
-            if (!palette.items.length) return;
-            setRemoving(!removing);
-            if (!removing) swatches.current?.querySelector('button')?.focus();
-          }}>
-          <DeleteOutlineIcon fontSize="small" />
-        </button>
-      </section>
     </aside>
   );
 }
