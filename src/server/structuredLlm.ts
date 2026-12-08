@@ -2,7 +2,10 @@ import { errorDetails } from './reviseAudit';
 
 export interface LlmEnv { key: string; baseUrl: string; model: string }
 type AudioPart = { type: 'input_audio'; input_audio: { data: string; format: 'wav' } };
-type Message = { role: string; content: string | ({ type: 'text'; text: string } | AudioPart)[] };
+/** A data: URL image. Sent as input_image on Responses routes and image_url on chat completions. */
+type ImagePart = { type: 'image'; url: string };
+type Part = { type: 'text'; text: string } | AudioPart | ImagePart;
+type Message = { role: string; content: string | Part[] };
 type Log = (event: string, data: object) => Promise<void>;
 export class BadLlmReply extends Error {}
 
@@ -29,12 +32,17 @@ export async function structuredLlm(env: LlmEnv, messages: Message[], name: stri
   const responses = env.model.startsWith('chatgpt/');
   const url = new URL(`${env.baseUrl.replace(/\/$/, '')}/${responses ? 'responses' : 'chat/completions'}`);
   const format = { name, strict: true, schema };
+  const part = (p: Part) => p.type === 'image'
+    ? (responses ? { type: 'input_image', image_url: p.url } : { type: 'image_url', image_url: { url: p.url } })
+    : p.type === 'text' && responses ? { type: 'input_text', text: p.text } : p;
+  const wire = (input: Message[]) => input.map((msg) => typeof msg.content === 'string' ? msg : { ...msg, content: msg.content.map(part) });
   const payload = (input: Message[]) => responses
-    ? { model: env.model, input, text: { format: { type: 'json_schema', ...format } } }
-    : { model: env.model, messages: input, response_format: { type: 'json_schema', json_schema: format },
+    ? { model: env.model, input: wire(input), text: { format: { type: 'json_schema', ...format } } }
+    : { model: env.model, messages: wire(input), response_format: { type: 'json_schema', json_schema: format },
         ...(options.reasoning ? { reasoning: { effort: options.reasoning } } : {}) };
   const recorded = messages.map((msg) => ({ ...msg, content: typeof msg.content === 'string' ? msg.content
-    : msg.content.map((part) => part.type === 'input_audio' ? { ...part, input_audio: { format: 'wav' as const, data: '[audio omitted]' } } : part) }));
+    : msg.content.map((part): Part => part.type === 'input_audio' ? { ...part, input_audio: { format: 'wav' as const, data: '[audio omitted]' } }
+      : part.type === 'image' ? { ...part, url: '[image omitted]' } : part) }));
   await options.log?.('llm.request', { method: 'POST', url: url.origin + url.pathname, payload: payload(recorded), media: options.media });
   let response: Response;
   let raw = '';
