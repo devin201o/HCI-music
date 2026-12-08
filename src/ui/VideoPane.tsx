@@ -5,8 +5,14 @@ import { useStore } from '../state/store';
 import { loadVideo, pickVideo } from './loadVideo';
 import { auditRevise } from './reviseAuditClient';
 import { Transport } from './Transport';
+import { startFrameDrag } from './videoFrame';
 
-export function VideoPane({ fixed = false, onDuration }: { fixed?: boolean; onDuration?: (seconds: number) => void }) {
+export function VideoPane({ fixed = false, frameDrag = false, onDuration }: {
+  fixed?: boolean;
+  /** Let the user drag the frame on screen out of the player, e.g. into the Revise prompt. */
+  frameDrag?: boolean;
+  onDuration?: (seconds: number) => void;
+}) {
   const video = useStore((s) => s.video);
   const expected = useStore((s) => s.expectedVideoName);
   const muted = useStore((s) => s.videoMuted);
@@ -56,6 +62,13 @@ export function VideoPane({ fixed = false, onDuration }: { fixed?: boolean; onDu
             muted={muted}
             playsInline
             preload="auto"
+            draggable={frameDrag}
+            title={frameDrag ? 'Click to play or pause. Drag the picture into Prompt to describe this frame.' : undefined}
+            onDragStart={frameDrag ? (e) => {
+              const frame = startFrameDrag(e.currentTarget, e.dataTransfer);
+              if (!frame) return e.preventDefault();
+              auditRevise('video.frame_drag', { seconds: frame.seconds });
+            } : undefined}
             onClick={() => {
               auditRevise('transport.toggle', { source: 'video', desiredPlaying: !player.isPlaying() });
               player.toggle();

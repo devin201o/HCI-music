@@ -127,7 +127,7 @@ function PaintEditor({ session, referenceEnd, tool, pickingMood, setPickingMood 
     <>
       <section className="stage revise-stage">
         <div className="revise-video">
-          <VideoPane key={video} fixed onDuration={(seconds) => setMetadata({ video, seconds })} />
+          <VideoPane key={video} fixed frameDrag onDuration={(seconds) => setMetadata({ video, seconds })} />
           {video && <ReferenceTeleprompt key={`cue:${video}`} sampleMood={sampleLiveMood} palette={palette} />}
         </div>
         <ReviseMoodPanel target={target} palette={palette} picking={pickingMood}

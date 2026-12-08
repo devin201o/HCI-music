@@ -1,8 +1,10 @@
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import type { MoodPoint } from '../config/moodSpace';
 import { MAX_PAINT_PROMPT_LENGTH } from '../model/revise';
 import { MoodWheel } from './MoodWheel';
+import { auditRevise } from './reviseAuditClient';
+import { describeVideoFrame, hasVideoFrame, readVideoFrame } from './videoFrame';
 import { MAX_NAME_LENGTH, MoodGrip, MoodSwatch, moodLabel, sameMood, snapshotMood, type RevisePalette, type SavedMood } from './ReviseMoodPalette';
 
 function TensionGlyph({ value }: { value: number }) {
@@ -11,6 +13,57 @@ function TensionGlyph({ value }: { value: number }) {
     <path d="M3 17 Q3 10 17 3" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
     <circle cx={3 + 14 * value ** 2} cy={17 - 14 * value} r="2.3" fill="var(--accent)" />
   </svg>;
+}
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+/** Accept a frame dragged from the video, describe it with the LLM and add the description to the prompt. */
+function useFrameDrop(prompt: string, onPromptChange: (prompt: string) => void) {
+  const [over, setOver] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const latest = useRef(prompt);
+  latest.current = prompt;
+  const pending = useRef<AbortController>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+
+  const dragOver = (e: DragEvent) => {
+    if (!hasVideoFrame(e.dataTransfer)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    setOver(true);
+  };
+  const dragLeave = () => setOver(false);
+  const drop = async (e: DragEvent) => {
+    if (!hasVideoFrame(e.dataTransfer)) return;
+    e.preventDefault();
+    setOver(false);
+    const frame = readVideoFrame(e.dataTransfer);
+    if (!frame) return;
+    pending.current?.abort();
+    const abort = pending.current = new AbortController();
+    setBusy(true);
+    setError('');
+    auditRevise('prompt.frame_drop', { seconds: frame.seconds });
+    try {
+      const description = await describeVideoFrame(frame.image, abort.signal);
+      const scene = `Scene at ${clock(frame.seconds)}: ${description}`;
+      const current = latest.current.trim();
+      onPromptChange((current ? `${current} ${scene}` : scene).slice(0, MAX_PAINT_PROMPT_LENGTH));
+      auditRevise('prompt.frame_described', { seconds: frame.seconds, description });
+    } catch (err) {
+      if (abort.signal.aborted) return;
+      const message = err instanceof Error ? err.message : 'LLM request failed.';
+      setError(message);
+      auditRevise('prompt.frame_error', { seconds: frame.seconds, message });
+    } finally {
+      if (pending.current === abort) {
+        pending.current = null;
+        setBusy(false);
+      }
+    }
+  };
+  return { over, busy, error, dragOver, dragLeave, drop };
 }
 
 export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, onPromptChange }: {
@@ -24,6 +77,7 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
   const [name, setName] = useState('');
   const [removing, setRemoving] = useState(false);
   const [overTrash, setOverTrash] = useState(false);
+  const frame = useFrameDrop(prompt, onPromptChange);
   const swatches = useRef<HTMLDivElement>(null);
   const trash = useRef<HTMLButtonElement>(null);
   const draggingSwatch = palette.dragging === 'swatch';
@@ -57,8 +111,20 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
         </label>
         <label className="revise-mood-field">
           <span>Prompt <span className="dim">(optional)</span></span>
-          <input type="text" value={prompt} maxLength={MAX_PAINT_PROMPT_LENGTH} placeholder="e.g. Let the clarinet lead"
-            onChange={(e) => onPromptChange(e.target.value)} />
+          <textarea rows={3} value={prompt} maxLength={MAX_PAINT_PROMPT_LENGTH}
+            className={frame.over ? 'drop-active' : undefined} aria-busy={frame.busy}
+            placeholder="e.g. Let the clarinet lead. Or drag the video picture here."
+            // One line of text that wraps: Enter finishes the prompt instead of starting a new line.
+            onChange={(e) => onPromptChange(e.target.value.replace(/[ \t]*\r?\n\s*/g, ' '))}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              e.currentTarget.blur();
+            }}
+            onDragEnter={frame.dragOver} onDragOver={frame.dragOver} onDragLeave={frame.dragLeave} onDrop={frame.drop} />
+          {(frame.busy || frame.error) && <span className={frame.error ? 'revise-mood-error' : 'dim'} role="status">
+            {frame.busy ? 'Describing the frame…' : `Could not describe the frame: ${frame.error}`}
+          </span>}
         </label>
       </div>
       <section className={`revise-palette${draggingToSave ? ' drop-active' : ''}${draggingSwatch || removing ? ' expanded' : ''}`}
