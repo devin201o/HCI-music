@@ -1261,7 +1261,7 @@ svg.lane .ghost text {
 .revise-mood .ms-label { font-size: 10px; }
 .revise-mood .ms-coordinate { font-size: 11px; }
 .revise-mood-field { display: grid; gap: 4px; margin-top: 10px; font-size: 12px; }
-.revise-mood-field :is(input, textarea) {
+.revise-mood-field :is(input, textarea), .revise-mood-finder input {
   min-width: 0;
   width: 100%;
   padding: 5px 7px;
