@@ -1260,8 +1260,14 @@ svg.lane .ghost text {
 .revise-mood .ms-wheel { width: min(100%, 154px); margin: 11px auto; }
 .revise-mood .ms-label { font-size: 10px; }
 .revise-mood .ms-coordinate { font-size: 11px; }
+.revise-mood-finder { display: flex; gap: 4px; margin-top: 8px; }
+.revise-mood-finder input { flex: 1; font-size: 12px; }
+.revise-mood-found { margin-top: 6px; padding: 6px 8px; border: 1px dashed var(--line); border-radius: 6px; font-size: 12px; }
+.revise-mood-found p { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
+.revise-mood-found label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.revise-mood-found > div { display: flex; flex-wrap: wrap; gap: 4px; }
 .revise-mood-field { display: grid; gap: 4px; margin-top: 10px; font-size: 12px; }
-.revise-mood-field input {
+.revise-mood-field input, .revise-mood-finder input {
   min-width: 0;
   width: 100%;
   padding: 5px 7px;

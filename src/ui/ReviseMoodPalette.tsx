@@ -9,7 +9,7 @@ const SWATCH_MIME = 'application/x-arc-revise-swatch';
 const PALETTE_KEY = 'arc-score:revise-mood-palette';
 export const MAX_NAME_LENGTH = 64;
 export type SavedMood = MoodPoint & { name: string; prompt: string };
-type Origin = 'selection' | 'live';
+type Origin = 'selection' | 'live' | 'finder';
 type DragOrigin = Origin | 'swatch';
 export const sameMood = (a: SavedMood, b: SavedMood) => a.v === b.v && a.a === b.a && a.t === b.t && a.name === b.name && a.prompt === b.prompt;
 export const moodLabel = ({ v, a, t }: MoodPoint) => `Valence ${v.toFixed(2)}, arousal ${a.toFixed(2)}, tension ${t.toFixed(2)}`;

@@ -7,13 +7,16 @@ import { wheelBackground, wheelColor } from './moodPalette';
 type Plane = Pick<MoodPoint, 'v' | 'a'>;
 export type WheelTrailSegment = { id: number; from: Plane; to: Plane };
 
-export function MoodWheel({ point, customs = [], trail, onChange }: {
+export function MoodWheel({ point, preview, customs = [], trail, onChange }: {
   point: Plane;
+  /** A suggested point, drawn as a dashed ring until the user accepts it. */
+  preview?: Plane;
   customs?: Mood[];
   trail?: readonly WheelTrailSegment[];
   onChange?: (plane: Plane, source: 'wheel' | 'valence slider' | 'arousal slider') => void;
 }) {
   const selected = toWheel(point.v, point.a);
+  const ghost = preview && toWheel(preview.v, preview.a);
   const place = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     onChange?.(fromWheel(2 * (event.clientX - box.left) / box.width - 1, 2 * (event.clientY - box.top) / box.height - 1), 'wheel');
@@ -55,6 +58,10 @@ export function MoodWheel({ point, customs = [], trail, onChange }: {
           <circle r={5} stroke="#161823" strokeWidth={3} />
           <circle r={5} stroke="white" strokeWidth={1.5} fill={onChange ? 'none' : wheelColor(point.v, point.a)} />
         </g>
+        {ghost && <g transform={`translate(${100 * ghost.x} ${100 * ghost.y})`} className="ms-preview" aria-hidden="true" pointerEvents="none">
+          <circle r={7} stroke="#161823" strokeWidth={3} fill="none" />
+          <circle r={7} stroke="white" strokeWidth={1.5} strokeDasharray="3 2.5" fill={wheelColor(preview.v, preview.a)} />
+        </g>}
       </svg>
   );
 
