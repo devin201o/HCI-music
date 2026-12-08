@@ -1,13 +1,13 @@
 /* Visual language after Spaceship IDE (github.com/chuanqisun/spaceship, MIT):
-   white ink on black, hairlines, square corners; orange only for primary actions and what is changing right now. */
+   white ink on black, hairlines, square corners; acid lime only for primary actions and what is changing right now. */
 :root {
   --ink: #fff;
   --ink-2: rgb(255 255 255 / 0.64);
   --ink-3: rgb(255 255 255 / 0.4);
   --ink-4: rgb(255 255 255 / 0.22);
   --ink-5: rgb(255 255 255 / 0.1);
-  --hot: #ff5a1f;
-  --hot-wash: rgb(255 90 31 / 0.38);
+  --hot: #c8f135;
+  --hot-wash: rgb(200 241 53 / 0.38);
   --bg: #000;
   --panel: #000;
   --panel-2: #1a1a1a;
