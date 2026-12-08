@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { customMoodId, moodAt } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
-import { lookupMoodWord } from '../config/moodWords';
-import type { PlacedMood } from '../server/placeMood';
+import { findMood, MAX_MOOD_TEXT_LENGTH } from './findMood';
 import { MoodWheel } from './MoodWheel';
 import type { Mood } from '../model/types';
 import { useStore } from '../state/store';
@@ -19,32 +18,18 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
   const preview = moodAt(point);
   const label = placed.label || name.trim().slice(0, 24);
 
-  // Ask the LLM (dev server, see vite.config.ts); without a key or on any failure, use the word list.
   const find = async () => {
     if (!name.trim()) return;
     setBusy(true);
     setUnknown(false);
     setLlmError('');
-    try {
-      const res = await fetch('/api/place-mood', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: name }),
-      });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? `HTTP ${res.status}`);
-      const p: PlacedMood = await res.json();
-      setPoint({ v: p.v, a: p.a, t: p.t });
-      setPlaced({ label: p.name, reason: p.reason });
-    } catch (err) {
-      const hit = lookupMoodWord(name);
-      setUnknown(!hit);
-      // ponytail: dev-facing message; fine while the LLM runs only under npm run dev
-      setLlmError(err instanceof Error ? err.message : 'LLM request failed');
-      if (hit) setPoint(hit);
-      setPlaced({ label: '', reason: '' });
-    } finally {
-      setBusy(false);
-    }
+    const found = await findMood(name);
+    if (found.point) setPoint(found.point);
+    setPlaced({ label: found.name, reason: found.reason });
+    setUnknown(!found.point);
+    // ponytail: dev-facing message; fine while the LLM runs only under npm run dev
+    setLlmError(found.modelError);
+    setBusy(false);
   };
 
   const add = () => {
@@ -74,7 +59,7 @@ export function MoodSpace({ customs }: { customs: Mood[] }) {
           <input
             value={name}
             placeholder="mood or scene, e.g. rainy sunday chase"
-            maxLength={80}
+            maxLength={MAX_MOOD_TEXT_LENGTH}
             onChange={(e) => { setName(e.target.value); setUnknown(false); setLlmError(''); setPlaced({ label: '', reason: '' }); }}
           />
           <button type="submit" disabled={busy}>{busy ? 'Placing…' : 'Find'}</button>
