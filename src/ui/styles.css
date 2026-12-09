@@ -638,6 +638,16 @@ svg.lane text,
   background: var(--bg);
   cursor: pointer;
 }
+.trajectory-placeholder {
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+.trajectory-placeholder.analyzing .lane-hint {
+  background: var(--bg);
+  color: var(--text);
+  padding: 3px 6px;
+}
 .plot-head .small {
   margin-top: 18px;
 }

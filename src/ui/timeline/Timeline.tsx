@@ -10,6 +10,7 @@ import { auditRevise } from '../reviseAuditClient';
 import { useDoc, useStore } from '../../state/store';
 import { IntensityLane } from './IntensityLane';
 import { MarkerLane } from './MarkerLane';
+import { SynthesisField } from './SynthesisField';
 import { moodAtTime, TrajectoryLayer, type TrajectoryView } from './TrajectoryLayer';
 import { PaintMarks, useTrajectoryPaint, type TrajectoryPaint } from './trajectoryPaint';
 import type { MoodTrajectory } from '../../model/trajectory';
@@ -173,8 +174,10 @@ function ReferenceLane({ px, width, trajectory, view, paint }: LaneProps & {
   );
 }
 
-export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajectoryView }: {
+export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajectoryView, trajectoryPlaceholder, trajectoryLoading }: {
   readOnly?: boolean; trajectory?: MoodTrajectory; trajectoryPaint?: TrajectoryPaint; trajectoryView?: TrajectoryView;
+  trajectoryPlaceholder?: string;
+  trajectoryLoading?: boolean;
 }) {
   const doc = useDoc();
   const tempo = useStore((s) => s.settings.tempo);
@@ -241,9 +244,9 @@ export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajec
           </div>
         )}
         <div className="tl-head plot-head" style={{ height: INTENSITY_H }}>
-          <span className="head-title" title={trajectoryPaint ? `${moodSource ? `${moodSource} mood` : 'mood reference'} · color: mood · dashed line: tension`
+          <span className="head-title" title={trajectoryPlaceholder ? undefined : trajectoryPaint ? `${moodSource ? `${moodSource} mood` : 'mood reference'} · color: mood · dashed line: tension`
             : doc.moodTrajectory ? 'Color: mood. Dashed line: tension.' : undefined}>{readOnly ? 'Mood trajectory' : 'Intensity'}</span>
-          {readOnly && <span className="dim small">{trajectoryView?.pickMood ? 'Click to pick mood'
+          {readOnly && !trajectoryPlaceholder && <span className="dim small">{trajectoryView?.pickMood ? 'Click to pick mood'
             : trajectoryPaint && !trajectoryPaint.tool ? 'Click or drag to seek'
               : trajectoryPaint && trajectoryPaint.limit > 0 && !trajectoryPaint.view.pending
                 ? trajectoryPaint.tool === 'tension' ? 'Draw tension · click to seek' : 'Drag to revise · click to seek'
@@ -262,7 +265,15 @@ export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajec
           <TimeAxis {...lane} duration={doc.duration} />
           <div className="tl-body" style={{ height: bodyH }}>
             <VideoLane {...lane} readOnly={readOnly} />
-            {readOnly ? <ReferenceLane key={trajectoryPaint?.gestureKey} {...lane} trajectory={trajectory ?? doc.moodTrajectory} view={trajectoryView} paint={trajectoryPaint} /> : (
+            {readOnly ? (trajectoryPlaceholder
+              ? <div className={`lane trajectory-lane trajectory-placeholder${trajectoryLoading ? ' analyzing' : ''}`} style={{ width, height: INTENSITY_H }}>
+                {trajectoryLoading && <svg width={width} height={INTENSITY_H} aria-hidden="true">
+                  <SynthesisField x={0} y={0} width={width} height={INTENSITY_H} />
+                </svg>}
+                <span className="lane-hint html" role="status">{trajectoryPlaceholder}</span>
+              </div>
+              : <ReferenceLane key={trajectoryPaint?.gestureKey} {...lane} trajectory={trajectory ?? doc.moodTrajectory} view={trajectoryView} paint={trajectoryPaint} />
+            ) : (
               <>
                 <MarkerLane {...lane} />
                 <IntensityLane {...lane} />

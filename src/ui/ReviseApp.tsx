@@ -24,10 +24,12 @@ import type { TrajectoryTool } from './timeline/trajectoryPaint';
 import { VideoFileControls, VideoPane } from './VideoPane';
 
 const BASE = `${REVISE_API}/baseline`;
+const DEMO_ANALYSIS_MIN_MS = 1500;
 
-function PaintEditor({ session, referenceEnd, tool, tools, pickingMood, setPickingMood }: {
+function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, tool, tools, pickingMood, setPickingMood }: {
   session: ReviseSession<HTMLAudioElement>;
   referenceEnd: number;
+  trajectoryPlaceholder?: string;
   tool: TrajectoryTool | null;
   tools: ReactNode;
   pickingMood: boolean;
@@ -43,9 +45,10 @@ function PaintEditor({ session, referenceEnd, tool, tools, pickingMood, setPicki
   const video = useStore((s) => s.video?.url ?? '');
   const reference = useStore(s => s.history.present.moodTrajectory);
   const takeTrajectory = view.moodBase ?? reference;
-  const trajectory = showReference ? reference : takeTrajectory;
+  const trajectory = trajectoryPlaceholder ? undefined : showReference ? reference : takeTrajectory;
   const lastVideo = useRef(video);
-  const limit = video && metadata?.video === video ? Math.min(metadata.seconds, referenceEnd, SCORE_END_TICK / TICKS_PER_SECOND) : 0;
+  const limit = !trajectoryPlaceholder && video && metadata?.video === video
+    ? Math.min(metadata.seconds, referenceEnd, SCORE_END_TICK / TICKS_PER_SECOND) : 0;
 
   useLayoutEffect(() => {
     if (lastVideo.current !== video) {
@@ -129,7 +132,7 @@ function PaintEditor({ session, referenceEnd, tool, tools, pickingMood, setPicki
     <>
       <section className="stage revise-stage">
         <ReferenceTeleprompt key={`cue:${video}`} sampleMood={sampleLiveMood} palette={palette}
-          placeholder={video ? undefined : 'Load a video to follow along. This panel will describe what the music is doing at each moment.'} />
+          placeholder={video ? trajectoryPlaceholder : 'Load a video to follow along. This panel will describe what the music is doing at each moment.'} />
         <div className="revise-video">
           <VideoPane key={video} fixed frameDrag transportBelow onDuration={(seconds) => setMetadata({ video, seconds })} />
         </div>
@@ -148,7 +151,8 @@ function PaintEditor({ session, referenceEnd, tool, tools, pickingMood, setPicki
               {pending ? 'You can keep watching or seek in the current take.' : view.failure && !draft ? <>
                   {explainRevisionError(view.failure.error)} <code title={view.failure.requestId}>Log ref: {view.failure.requestId.slice(0, 8)}</code>
                 </>
-                : tool === 'tension' && limit > 0 && !pickingMood ? 'Draw higher for more tension, lower for less. Release to revise the music.'
+                : video && trajectoryPlaceholder ? 'The mood trajectory appears when the video is ready.'
+                  : tool === 'tension' && limit > 0 && !pickingMood ? 'Draw higher for more tension, lower for less. Release to revise the music.'
                   : showReference ? 'Showing the original mood trajectory.'
                   : moodSource === 'predicted' ? 'Predicted mood · based on the revised score, not the rendered audio.'
                   : moodSource === 'assessed' ? 'Assessed mood · based on the rendered audio.'
@@ -159,7 +163,8 @@ function PaintEditor({ session, referenceEnd, tool, tools, pickingMood, setPicki
           </div>
         </div>
         <div className="revise-actions">
-          <button aria-pressed={showReference} title="Compare with the original mood trajectory; audio stays on the current take"
+          <button aria-pressed={showReference} disabled={!!trajectoryPlaceholder}
+            title="Compare with the original mood trajectory; audio stays on the current take"
             onClick={() => {
               auditRevise('trajectory.show_reference', { showReference: !showReference });
               setShowReference(!showReference);
@@ -170,7 +175,8 @@ function PaintEditor({ session, referenceEnd, tool, tools, pickingMood, setPicki
           <button type="button" disabled={!canReset} onClick={resetToBaseline}>Reset to baseline</button>
         </div>
       </section>
-      <Timeline readOnly trajectory={trajectory} trajectoryView={{ ...trajectoryView,
+      <Timeline readOnly trajectory={trajectory} trajectoryPlaceholder={trajectoryPlaceholder}
+        trajectoryLoading={!!video && !!trajectoryPlaceholder} trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
         trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, tool, view, limit, target, takeMoodAt, prompt, draft,
           onDraft: setDraft, onSubmit: (paint, strokeId) => void session.submit(paint, { strokeId }) }} />
@@ -194,21 +200,32 @@ export function ReviseApp() {
     setPickingMood(false);
     setTool(selectedTool === mode ? null : mode);
   };
-  const hasVideo = useStore((s) => !!s.video);
+  const video = useStore((s) => s.video?.url ?? '');
+  const frameStatus = useStore((s) => s.analysis.status);
+  const [waitedForVideo, setWaitedForVideo] = useState('');
+  useEffect(() => {
+    if (!video) return;
+    const hold = window.setTimeout(() => setWaitedForVideo(video), DEMO_ANALYSIS_MIN_MS);
+    return () => window.clearTimeout(hold);
+  }, [video]);
+  // Frame previews are real; the score's mood is prerecorded, so a thumbnail error needn't block it.
+  const trajectoryReady = !!video && waitedForVideo === video && (frameStatus === 'done' || frameStatus === 'error');
+  const trajectoryPlaceholder = !video ? 'Load a video to generate a mood trajectory.'
+    : trajectoryReady ? undefined : 'Analyzing video…';
   const tools = (
     <nav className="revise-tools" aria-label="Tools">
-      <button type="button" className="rail-btn" aria-pressed={selectedTool === 'mood'} disabled={!ready}
+      <button type="button" className="rail-btn" aria-pressed={selectedTool === 'mood'} disabled={!trajectoryReady}
         title={selectedTool === 'mood' ? 'Turn off painting to seek by dragging' : 'Drag on the Mood trajectory to paint a revision'}
         onClick={() => toggleTool('mood')}>
         <span className="rail-icon"><BrushIcon fontSize="inherit" /></span>
         Paint mood
       </button>
-      {ready?.drawTension && <button type="button" className="rail-btn" aria-pressed={selectedTool === 'tension'}
+      {ready?.drawTension && <button type="button" className="rail-btn" aria-pressed={selectedTool === 'tension'} disabled={!trajectoryReady}
         title="Draw target tension on the Mood trajectory, then release to revise the music" onClick={() => toggleTool('tension')}>
         <span className="rail-icon"><DrawIcon fontSize="inherit" /></span>
         Draw tension curve
       </button>}
-      <button type="button" className="rail-btn" aria-pressed={pickingMood} disabled={!ready}
+      <button type="button" className="rail-btn" aria-pressed={pickingMood} disabled={!trajectoryReady}
         title="Click the Mood trajectory to use its mood as the Paint Mood target (Esc cancels)"
         onClick={() => setPickingMood(!pickingMood)}>
         <span className="rail-icon"><ColorizeIcon fontSize="inherit" /></span>
@@ -277,7 +294,7 @@ export function ReviseApp() {
       <header className="topbar">
         <span className="topbar-brand">Arc Score</span>
         <span className="revise-badge">Revise</span>
-        {ready && hasVideo && <>
+        {ready && video && <>
           <button onClick={pickVideo}>Change video…</button>
           <VideoFileControls />
         </>}
@@ -287,12 +304,13 @@ export function ReviseApp() {
           <button type="button" popoverTarget="revise-help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
           <div id="revise-help" popover="auto" className="revise-help help">
             <b>Space</b> play/pause · <b>Click</b> ruler to seek · <b>Ctrl+wheel</b> zoom · <b>Esc</b> cancel
+            <p>This demo uses a prerecorded mood trajectory.</p>
           </div>
         </>}
       </header>
       <main className="main">
         {ready ? <div className={`revise-editor${transcriptOpen ? ' show-transcript' : ''}`}>
-          <PaintEditor session={ready.session} referenceEnd={ready.referenceEnd}
+          <PaintEditor session={ready.session} referenceEnd={ready.referenceEnd} trajectoryPlaceholder={trajectoryPlaceholder}
             tool={tool} tools={tools} pickingMood={pickingMood} setPickingMood={setPickingMood} />
           {transcriptOpen && <SessionTranscript session={ready.session} />}
         </div> : <p className="help" role="status">{error || 'Loading the original take…'}</p>}
