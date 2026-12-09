@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
 import type { FramePreview } from '../analysis/framePreviewCache';
 import { BASE_REVISION, GRID_TICKS, MAX_PAINT_PROMPT_LENGTH, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
+import { REPLAY_HEADER } from '../model/reviseReplay';
 import { parsePhraseSliceTrajectory, type MoodTrajectory } from '../model/trajectory';
 import { parseTensionCurve, TENSION_CURVE_HEADER } from '../model/tensionCurve';
 import type { TranscriptFrame } from '../model/reviseTranscript';
@@ -28,7 +29,7 @@ const bounded = (x: unknown, lo: number, hi: number): x is number => typeof x ==
 
 export function validateIntent(raw: unknown, referenceSeconds: number): EditRequest {
   if (!raw || typeof raw !== 'object') throw new ReviseHttpError(400, 'Expected a paint request.');
-  const { sessionId, requestId, baseRevision, startTick: start, endTick: end, target, prompt, tensionCurve: drawing } = raw as Partial<EditRequest>;
+  const { sessionId, requestId, baseRevision, startTick: start, endTick: end, target, prompt, tensionCurve: drawing, replayVideoKey } = raw as Partial<EditRequest>;
   if (!validId(sessionId) || !validId(requestId) || (baseRevision !== BASE_REVISION && !validId(baseRevision))) {
     throw new ReviseHttpError(400, 'Missing or invalid revision IDs.');
   }
@@ -42,6 +43,9 @@ export function validateIntent(raw: unknown, referenceSeconds: number): EditRequ
   if (prompt !== undefined && (typeof prompt !== 'string' || prompt.length > MAX_PAINT_PROMPT_LENGTH)) {
     throw new ReviseHttpError(400, `Paint prompt must be text up to ${MAX_PAINT_PROMPT_LENGTH} characters.`);
   }
+  if (replayVideoKey !== undefined && (typeof replayVideoKey !== 'string' || !/^[0-9a-f]{64}$/.test(replayVideoKey))) {
+    throw new ReviseHttpError(400, 'Invalid replay video fingerprint.');
+  }
   let tensionCurve: EditRequest['tensionCurve'];
   if (drawing !== undefined) {
     try { tensionCurve = parseTensionCurve(drawing, { startTick: start, endTick: end }); }
@@ -50,7 +54,7 @@ export function validateIntent(raw: unknown, referenceSeconds: number): EditRequ
   const direction = prompt?.trim();
   return { sessionId, requestId, baseRevision, startTick: start, endTick: end,
     target: { v: target.v, a: target.a, t: tensionCurve?.[0].t ?? target.t }, ...(direction ? { prompt: direction } : {}),
-    ...(tensionCurve ? { tensionCurve } : {}) };
+    ...(tensionCurve ? { tensionCurve } : {}), ...(replayVideoKey ? { replayVideoKey } : {}) };
 }
 
 async function body(req: IncomingMessage, maxBytes: number, capture?: (raw: string) => void): Promise<unknown> {
@@ -155,7 +159,9 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
   const audit = new ReviseAudit(join(root, '.revise', 'revise.log'));
   const baseline = join(root, '.revise', 'baseline');
   const baselineFiles = { midi: join(baseline, 'score.mid'), wav: join(baseline, 'score.wav') };
-  const baselineSource = join(root, 'scripts', 'revise', 'fixtures', 'phraseslices_score.txt');
+  const fixtures = join(root, 'scripts', 'revise', 'fixtures');
+  const baselineSource = join(fixtures, 'phraseslices_score.txt');
+  const demoAudio = join(fixtures, 'demo-audio');
   const python = join(root, '.revise', 'venv', 'bin', 'python');
   const pyEnv = { ...process.env, PYTHONPATH: join(root, 'text-to-midi', 'src'), PYTHONDONTWRITEBYTECODE: '1' };
   const renderer = join(root, '.revise', 'renderer', 'render-take.mjs');
@@ -322,10 +328,11 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
         const [{ DurableReviseJobs, gatewayModels }, { validateSeed }, { wavRenderer }] = await Promise.all([
           import('./durable/reviseDurable'), import('./durable/phraseDraft'), import('./durable/renderScore'),
         ]);
-        const [{ text: seed }, midi] = await Promise.all([baselineScore(), readFile(baselineFiles.midi)]);
+        const [{ text: seed }, midi] = await Promise.all([baselineScore(), readFile(join(root, 'composition.mid'))]);
         validateSeed(seed, midi);
         return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable-v2'), seed, ...gatewayModels(llm),
-          render: wavRenderer(renderer, root), log: (event, data) => audit.record(event, data) });
+          render: wavRenderer(renderer, root), demoWav: join(demoAudio, 'wry-amusement.wav'),
+          log: (event, data) => audit.record(event, data) });
       };
       const opened = openJobs().catch(err => {
         audit.record('server.backend_error', { backend: durable ? 'durable' : 'legacy', error: errorDetails(err) });
@@ -371,7 +378,8 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) {
             throw new ReviseHttpError(403, 'Revision requests must come from this editor.');
           }
-          const path = new URL(req.url ?? '/', 'http://local').pathname.split('/').filter(Boolean);
+          const requestUrl = new URL(req.url ?? '/', 'http://local');
+          const path = requestUrl.pathname.split('/').filter(Boolean);
           const [resource, a, b] = path;
           if (resource === 'demo-video-preview' && path.length === 2 && /^[0-9a-f]{64}$/.test(a)) {
             await demoVideoPreview(req, res, join(root, '.revise'), a);
@@ -388,16 +396,20 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           }
           if (method === 'POST' && resource === 'jobs' && path.length === 1) {
             const raw = await body(req, 4096, (data) => { requestBody = data; });
-            if (!llm.key || !llm.model) throw new ReviseHttpError(503, 'Set LLM_API_KEY and LLM_MODEL in .env and restart the dev server.');
-            try { checkModel(llm.model); if (!jointMood) checkModel(analysisLlm.model); }
-            catch (err) { throw new ReviseHttpError(503, (err as Error).message); }
-            await Promise.all([access(renderer), access(baselineFiles.midi)]).catch(() => {
-              throw new ReviseHttpError(503, setup);
-            });
-            if (!durable) await access(python).catch(() => {
-              throw new ReviseHttpError(503, 'Legacy Revise requires separate Python worker setup. Unset REVISE_BACKEND and REVISE_MOOD_MODE to use Durable Revise.');
-            });
             const intent = validateIntent(raw, (await reference()).duration_seconds);
+            if (intent.replayVideoKey) {
+              if (!durable) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
+            } else {
+              if (!llm.key || !llm.model) throw new ReviseHttpError(503, 'Set LLM_API_KEY and LLM_MODEL in .env and restart the dev server.');
+              try { checkModel(llm.model); if (!jointMood) checkModel(analysisLlm.model); }
+              catch (err) { throw new ReviseHttpError(503, (err as Error).message); }
+              await Promise.all([access(renderer), access(baselineFiles.midi)]).catch(() => {
+                throw new ReviseHttpError(503, setup);
+              });
+              if (!durable) await access(python).catch(() => {
+                throw new ReviseHttpError(503, 'Legacy Revise requires separate Python worker setup. Unset REVISE_BACKEND and REVISE_MOOD_MODE to use Durable Revise.');
+              });
+            }
             if (intent.tensionCurve && !durable) throw new ReviseHttpError(409, 'Drawing a tension curve requires Durable Revise.');
             await audit.append('edit.submitted', { clientId, ...intent }).catch(() => {
               throw new ReviseHttpError(503, 'Could not write the revision audit log. Check .revise/revise.log permissions.');
@@ -409,7 +421,12 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           }
           if (resource === 'jobs' && path.length === 3 && validId(a) && validId(b)) {
             if (method === 'GET') return json(200, await (await getJobs()).status(a, b));
-            if (method === 'DELETE') { await (await getJobs()).cancel(a, b); res.writeHead(204).end(); return; }
+            if (method === 'DELETE') {
+              const jobs = await getJobs();
+              await jobs.cancel(a, b, durable && requestUrl.searchParams.get('replay') === 'true');
+              res.writeHead(204).end();
+              return;
+            }
           }
           if (resource === 'sessions' && path.length === 3 && validId(a) && b === 'transcript' && method === 'GET') {
             const jobs = durable ? await getJobs() : undefined;
@@ -424,14 +441,23 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           }
           if (resource === 'baseline' && path.length === 2) {
             if (a === 'score.phraseslice' && method === 'GET') {
+              if (requestUrl.searchParams.get('replay') === 'true') {
+                if (!durable) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
+                const jobs = await getJobs();
+                if (!('requireReplay' in jobs)) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
+                await jobs.requireReplay();
+                res.setHeader(REPLAY_HEADER, '1');
+              }
               const { text } = await baselineScore();
               if (durable) res.setHeader(TENSION_CURVE_HEADER, '1');
               res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end(text);
               return;
             }
             if (a === 'score.wav' && (method === 'GET' || method === 'HEAD')) {
-              await access(baselineFiles.wav).catch(() => { throw new ReviseHttpError(503, setup); });
-              return await sendWav(req, res, baselineFiles.wav);
+              const replay = requestUrl.searchParams.get('replay') === 'true';
+              const wav = replay ? join(demoAudio, 'original.wav') : baselineFiles.wav;
+              await access(wav).catch(() => { throw new ReviseHttpError(503, replay ? 'The bundled original demo WAV is missing.' : setup); });
+              return await sendWav(req, res, wav);
             }
           }
           if (resource === 'takes' && path.length === 3 && validId(a) && b.endsWith('.wav') && (method === 'GET' || method === 'HEAD')) {

@@ -1,0 +1,45 @@
+import { setTimeout as pause } from 'node:timers/promises';
+import { createProvider } from '@earendil-works/pi-ai/models';
+import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai/providers/faux';
+import { SCORE_FILE } from '../../model/scoreMood';
+import patch from './fixtures/wry-amusement-edit.json';
+
+const id = 'arc-demo-replay';
+const config = {
+  api: id, provider: id, models: [{ id: 'wry-amusement', name: 'Wry amusement replay' }],
+  tokensPerSecond: 400, // Pace argument deltas so the transcript shows the edit being written.
+};
+export const DEMO_REPLAY_MODEL = { provider: id, modelId: 'wry-amusement' };
+export const DEMO_SEED_HASH = 'd6ca8dbc6d4eceeaf56795ea478113d56fa85b69760e180cd90b25a6fad6675a';
+export const DEMO_SEAL_HASH = 'd3d242486ba0a0a896ac486ebd26d22e8dff3e2252813170818e046c79e0fdc9';
+
+const call = (name: string, args: Parameters<typeof fauxToolCall>[1]) =>
+  fauxAssistantMessage(fauxToolCall(name, args), { stopReason: 'toolUse' });
+
+export function demoReplayProvider() {
+  const { models } = createFauxCore(config);
+  type Stream = ReturnType<typeof createFauxCore>['stream'];
+  const stream: Stream = (model, context, options) => {
+    // Each generation has its own script slot. Retrying or running another session can't consume it.
+    const turn = createFauxCore(config);
+    turn.setResponses([async ({ messages }) => {
+      const last = messages.filter(message => message.role === 'user' || message.role === 'toolResult').at(-1);
+      await pause(450, undefined, { signal: options?.signal });
+      if (last?.role === 'user') return call('read', { filename: SCORE_FILE, startLine: 0 });
+      if (last?.role === 'toolResult' && !last.isError) {
+        if (last.toolName === 'read') return call('edit', patch);
+        if (last.toolName === 'edit') {
+          const text = last.content.find(part => part.type === 'text')?.text;
+          const result = text ? JSON.parse(text) : null;
+          if (result?.saved === true && result.version === 2 && result.count === 0) {
+            return call('goal_complete', { expectedVersion: 2 });
+          }
+        }
+      }
+      return fauxAssistantMessage('Replay stopped: the draft did not pass the expected score checks.');
+    }]);
+    return turn.stream(model, context, options);
+  };
+  return createProvider({ id, models, auth: { apiKey: { name: 'Demo replay', resolve: async () => ({ auth: {} }) } },
+    api: { stream, streamSimple: stream } });
+}

@@ -18,6 +18,7 @@ export interface TrajectoryPaint {
   takeMoodAt: (seconds: number) => MoodPoint | undefined;
   prompt: string;
   draft: Paint | null;
+  snapPaint?: (paint: Paint) => Paint | undefined;
   onDraft: (paint: Paint | null) => void;
   onSubmit: (paint: Paint, strokeId: string) => void;
 }
@@ -70,7 +71,7 @@ export function useTrajectoryPaint(px: number, config: TrajectoryPaint | undefin
     const range = paintBounds(g.start, time, config.limit);
     if (range.startTick >= range.endTick) return null;
     const paint = { ...range, target: g.target, ...(g.prompt ? { prompt: g.prompt } : {}) };
-    if (!g.samples) return paint;
+    if (!g.samples) return config.snapPaint?.(paint) ?? paint;
     const tensionCurve = tensionStroke(g.samples, range);
     // Tension is the drawn target. V/A are sampled from the parent, not the palette or Show reference.
     const parent = config.takeMoodAt(range.startTick / TICKS_PER_SECOND) ?? g.target;

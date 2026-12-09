@@ -27,7 +27,7 @@ export const Ledger = defineDoc<{ sessions: Record<string, ConversationId | null
   kind: 'arc.revise.sessions', version: 1, scope: 'session', initial: () => ({ sessions: {} }), checkpointWhen: () => true,
 });
 export const SessionState = defineDoc<{
-  closed: boolean; active: string | null; parent: string; requests: string[]; cancelled: string[];
+  closed: boolean; active: string | null; parent: string; requests: string[]; cancelled: string[]; replay?: true;
 }>({
   kind: 'arc.revise.session', version: 1, scope: 'conversation', history: 'latest', fork: 'initial',
   initial: () => ({ closed: false, active: null, parent: BASE_REVISION, requests: [], cancelled: [] }), checkpointWhen: () => true,

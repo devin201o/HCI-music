@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { moodConfig, moodPoint } from '../config/moodSpace';
 import type { MoodPoint } from '../config/moodSpace';
-import { MOOD_NAMES, type Mood } from '../model/types';
+import { MOOD_NAMES, type BuiltinMood, type Mood } from '../model/types';
 import { fromWheel, toWheel } from './moodWheelGeometry';
 import { wheelBackground, wheelColor } from './moodPalette';
 
@@ -10,10 +10,11 @@ export type WheelTrailSegment = { id: number; from: Plane; to: Plane };
 
 const HINT = 'Right is more positive; up is more energetic. Move toward the rim for a less neutral mood.';
 
-export function MoodWheel({ point, preview, customs = [], trail, onChange, hintAsTooltip, below }: {
+export function MoodWheel({ point, preview, anchors = MOOD_NAMES, customs = [], trail, onChange, hintAsTooltip, below }: {
   point: Plane;
   /** A suggested point, drawn as a dashed ring until the user accepts it. */
   preview?: Plane;
+  anchors?: readonly BuiltinMood[];
   customs?: Mood[];
   trail?: readonly WheelTrailSegment[];
   hintAsTooltip?: boolean;
@@ -50,7 +51,7 @@ export function MoodWheel({ point, preview, customs = [], trail, onChange, hintA
             return <line key={id} x1={start.x * 100} y1={start.y * 100} x2={end.x * 100} y2={end.y * 100} />;
           })}
         </g>}
-        {[...MOOD_NAMES, ...customs].map((m) => {
+        {[...anchors, ...customs].map((m) => {
           const p = moodPoint(m);
           const { x, y } = toWheel(p.v, p.a);
           const cfg = moodConfig(m);

@@ -2,9 +2,11 @@ import BrushIcon from '@mui/icons-material/Brush';
 import ColorizeIcon from '@mui/icons-material/ColorizeOutlined';
 import DrawIcon from '@mui/icons-material/Draw';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { demoVideoKey } from '../analysis/framePreviewCache';
 import { fixedPlayer, player } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
 import { MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
+import { REPLAY_HEADER, REPLAY_HINT, REPLAY_VIDEO_IDENTITY, snapReplayPaint } from '../model/reviseReplay';
 import { parsePhraseSliceTrajectory } from '../model/trajectory';
 import { TENSION_CURVE_HEADER } from '../model/tensionCurve';
 import { ReviseSession } from '../state/reviseSession';
@@ -25,10 +27,11 @@ import { VideoFileControls, VideoPane } from './VideoPane';
 
 const BASE = `${REVISE_API}/baseline`;
 
-function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, tool, tools, pickingMood, setPickingMood }: {
+function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, tool, tools, pickingMood, setPickingMood }: {
   session: ReviseSession<HTMLAudioElement>;
   referenceEnd: number;
   trajectoryPlaceholder?: string;
+  replay: boolean;
   tool: TrajectoryTool | null;
   tools: ReactNode;
   pickingMood: boolean;
@@ -155,6 +158,7 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, tool, tools
                   : showReference ? 'Showing the original mood trajectory.'
                   : moodSource === 'predicted' ? 'Predicted mood · based on the revised score, not the rendered audio.'
                   : moodSource === 'assessed' ? 'Assessed mood · based on the rendered audio.'
+                  : replay && limit > 0 ? REPLAY_HINT
                   : limit > 0 ? (tool === 'mood' ? `Pick a mood and drag on the Mood trajectory (up to ${MAX_PAINT_SECONDS} s).`
                     : 'Turn on Paint mood to revise a passage.')
                   : 'Load a video to select a passage.'}
@@ -178,6 +182,7 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, tool, tools
         trajectoryLoading={!!video && !!trajectoryPlaceholder} trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
         trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, tool, view, limit, target, takeMoodAt, prompt, draft,
+          snapPaint: replay ? paint => snapReplayPaint(paint, view.revision, limit) : undefined,
           onDraft: setDraft, onSubmit: (paint, strokeId) => void session.submit(paint, { strokeId }) }} />
     </>
   );
@@ -189,6 +194,7 @@ function SessionTranscript({ session }: { session: ReviseSession<HTMLAudioElemen
 }
 
 export function ReviseApp() {
+  const [replay] = useState(() => new URLSearchParams(window.location.search).get('replay') === 'true');
   const [ready, setReady] = useState<{ session: ReviseSession<HTMLAudioElement>; referenceEnd: number; drawTension: boolean }>();
   const [error, setError] = useState('');
   const [transcriptOpen, setTranscriptOpen] = useState(false);
@@ -247,25 +253,38 @@ export function ReviseApp() {
     };
     window.addEventListener('pagehide', pageHide);
     void (async () => {
-      const response = await fetch(`${BASE}/score.phraseslice`, { headers: reviseAuditHeaders(), signal: abort.signal });
+      const query = replay ? '?replay=true' : '';
+      const response = await fetch(`${BASE}/score.phraseslice${query}`,
+        { headers: reviseAuditHeaders(), signal: abort.signal });
       if (!response.ok || !response.headers.get('Content-Type')?.includes('text/plain')) {
         const status = await response.json().catch(() => null);
         throw new Error(status?.error ?? 'Revise needs the Vite dev server. Run npm run prepare:revise first.');
       }
+      if (replay && response.headers.get(REPLAY_HEADER) !== '1') throw new Error('This server did not enable replay.');
       const moodTrajectory = parsePhraseSliceTrajectory(await response.text());
-      const original = await audio.prepareScore(`${BASE}/score.wav`, abort.signal);
+      const original = await audio.prepareScore(`${BASE}/score.wav${query}`, abort.signal);
       if (abort.signal.aborted) { audio.discardScore(original); return; }
+      const durable = response.headers.get(TENSION_CURVE_HEADER) === '1';
       session = new ReviseSession(original, {
-        request: requestRevision,
+        request: async (intent, signal, onProgress, analysisRetry) => {
+          if (replay) {
+            const file = useStore.getState().video?.file;
+            if (!file || file.size !== REPLAY_VIDEO_IDENTITY[1]) throw new Error('Load the original demo clip to use replay.');
+            intent = { ...intent, replayVideoKey: await demoVideoKey(file, REPLAY_VIDEO_IDENTITY) };
+            signal.throwIfAborted();
+          }
+          if (durable && !analysisRetry) setTranscriptOpen(true);
+          return requestRevision(intent, signal, onProgress, analysisRetry);
+        },
         prepare: (url, signal) => audio.prepareScore(url, signal),
         select: (take) => audio.selectScore(take),
         discard: (take) => audio.discardScore(take),
-        cancel: cancelRevision,
+        cancel: intent => cancelRevision(intent, replay),
         close: closeRevisionSession,
         audit: auditRevise,
       });
       useStore.getState().edit((doc) => ({ ...doc, duration: moodTrajectory.duration_seconds, moodTrajectory }));
-      setReady({ session, referenceEnd: moodTrajectory.duration_seconds, drawTension: response.headers.get(TENSION_CURVE_HEADER) === '1' });
+      setReady({ session, referenceEnd: moodTrajectory.duration_seconds, drawTension: durable && !replay });
       auditRevise('page.ready', { referenceDurationSeconds: moodTrajectory.duration_seconds });
     })().catch((err: unknown) => {
       if (!abort.signal.aborted) {
@@ -280,13 +299,13 @@ export function ReviseApp() {
       session?.reset('app unmounted');
       unbind();
     };
-  }, []);
+  }, [replay]);
 
   return (
     <div className="app revise-app">
       <header className="topbar">
         <span className="topbar-brand">Arc Score</span>
-        <span className="revise-badge">Revise</span>
+        <span className="revise-badge">{replay ? 'Revise · Replay' : 'Revise'}</span>
         {ready && video && <>
           <button onClick={pickVideo}>Change video…</button>
           <VideoFileControls />
@@ -303,7 +322,7 @@ export function ReviseApp() {
       </header>
       <main className="main">
         {ready ? <div className={`revise-editor${transcriptOpen ? ' show-transcript' : ''}`}>
-          <PaintEditor session={ready.session} referenceEnd={ready.referenceEnd} trajectoryPlaceholder={trajectoryPlaceholder}
+          <PaintEditor session={ready.session} referenceEnd={ready.referenceEnd} trajectoryPlaceholder={trajectoryPlaceholder} replay={replay}
             tool={tool} tools={tools} pickingMood={pickingMood} setPickingMood={setPickingMood} />
           {transcriptOpen && <SessionTranscript session={ready.session} />}
         </div> : <p className="help" role="status">{error || 'Loading the original take…'}</p>}

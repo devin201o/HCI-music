@@ -13,3 +13,9 @@ npm run dev
 In this Wizard-of-Oz demo, load a local video to show the mood trajectory. The browser reads real frame previews, then Revise reveals the score's prerecorded trajectory. It does not infer mood from the uploaded video.
 
 The first successfully processed Revise clip seeds a local dev-server cache of its thumbnails and cut times (not the video file). Reload that same file to skip frame sampling. Other clips still sample frames normally. Delete `.revise/demo-video-preview-v1.json` to seed the cache with a different clip. Set `VITE_DEMO_VIDEO_LOADING_MS` in `.env` to change the shared frame and trajectory loading time (default `5000`; `0` disables the staged delay). Uncached processing may take longer.
+
+### Wry amusement replay
+
+After installing dependencies, start the dev server and open `/?replay=true`. No `prepare:revise` step, `.env`, or API key is needed for replay. Both WAVs are bundled; the only file you need to supply is the original demo MP4 (`Wile E Coyote & The Road Runner E33 - Hairied and Hurried.ia.mp4`).
+
+Leave **Prompt** blank and paint near 3:55.875–4:09.500 at V +0.55, A +0.35, T 0.20. The stroke snaps to the captured bounds, and the Agent transcript streams the scripted edit. Durable still validates and seals the score, using the bundled revised WAV only when the seal matches. Run the setup above and open `/` without the flag for live editing.

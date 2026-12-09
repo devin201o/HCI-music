@@ -23,6 +23,7 @@ export interface EditRequest extends Paint {
   sessionId: string;
   requestId: string;
   baseRevision: string;
+  replayVideoKey?: string;
 }
 export interface RevisionMoodSpan {
   source: 'predicted' | 'assessed';

@@ -1,12 +1,17 @@
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import type { MoodPoint } from '../config/moodSpace';
+import { customMoodId, type MoodPoint } from '../config/moodSpace';
 import { MAX_PAINT_PROMPT_LENGTH } from '../model/revise';
+import { MOOD_NAMES } from '../model/types';
 import { findMood, MAX_MOOD_TEXT_LENGTH, type FoundMood } from './findMood';
 import { MoodWheel } from './MoodWheel';
 import { auditRevise } from './reviseAuditClient';
 import { describeVideoFrame, hasVideoFrame, readVideoFrame } from './videoFrame';
 import { MAX_NAME_LENGTH, MoodGrip, MoodSwatch, moodLabel, sameMood, snapshotMood, type RevisePalette, type SavedMood } from './ReviseMoodPalette';
+
+const REVISE_MOOD_ANCHORS = MOOD_NAMES.filter(mood => mood !== 'tense');
+const ANXIOUS_URGENCY = customMoodId('Anxious urgency', { v: -0.5, a: 0.85, t: 0.8 });
+const WRY_AMUSEMENT = customMoodId('Wry amusement', { v: 0.55, a: 0.35, t: 0.2 });
 
 function TensionGlyph({ value }: { value: number }) {
   // The quadratic's y coordinate is linear in value; its x coordinate follows the curve.
@@ -217,7 +222,8 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
             </div>}
           </div>
         </div>
-        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} hintAsTooltip below={paletteStrip} />
+        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} anchors={REVISE_MOOD_ANCHORS} customs={[ANXIOUS_URGENCY, WRY_AMUSEMENT]}
+          hintAsTooltip below={paletteStrip} />
         <label className="ms-coordinate ms-tension">
           <span>Tension</span>
           <input type="range" min="0" max="1" step="0.01" value={target.t}

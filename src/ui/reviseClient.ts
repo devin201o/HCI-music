@@ -60,8 +60,8 @@ export async function requestRevision(intent: EditRequest, signal: AbortSignal, 
   return result;
 }
 
-export const cancelRevision = (intent: EditRequest) => {
-  void fetch(job(intent), { method: 'DELETE', headers: reviseAuditHeaders(), keepalive: true }).catch(() => {});
+export const cancelRevision = (intent: EditRequest, replay = false) => {
+  void fetch(`${job(intent)}${replay ? '?replay=true' : ''}`, { method: 'DELETE', headers: reviseAuditHeaders(), keepalive: true }).catch(() => {});
 };
 export const closeRevisionSession = (sessionId: string) => {
   void fetch(`${REVISE_API}/sessions/${sessionId}`, { method: 'DELETE', headers: reviseAuditHeaders(), keepalive: true }).catch(() => {});

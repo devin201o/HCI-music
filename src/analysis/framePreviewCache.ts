@@ -4,12 +4,12 @@ import type { Thumb } from '../state/store';
 export type FramePreview = { thumbs: Thumb[]; cuts: number[] };
 type Lookup = { preview: FramePreview } | { seedUrl: string };
 
-export async function demoVideoKey(file: File) {
+export async function demoVideoKey(file: File, identity: readonly [string, number, number] = [file.name, file.size, file.lastModified]) {
   // Identify a local file without loading all of it into memory or sending any source bytes.
   const chunk = 64 * 1024;
   const offsets = [0, Math.floor(file.size / 2), Math.max(0, file.size - chunk)];
   const samples = await Promise.all(offsets.map(offset => file.slice(offset, offset + chunk).arrayBuffer()));
-  const metadata = JSON.stringify([file.name, file.size, file.lastModified]);
+  const metadata = JSON.stringify(identity);
   const fingerprint = await new Blob([metadata, ...samples]).arrayBuffer();
   const hash = await crypto.subtle.digest('SHA-256', fingerprint);
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');

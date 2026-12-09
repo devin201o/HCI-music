@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, open, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, open, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
@@ -14,7 +14,7 @@ export const wavRenderer = (script: string, root: string): RenderWav => async (m
 const files = (directory: string) => ({ directory, midi: join(directory, 'score.mid'), wav: join(directory, 'score.wav'), score: join(directory, SCORE_FILE) });
 export const renderedTake = (path: string, sessionId: string, revision: string) => files(join(path, sessionId, revision));
 
-async function checkWav(wav: string) {
+export async function checkWav(wav: string) {
   const file = await open(wav, 'r');
   try {
     const header = Buffer.alloc(12);
@@ -26,9 +26,11 @@ async function checkWav(wav: string) {
 }
 
 /** A directory rename is the artifact checkpoint. A crash before it can rerender, one after it can reuse. */
-export async function renderScore(path: string, job: Readonly<Job>, parent: string, render: RenderWav, signal: AbortSignal) {
+export async function renderScore(path: string, job: Readonly<Job>, parent: string, render: RenderWav, signal: AbortSignal,
+  cached?: { wav: string; hash: string }) {
   const { intent, sealed } = job;
   if (!sealed || sealed.version !== job.version || sealed.hash !== scoreHash(job.text)) throw new Error('Sealed score hash mismatch.');
+  if (cached && sealed.hash !== cached.hash) throw new Error('The replay seal does not match the cached WAV.');
   const mood = parseScoreMood(job.text);
   const done = renderedTake(path, intent.sessionId, intent.requestId);
   const manifest = JSON.stringify({ hash: sealed.hash, version: sealed.version });
@@ -54,7 +56,8 @@ export async function renderScore(path: string, job: Readonly<Job>, parent: stri
     const midi = compilePhraseSlice(job.text, { parent, interval: intent, requireChange: true });
     signal.throwIfAborted();
     await writeFile(work.midi, midi);
-    await render(work.midi, work.wav, signal);
+    if (cached) await link(cached.wav, work.wav);
+    else await render(work.midi, work.wav, signal);
     signal.throwIfAborted();
     await checkWav(work.wav);
     await writeFile(work.score, job.text);

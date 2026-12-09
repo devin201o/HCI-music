@@ -6,12 +6,14 @@ import { openNodeSqliteStorage } from '@earendil-works/pi-durable/storage/sqlite
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../../model/revise';
+import { REPLAY_HINT, REPLAY_RANGE, REPLAY_VIDEO_KEY, snapReplayPaint } from '../../model/reviseReplay';
 import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, sameTensionCurve } from '../../model/tensionCurve';
 import { ReviseHttpError } from '../reviseJobs';
 import type { LlmEnv } from '../structuredLlm';
+import { DEMO_REPLAY_MODEL, DEMO_SEAL_HASH, DEMO_SEED_HASH, demoReplayProvider } from './demoReplay';
 import { openDraft } from './phraseDraft';
-import { renderScore, renderedTake, type RenderWav } from './renderScore';
+import { checkWav, renderScore, renderedTake, type RenderWav } from './renderScore';
 import { Ledger, ScoreJob, SCORE_INSTRUCTIONS, scoreExtension, scoreHash, SessionState, type Job } from './scoreTools';
 import { streamConversation, type SendTranscript } from './transcript';
 
@@ -22,7 +24,8 @@ const running = (phase: Job['phase']) => phase === 'revising' || phase === 'rend
 const missingParent = () => new ReviseHttpError(409, 'That take is no longer available. Reload the video to start again.');
 const busy = () => new ReviseHttpError(409, 'Finish or cancel the previous revision first.');
 const sameIntent = (a: EditRequest, b: EditRequest) => a.sessionId === b.sessionId && a.requestId === b.requestId &&
-  a.baseRevision === b.baseRevision && a.startTick === b.startTick && a.endTick === b.endTick && a.prompt === b.prompt &&
+  a.baseRevision === b.baseRevision && a.replayVideoKey === b.replayVideoKey &&
+  a.startTick === b.startTick && a.endTick === b.endTick && a.prompt === b.prompt &&
   a.target.v === b.target.v && a.target.a === b.target.a && a.target.t === b.target.t && sameTensionCurve(a.tensionCurve, b.tensionCurve);
 
 type Log = (event: string, data: object) => void;
@@ -32,15 +35,16 @@ interface Options {
   models: Models;
   model: ModelRef;
   render: RenderWav;
+  demoWav?: string;
   log?: Log;
   editMs?: number;
 }
 
 export function gatewayModels({ key, model: id, baseUrl }: LlmEnv) {
-  if (!id) throw new ReviseHttpError(503, 'Durable Revise requires LLM_MODEL to be set.');
   const provider = 'arc-gateway';
   const models = createModels();
-  models.setProvider(createProvider({ id: provider, baseUrl, auth: { apiKey: {
+  models.setProvider(demoReplayProvider());
+  if (id) models.setProvider(createProvider({ id: provider, baseUrl, auth: { apiKey: {
     name: 'Gateway key', resolve: async () => key ? { auth: { apiKey: key } } : undefined,
   } }, api: openAIResponsesApi(), models: [{ id, provider, name: id, baseUrl, api: 'openai-responses', reasoning: true,
     input: ['text'], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 128_000, maxTokens: 8192 }] }));
@@ -107,7 +111,17 @@ export class DurableReviseJobs {
     return (await this.harness.snapshot(Ledger, ctx))?.sessions[id];
   }
 
-  private async conversation(sessionId: string, cid: ConversationId | null | undefined) {
+  async requireReplay() {
+    const wav = this.options.demoWav;
+    if (!wav || scoreHash(this.options.seed) !== DEMO_SEED_HASH) {
+      throw new ReviseHttpError(503, 'The replay requires the original demo score and its cached WAV.');
+    }
+    try { await checkWav(wav); }
+    catch { throw new ReviseHttpError(503, 'The cached Wry amusement WAV is missing or invalid.'); }
+    return { wav, hash: DEMO_SEAL_HASH };
+  }
+
+  private async conversation(sessionId: string, cid: ConversationId | null | undefined, replay: boolean) {
     if (cid === null) return undefined;
     if (cid) {
       const existing = await this.harness.conversation(cid, ctx);
@@ -115,12 +129,14 @@ export class DurableReviseJobs {
       return existing;
     }
     return this.harness.createConversation({ ownership: { kind: 'ownerless' },
-      agent: { model: this.options.model, thinkingLevel: 'low', maxTurns: MAX_TURNS, extensions: [this.extension], instructions: SCORE_INSTRUCTIONS },
+      agent: { model: replay ? DEMO_REPLAY_MODEL : this.options.model, thinkingLevel: 'low', maxTurns: MAX_TURNS,
+        extensions: [this.extension], instructions: SCORE_INSTRUCTIONS },
       init: async (tx, id) => {
         const ledger = await tx.doc(Ledger);
         if (Object.values(ledger.sessions).filter(Boolean).length >= 256) throw new ReviseHttpError(429, 'Revise session limit reached. Close other editing sessions.');
+        const state = await tx.doc(SessionState, id);
+        if (replay) state.replay = true;
         ledger.sessions[sessionId] = id;
-        await tx.doc(SessionState, id);
       },
     }, ctx);
   }
@@ -161,14 +177,22 @@ export class DurableReviseJobs {
       this.shutdown.signal.throwIfAborted();
       const cid = await this.locate(sessionId);
       if (cid === null) return cancelled;
+      const replay = intent.replayVideoKey !== undefined;
+      if (replay) {
+        if (intent.replayVideoKey !== REPLAY_VIDEO_KEY) throw new ReviseHttpError(409, 'Load the original demo clip to use replay.');
+        if (intent.startTick !== REPLAY_RANGE.startTick || intent.endTick !== REPLAY_RANGE.endTick
+          || !snapReplayPaint(intent, baseRevision, Infinity)) throw new ReviseHttpError(409, REPLAY_HINT);
+        await this.requireReplay();
+      }
       if (!cid && baseRevision !== BASE_REVISION) throw missingParent();
-      const convo = (await this.conversation(sessionId, cid))!;
+      const convo = (await this.conversation(sessionId, cid, replay))!;
       const existing = await this.job(convo.id, requestId);
       if (existing) {
         if (!sameIntent(existing.intent, intent)) throw new ReviseHttpError(409, 'Request ID already used for a different edit.');
         return toStatus(existing);
       }
       const session = await this.state(convo.id);
+      if (!!session?.replay !== replay) throw new ReviseHttpError(409, 'Reload to switch between replay and live revisions.');
       if (session?.cancelled.includes(requestId)) return cancelled;
       if (session?.active || this.workers.has(sessionId)) throw busy();
       const parent = baseRevision === BASE_REVISION ? undefined : await this.job(convo.id, baseRevision);
@@ -228,9 +252,9 @@ export class DurableReviseJobs {
 
   async retryAnalysis(): Promise<EditStatus> { throw new ReviseHttpError(409, 'Durable Revise uses predicted mood only.'); }
 
-  async cancel(sessionId: string, requestId: string) {
+  async cancel(sessionId: string, requestId: string, replay = false) {
     await this.locked(sessionId, async () => {
-      const convo = await this.conversation(sessionId, await this.locate(sessionId));
+      const convo = await this.conversation(sessionId, await this.locate(sessionId), replay);
       if (!convo) return;
       const job = await this.job(convo.id, requestId);
       const discard = await convo.commit(async tx => {
@@ -337,7 +361,8 @@ export class DurableReviseJobs {
       enteredRender = true;
       const parent = baseRevision === BASE_REVISION ? undefined : await this.job(convo.id, baseRevision);
       if (baseRevision !== BASE_REVISION && parent?.phase !== 'ready') throw missingParent();
-      const { reused, mood } = await renderScore(this.takes, job, parent?.text ?? this.options.seed, this.options.render, signal);
+      const cached = job.intent.replayVideoKey ? await this.requireReplay() : undefined;
+      const { reused, mood } = await renderScore(this.takes, job, parent?.text ?? this.options.seed, this.options.render, signal, cached);
       const toolRounds = await this.toolRounds(convo);
       const published = await convo.commit(async tx => {
         const state = await tx.doc(SessionState, convo.id);
@@ -353,7 +378,7 @@ export class DurableReviseJobs {
         await rm(renderedTake(this.takes, sessionId, requestId).directory!, { recursive: true, force: true });
         if (!signal.aborted) await this.fail(convo, job, 'The selected parent is no longer available.', false);
       }
-      if (published) log('durable.ready', { reused, seal: job.sealed, lintFailures: job.lintFailures, toolRounds,
+      if (published) log('durable.ready', { reused, ...(cached && { cachedWav: true }), seal: job.sealed, lintFailures: job.lintFailures, toolRounds,
         elapsedMs: Date.now() - job.createdAt, assessment: mood.spans.at(-1) });
     } catch (err) {
       if (signal.aborted) {
@@ -361,7 +386,9 @@ export class DurableReviseJobs {
         return;
       }
       const job = await this.job(convo.id, requestId);
-      if (job) await this.fail(convo, job, enteredRender ? 'The revised score could not be rendered. The current take is unchanged.'
+      if (job) await this.fail(convo, job, enteredRender
+        ? admitted.intent.replayVideoKey ? 'The replay seal or cached WAV could not be verified. The current take is unchanged.'
+          : 'The revised score could not be rendered. The current take is unchanged.'
         : 'The revision model stopped. The current take is unchanged.', !enteredRender);
       log('durable.failed', { stage: enteredRender ? 'render' : 'edit', kind: err instanceof Error ? err.name : 'unknown', elapsedMs: Date.now() - admitted.createdAt });
     }
