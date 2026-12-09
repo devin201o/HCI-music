@@ -1,18 +1,16 @@
 import { BACKGROUND_CONTEXT as ctx, withAbortSignal } from '@earendil-works/chord/context';
 import { createModels, createProvider, type Models } from '@earendil-works/pi-ai/models';
 import { openAIResponsesApi } from '@earendil-works/pi-ai/api/openai-responses.lazy';
-import { ConversationBusy, createRegistry, Harness, type Conversation, type ConversationId, type ModelRef } from '@earendil-works/pi-durable';
+import { configure, ConversationBusy, createRegistry, Harness, type Conversation, type ConversationId, type ModelRef } from '@earendil-works/pi-durable';
 import { openNodeSqliteStorage } from '@earendil-works/pi-durable/storage/sqlite/node';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../../model/revise';
-import { REPLAY_ADDENDUM_HINT, REPLAY_HINT, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
-  REPLAY_VIDEO_KEY, replayRecipe, snapReplayPaint } from '../../model/reviseReplay';
 import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, sameTensionCurve } from '../../model/tensionCurve';
 import { ReviseHttpError } from '../reviseJobs';
 import type { LlmEnv } from '../structuredLlm';
-import { DEMO_REPLAY_MODEL, DEMO_SEED_HASH, REPLAY_TAKES, demoReplayProvider } from './demoReplay';
+import { DEMO_REPLAY_MODEL, DEMO_SEED_HASH, REPLAY_TAKES, demoReplayProvider, replayTakeForIntent } from './demoReplay';
 import { openDraft } from './phraseDraft';
 import { checkWav, renderScore, renderedTake, type RenderWav } from './renderScore';
 import { Ledger, ScoreJob, SCORE_INSTRUCTIONS, scoreExtension, scoreHash, SessionState, type Job } from './scoreTools';
@@ -180,22 +178,8 @@ export class DurableReviseJobs {
       const cid = await this.locate(sessionId);
       if (cid === null) return cancelled;
       const replay = intent.replayVideoKey !== undefined;
-      if (replay) {
-        if (intent.replayVideoKey !== REPLAY_VIDEO_KEY) throw new ReviseHttpError(409, 'Load the original demo clip to use replay.');
-        const recipe = replayRecipe(intent);
-        if (recipe === 'tension') {
-          if (baseRevision !== BASE_REVISION || intent.prompt?.trim() || intent.startTick !== REPLAY_TENSION_RANGE.startTick
-            || intent.endTick !== REPLAY_TENSION_RANGE.endTick || !sameTensionCurve(intent.tensionCurve, REPLAY_TENSION_CURVE)) {
-            throw new ReviseHttpError(409, REPLAY_TENSION_HINT);
-          }
-        } else {
-          const snapped = snapReplayPaint(intent, baseRevision, Infinity);
-          if (intent.startTick !== snapped?.startTick || intent.endTick !== snapped?.endTick) {
-            throw new ReviseHttpError(409, recipe === 'addendum' ? REPLAY_ADDENDUM_HINT : REPLAY_HINT);
-          }
-        }
-        await this.requireReplay(recipe);
-      }
+      const replayTake = replayTakeForIntent(intent);
+      if (replayTake) await this.requireReplay(replayTake);
       if (!cid && baseRevision !== BASE_REVISION) throw missingParent();
       const convo = (await this.conversation(sessionId, cid, replay))!;
       const existing = await this.job(convo.id, requestId);
@@ -226,6 +210,8 @@ export class DurableReviseJobs {
         const goal = intent.tensionCurve
           ? `${ACTUALIZE_TENSION_GOAL}: Change the notes so the music follows the user's drawn tension. Keep valence and arousal as close to the parent as possible and report what the revised score actually expresses. Use each drawn tick and T value for the marked @mood anchors. Drawn ticks are allowed even when they are not slice starts; the end knot is the limit from the left. The original request, also in the draft, is:\n${formatTensionRequest(intent.tensionCurve)}`
           : `Paint mood target V/A/T ${JSON.stringify(intent.target)}.`;
+        // Switch before admitting the goal, in the same commit, so recovery keeps the right provider.
+        if (replay) await configure(tx, convo.id, { model: replayTake ? DEMO_REPLAY_MODEL : this.options.model });
         await convo.admit(tx, { type: 'input', requestId, whenBusy: 'reject', content:
           `New paint goal ${requestId}, selected parent ${baseRevision}. Writable ticks [${intent.startTick}, ${intent.endTick}).\n${goal}\nRead ${SCORE_FILE} with startLine=0. Edit just this passage and fill its marked @mood line. Validate and seal with goal_complete. Directions from previous paints do not carry over.${direction}` });
         await tx.doc(ScoreJob, convo.id, requestId, job);
@@ -351,6 +337,7 @@ export class DurableReviseJobs {
 
   private async execute(convo: Conversation, admitted: Readonly<Job>, signal: AbortSignal) {
     const { sessionId, requestId, baseRevision } = admitted.intent;
+    const replayTake = replayTakeForIntent(admitted.intent);
     const ids = { sessionId, requestId, baseRevision, conversationId: convo.id };
     const log = (event: string, data: object) => this.options.log?.(event, { ...ids, ...data });
     let enteredRender = false;
@@ -373,7 +360,7 @@ export class DurableReviseJobs {
       enteredRender = true;
       const parent = baseRevision === BASE_REVISION ? undefined : await this.job(convo.id, baseRevision);
       if (baseRevision !== BASE_REVISION && parent?.phase !== 'ready') throw missingParent();
-      const cached = job.intent.replayVideoKey ? await this.requireReplay(replayRecipe(job.intent)) : undefined;
+      const cached = replayTake ? await this.requireReplay(replayTake) : undefined;
       const { reused, mood } = await renderScore(this.takes, job, parent?.text ?? this.options.seed, this.options.render, signal, cached);
       const toolRounds = await this.toolRounds(convo);
       const published = await convo.commit(async tx => {
@@ -399,7 +386,7 @@ export class DurableReviseJobs {
       }
       const job = await this.job(convo.id, requestId);
       if (job) await this.fail(convo, job, enteredRender
-        ? admitted.intent.replayVideoKey ? 'The replay seal or cached WAV could not be verified. The current take is unchanged.'
+        ? replayTake ? 'The replay seal or cached WAV could not be verified. The current take is unchanged.'
           : 'The revised score could not be rendered. The current take is unchanged.'
         : 'The revision model stopped. The current take is unchanged.', !enteredRender);
       log('durable.failed', { stage: enteredRender ? 'render' : 'edit', kind: err instanceof Error ? err.name : 'unknown', elapsedMs: Date.now() - admitted.createdAt });

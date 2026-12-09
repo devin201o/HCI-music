@@ -6,9 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { BASE_REVISION, TICKS_PER_SECOND, type EditRequest, type ScoreMood } from '../../model/revise';
+import { REPLAY_RANGE, REPLAY_VIDEO_KEY } from '../../model/reviseReplay';
 import { formatMoodLine, ORIGINAL_SCORE_FILE, parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, TENSION_REQUEST_PREFIX } from '../../model/tensionCurve';
 import { moodAtTime } from '../../ui/timeline/TrajectoryLayer';
+import { demoReplayProvider } from './demoReplay';
 import { draftLayout, openDraft } from './phraseDraft';
 import { DurableReviseJobs } from './reviseDurable';
 import type { RenderWav } from './renderScore';
@@ -81,6 +83,36 @@ const phase = async (service: DurableReviseJobs, request: EditRequest, expected:
 };
 
 describe('SQLite Revise backend', () => {
+  it('keeps scripted strokes cached but routes off-segment paint to the configured model on the same take', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'arc-hybrid-replay-'));
+    const render = vi.fn(testWav);
+    const { faux, options } = harnessOptions(directory, render);
+    options.models.setProvider(demoReplayProvider());
+    const staged = { ...intent, ...REPLAY_RANGE, replayVideoKey: REPLAY_VIDEO_KEY, target: { v: .55, a: .35, t: .20 } };
+    const live = { ...intent, requestId: second.requestId, baseRevision: staged.requestId, replayVideoKey: REPLAY_VIDEO_KEY };
+    const service = await DurableReviseJobs.open({ ...options, demoAudio: directory });
+    try {
+      await testWav('', join(directory, 'wry-amusement.wav'), new AbortController().signal);
+      await expect(service.submit({ ...staged, target: intent.target })).rejects.toThrow('Wry amusement');
+      await service.submit(staged);
+      await phase(service, staged, 'ready');
+      expect(faux.state.callCount).toBe(0);
+      expect(render).not.toHaveBeenCalled();
+
+      faux.setResponses([read, edit(1, [part, good], [formatMoodLine(live), firstMood]), seal(2)]);
+      await service.submit(live);
+      await phase(service, live, 'ready');
+      expect(faux.state.callCount).toBe(3);
+      expect(render).toHaveBeenCalledTimes(1);
+      expect(await service.status(live.sessionId, live.requestId)).toMatchObject({
+        mood: { spans: [{ startTick: staged.startTick }, { startTick: live.startTick }] },
+      });
+    } finally {
+      await service.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  }, 12_000);
+
   it('blocks a one-beat-over draft, repairs in the same goal, and resumes a sealed render without another edit run', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'arc-score-recovery-'));
     let renders = 0;

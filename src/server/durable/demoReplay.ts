@@ -1,9 +1,12 @@
 import { setTimeout as pause } from 'node:timers/promises';
 import { createProvider } from '@earendil-works/pi-ai/models';
 import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai/providers/faux';
-import { REPLAY_ADDENDUM, REPLAY_TENSION_CURVE } from '../../model/reviseReplay';
+import { BASE_REVISION, type EditRequest } from '../../model/revise';
+import { REPLAY_ADDENDUM, REPLAY_ADDENDUM_HINT, REPLAY_ADDENDUM_RANGE, REPLAY_HINT, REPLAY_RANGE,
+  REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE, REPLAY_VIDEO_KEY, replayRecipe, snapReplayPaint } from '../../model/reviseReplay';
 import { SCORE_FILE } from '../../model/scoreMood';
-import { formatTensionRequest } from '../../model/tensionCurve';
+import { formatTensionRequest, sameTensionCurve } from '../../model/tensionCurve';
+import { ReviseHttpError } from '../reviseJobs';
 import tensionPatch from './fixtures/tension-curve-edit.json';
 import addendumPatch from './fixtures/wicked-glee-edit.json';
 import moodPatch from './fixtures/wry-amusement-edit.json';
@@ -21,6 +24,26 @@ export const REPLAY_TAKES = {
   addendum: { wav: 'wicked-glee.wav', hash: '03607007edadbbc084725aebb474dd9403d84d9f316b75b2eda878dd668ccd24' },
 };
 const tensionRequest = formatTensionRequest(REPLAY_TENSION_CURVE);
+
+/** Keep all scripted ranges protected; only off-segment mood paints go live in a replay tab. */
+export function replayTakeForIntent(intent: EditRequest): keyof typeof REPLAY_TAKES | undefined {
+  if (intent.replayVideoKey === undefined) return;
+  if (intent.replayVideoKey !== REPLAY_VIDEO_KEY) throw new ReviseHttpError(409, 'Load the original demo clip to use replay.');
+  const recipe = replayRecipe(intent);
+  const { startTick, endTick, baseRevision } = intent;
+  if (recipe === 'tension') {
+    if (baseRevision !== BASE_REVISION || intent.prompt?.trim() || startTick !== REPLAY_TENSION_RANGE.startTick
+      || endTick !== REPLAY_TENSION_RANGE.endTick || !sameTensionCurve(intent.tensionCurve, REPLAY_TENSION_CURVE)) {
+      throw new ReviseHttpError(409, REPLAY_TENSION_HINT);
+    }
+    return recipe;
+  }
+  const snapped = snapReplayPaint(intent, baseRevision, Infinity);
+  if (startTick === snapped?.startTick && endTick === snapped?.endTick) return recipe;
+  if ([REPLAY_RANGE, REPLAY_ADDENDUM_RANGE, REPLAY_TENSION_RANGE].some(range => startTick < range.endTick && endTick > range.startTick)) {
+    throw new ReviseHttpError(409, recipe === 'addendum' ? REPLAY_ADDENDUM_HINT : REPLAY_HINT);
+  }
+}
 
 const call = (name: string, args: Parameters<typeof fauxToolCall>[1]) =>
   fauxAssistantMessage(fauxToolCall(name, args), { stopReason: 'toolUse' });

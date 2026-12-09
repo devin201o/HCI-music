@@ -38,7 +38,9 @@ function seekDrag(e: React.PointerEvent, px: number, source: string) {
   drag(e, { move: (ev) => seek(ev.clientX, 'move') });
 }
 
-function TimeAxis({ px, width, duration }: LaneProps & { duration: number }) {
+export type AxisRange = { start: number; end: number; label: string; shortLabel: string };
+
+function TimeAxis({ px, width, duration, ranges }: LaneProps & { duration: number; ranges?: readonly AxisRange[] }) {
   const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => s * px >= 64) ?? 300;
   const ticks: number[] = [];
   for (let t = 0; t <= duration + 1e-6; t += step) ticks.push(t);
@@ -50,6 +52,15 @@ function TimeAxis({ px, width, duration }: LaneProps & { duration: number }) {
           <text x={t * px + 3} y={12}>{formatTime(t)}</text>
         </g>
       ))}
+      {ranges?.map(({ start, end, label, shortLabel }) => {
+        const x1 = start * px, x2 = end * px;
+        return <g key={start} className="axis-range">
+          <title>{label} · {formatTime(start)}–{formatTime(end)}</title>
+          <rect x={x1} y={AXIS_H - 10} width={x2 - x1} height={10} fill="transparent" />
+          <path d={`M ${x1} 20 v 2 H ${x2} v -2`} />
+          {px >= 1.5 && <text x={(x1 + x2) / 2} y={20} textAnchor="middle">{shortLabel}</text>}
+        </g>;
+      })}
     </svg>
   );
 }
@@ -174,10 +185,11 @@ function ReferenceLane({ px, width, trajectory, view, paint }: LaneProps & {
   );
 }
 
-export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajectoryView, trajectoryPlaceholder, trajectoryLoading }: {
+export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajectoryView, trajectoryPlaceholder, trajectoryLoading, axisRanges }: {
   readOnly?: boolean; trajectory?: MoodTrajectory; trajectoryPaint?: TrajectoryPaint; trajectoryView?: TrajectoryView;
   trajectoryPlaceholder?: string;
   trajectoryLoading?: boolean;
+  axisRanges?: readonly AxisRange[];
 }) {
   const doc = useDoc();
   const tempo = useStore((s) => s.settings.tempo);
@@ -262,7 +274,7 @@ export function Timeline({ readOnly = false, trajectory, trajectoryPaint, trajec
       <div className="tl-scroll" ref={scroller}
         onScroll={(e) => auditRevise('timeline.scroll', { offsetPx: e.currentTarget.scrollLeft, seconds: e.currentTarget.scrollLeft / px })}>
         <div className="tl-content" style={{ width }}>
-          <TimeAxis {...lane} duration={doc.duration} />
+          <TimeAxis {...lane} duration={doc.duration} ranges={axisRanges} />
           <div className="tl-body" style={{ height: bodyH }}>
             <VideoLane {...lane} readOnly={readOnly} />
             {readOnly ? (trajectoryPlaceholder

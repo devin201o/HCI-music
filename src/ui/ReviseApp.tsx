@@ -6,8 +6,8 @@ import { demoVideoKey } from '../analysis/framePreviewCache';
 import { fixedPlayer, player } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
 import { BASE_REVISION, MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
-import { REPLAY_ADDENDUM, REPLAY_HEADER, REPLAY_HINT, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
-  REPLAY_VIDEO_IDENTITY, snapReplayPaint, snapReplayTension } from '../model/reviseReplay';
+import { REPLAY_ADDENDUM, REPLAY_ADDENDUM_RANGE, REPLAY_HEADER, REPLAY_HINT, REPLAY_RANGE, REPLAY_TENSION_CURVE,
+  REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE, REPLAY_VIDEO_IDENTITY, snapReplayPaint, snapReplayTension } from '../model/reviseReplay';
 import { parsePhraseSliceTrajectory } from '../model/trajectory';
 import { TENSION_CURVE_HEADER } from '../model/tensionCurve';
 import { ReviseSession } from '../state/reviseSession';
@@ -27,6 +27,11 @@ import type { TrajectoryTool } from './timeline/trajectoryPaint';
 import { VideoFileControls, VideoPane } from './VideoPane';
 
 const BASE = `${REVISE_API}/baseline`;
+const REPLAY_AXIS_RANGES = [
+  { ...REPLAY_TENSION_RANGE, label: 'Draw tension curve', shortLabel: 'Tension' },
+  { ...REPLAY_ADDENDUM_RANGE, label: 'Wicked glee', shortLabel: 'Glee' },
+  { ...REPLAY_RANGE, label: 'Wry amusement', shortLabel: 'Wry' },
+].map(({ startTick, endTick, ...label }) => ({ start: startTick / TICKS_PER_SECOND, end: endTick / TICKS_PER_SECOND, ...label }));
 
 function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, tool, tools, pickingMood, setPickingMood }: {
   session: ReviseSession<HTMLAudioElement>;
@@ -195,6 +200,7 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
         </div>
       </section>
       <Timeline readOnly trajectory={trajectory} trajectoryPlaceholder={trajectoryPlaceholder}
+        axisRanges={replay && video ? REPLAY_AXIS_RANGES : undefined}
         trajectoryLoading={!!video && !!trajectoryPlaceholder} trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
         trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, tool, view, limit, target, takeMoodAt, prompt, draft,
@@ -320,7 +326,7 @@ export function ReviseApp() {
   return (
     <div className="app revise-app">
       <header className="topbar">
-        <span className="topbar-brand">Arc Score</span>
+        <span className="topbar-brand">Thalia</span>
         <span className="revise-badge">{replay ? 'Revise · Replay' : 'Revise'}</span>
         {ready && video && <>
           <button onClick={pickVideo}>Change video…</button>

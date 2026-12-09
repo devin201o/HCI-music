@@ -46,7 +46,7 @@ export function WizardApp() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="topbar-brand">Arc Score</span>
+        <span className="topbar-brand">Thalia</span>
         {status.ready && hasVideo && <button onClick={pickVideo}>Change video…</button>}
       </header>
       <main className="main">

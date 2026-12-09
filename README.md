@@ -26,4 +26,4 @@ Start each replay on the original take:
 
   > Hit the Coyote’s grin at 2:45 with a wonky, smug little brass fanfare—more sneaky than scary.
 
-The Agent transcript streams the scripted edit. Durable still validates and seals the score, using the bundled revised WAV only when the seal matches. Run the setup above and open `/` without the flag for live editing.
+The Agent transcript streams the scripted edit. Durable still validates and seals the score, using the bundled revised WAV only when the seal matches. In a replay tab, Paint mood strokes outside the scripted passages use the live model and renderer if the live setup above is configured. Open `/` without the flag to edit any passage live.

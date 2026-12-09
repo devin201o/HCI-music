@@ -534,6 +534,10 @@ svg.lane text,
 .axis-lane line {
   stroke: var(--dim);
 }
+.axis-lane .axis-range { opacity: 0.6; }
+.axis-lane .axis-range:hover { opacity: 1; }
+.axis-lane .axis-range path { fill: none; stroke: var(--accent); }
+.axis-lane .axis-range text { fill: var(--accent); font-size: 8px; }
 
 .video-lane {
   position: relative;

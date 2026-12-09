@@ -397,9 +397,9 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           if (method === 'POST' && resource === 'jobs' && path.length === 1) {
             const raw = await body(req, 4096, (data) => { requestBody = data; });
             const intent = validateIntent(raw, (await reference()).duration_seconds);
-            if (intent.replayVideoKey) {
-              if (!durable) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
-            } else {
+            if (intent.replayVideoKey && !durable) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
+            const replayTake = intent.replayVideoKey ? (await import('./durable/demoReplay')).replayTakeForIntent(intent) : undefined;
+            if (!replayTake) {
               if (!llm.key || !llm.model) throw new ReviseHttpError(503, 'Set LLM_API_KEY and LLM_MODEL in .env and restart the dev server.');
               try { checkModel(llm.model); if (!jointMood) checkModel(analysisLlm.model); }
               catch (err) { throw new ReviseHttpError(503, (err as Error).message); }

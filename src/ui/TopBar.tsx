@@ -44,7 +44,7 @@ export function TopBar() {
 
   return (
     <div className="topbar" role="toolbar" aria-label="Project">
-      <span className="topbar-brand">Arc Score</span>
+      <span className="topbar-brand">Thalia</span>
       <div className="topbar-group">
         <button className="topbar-btn" onClick={onNew} title="Start a new blank project">
           <span className="topbar-icon"><AddIcon fontSize="inherit" /></span>New

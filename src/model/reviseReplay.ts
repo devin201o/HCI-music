@@ -1,5 +1,5 @@
 import { BASE_REVISION, TICKS_PER_SECOND, type Paint } from './revise';
-import { tensionAtTick, type TensionPoint } from './tensionCurve';
+import type { TensionPoint } from './tensionCurve';
 
 export const REPLAY_HEADER = 'X-Arc-Revise-Replay';
 export const REPLAY_RANGE = { startTick: 226440, endTick: 239520 };
@@ -20,7 +20,9 @@ export const REPLAY_TENSION_CURVE: readonly TensionPoint[] = [
   { tick: 139320, t: 0.27 }, { tick: 140400, t: 0.4 }, { tick: 142200, t: 0.76 }, { tick: 142320, t: 0.82 },
   { tick: 143040, t: 0.9 }, { tick: 146400, t: 0.87 }, { tick: 147120, t: 0.99 }, { tick: 147600, t: 1 },
 ];
-export const REPLAY_TENSION_TOLERANCE = 2.5 * TICKS_PER_SECOND;
+export const REPLAY_TENSION_TOLERANCE = 8 * TICKS_PER_SECOND;
+const PAINT_TOLERANCE = 10 * TICKS_PER_SECOND;
+const MIN_PAINT_OVERLAP = 2 * TICKS_PER_SECOND;
 
 export function snapReplayPaint(paint: Paint, revision: string, limit: number): Paint | undefined {
   const { v, a, t } = paint.target;
@@ -28,11 +30,12 @@ export function snapReplayPaint(paint: Paint, revision: string, limit: number): 
   if (revision !== BASE_REVISION || paint.tensionCurve || (prompt && prompt !== REPLAY_ADDENDUM)) return;
   const range = prompt ? REPLAY_ADDENDUM_RANGE : REPLAY_RANGE;
   const target = prompt ? WICKED_GLEE_TARGET : { v: 0.55, a: 0.35, t: 0.20 };
-  const tolerance = (prompt ? 2.5 : 4) * TICKS_PER_SECOND;
-  if (Math.abs(v - target.v) > 0.10 || Math.abs(a - target.a) > 0.10 || Math.abs(t - target.t) > 0.05
-    || Math.abs(paint.startTick - range.startTick) > tolerance
-    || Math.abs(paint.endTick - range.endTick) > tolerance
-    || range.endTick > limit * TICKS_PER_SECOND) return;
+  // Widen the aim window without stealing strokes in unmarked passages from live editing.
+  const overlap = Math.min(paint.endTick, range.endTick) - Math.max(paint.startTick, range.startTick);
+  if (Math.abs(v - target.v) > 0.22 || Math.abs(a - target.a) > 0.22 || Math.abs(t - target.t) > 0.12
+    || Math.abs(paint.startTick - range.startTick) > PAINT_TOLERANCE
+    || Math.abs(paint.endTick - range.endTick) > PAINT_TOLERANCE
+    || overlap < MIN_PAINT_OVERLAP || range.endTick > limit * TICKS_PER_SECOND) return;
   return { ...paint, ...range };
 }
 
@@ -43,15 +46,11 @@ export function snapReplayTension(paint: Paint, revision: string, limit: number)
     || Math.abs(paint.startTick - startTick) > REPLAY_TENSION_TOLERANCE
     || Math.abs(paint.endTick - endTick) > REPLAY_TENSION_TOLERANCE) return;
 
-  // Recognize the broad rise–dip–rise gesture, not the timing or height of each knot.
-  const levels = (from: number, to: number) => {
-    const first = from * TICKS_PER_SECOND, last = to * TICKS_PER_SECOND;
-    return [tensionAtTick(points, first), ...points.filter(p => p.tick > first && p.tick < last).map(p => p.t), tensionAtTick(points, last)];
-  };
-  const rise = Math.max(...levels(132, 139));
-  const dip = Math.min(...levels(140, 146));
-  const returnRise = Math.max(...levels(147, 154));
-  if (rise - points[0].t < 0.2 || rise - dip < 0.25 || returnRise - dip < 0.3) return;
+  // Any recognizable rise–dip–rise works; the peaks and dip needn't line up with the guide.
+  const hasDip = points.some((dip, i) =>
+    points.slice(0, i).some(peak => peak.t >= Math.max(points[0].t + 0.10, dip.t + 0.15))
+    && points.slice(i + 1).some(peak => peak.t >= dip.t + 0.15));
+  if (!hasDip) return;
   const tensionCurve = REPLAY_TENSION_CURVE.map(point => ({ ...point }));
   return { ...paint, ...REPLAY_TENSION_RANGE, target: { ...paint.target, t: tensionCurve[0].t }, tensionCurve };
 }
