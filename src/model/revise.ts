@@ -34,7 +34,7 @@ export interface RevisionMoodSpan {
 }
 /** Complete, derived mood data from a sealed score. Spans are in paint order. */
 export interface ScoreMood { base: MoodTrajectory; spans: RevisionMoodSpan[] }
-export type ReadyTake = { phase: 'ready'; revision: string; audioUrl: string } & (
+export type ReadyTake = { phase: 'ready'; revision: string; audioUrl: string; baseRevision?: string } & (
   { mood: ScoreMood; assessment?: never } | { mood?: never; assessment: RevisionMoodSpan }
 );
 export class AnalysisRetryError extends Error {}

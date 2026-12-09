@@ -75,7 +75,7 @@ export class ReviseSession<Audio> {
     this.publish({ paint, phase: source.analysisRetryOf ? 'analyzing' : 'revising' });
     this.ports.audit?.(source.analysisRetryOf ? 'edit.retry_analysis' : 'edit.submit', { intent, source });
     try {
-      const { audioUrl, assessment, mood } = await this.ports.request(intent, abort.signal, ({ phase }) => {
+      const { audioUrl, assessment, mood, baseRevision } = await this.ports.request(intent, abort.signal, ({ phase }) => {
         if (this.inflight === flight && (phase === 'rendering' || phase === 'analyzing') && this.view.pending?.phase !== phase) {
           this.publish({ paint, phase });
           this.ports.audit?.(`edit.${phase}`, { intent });
@@ -87,8 +87,9 @@ export class ReviseSession<Audio> {
       const audio = await this.ports.prepare(audioUrl, abort.signal);
       if (this.inflight !== flight) { this.ports.discard(audio); return; }
       this.ports.select(audio);
-      const take = { audio, revision: intent.requestId, paints: [...this.active.paints, paint], moodBase: mood?.base,
-        assessments: mood ? mood.spans : [...this.active.assessments, assessment] };
+      const parent = baseRevision === BASE_REVISION ? this.stack[0] : this.active;
+      const take = { audio, revision: intent.requestId, paints: [...parent.paints, paint], moodBase: mood?.base,
+        assessments: mood ? mood.spans : [...parent.assessments, assessment] };
       const dropped = this.stack.splice(this.index + 1);
       this.stack.push(take);
       this.index++;

@@ -94,6 +94,20 @@ describe('Revise session', () => {
     expect(ports.select).toHaveBeenLastCalledWith('take-A');
   });
 
+  it('shows only the new paint when a replay branches from the original, while retaining undo', async () => {
+    const { session, ports } = setup();
+    const replay = { ...paint, startTick: paint.endTick, endTick: paint.endTick + 120 };
+    ports.prepare.mockResolvedValueOnce('first.wav').mockResolvedValueOnce('replay.wav');
+    ports.request.mockResolvedValueOnce(ready('first.wav'))
+      .mockResolvedValueOnce({ ...ready('replay.wav'), baseRevision: 'original' });
+    await session.submit(paint);
+    await session.submit(replay);
+    expect(session.getSnapshot().paints).toEqual([replay]);
+    session.step(-1);
+    expect(session.getSnapshot().paints).toEqual([paint]);
+    expect(ports.select).toHaveBeenLastCalledWith('first.wav');
+  });
+
   it('does not apply a late take after cancel, even during audio preparation', async () => {
     const { session, ports, proposal, prepared } = setup();
     const editing = session.submit(paint);

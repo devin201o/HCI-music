@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { demoVideoKey } from '../analysis/framePreviewCache';
 import { fixedPlayer, player } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
-import { BASE_REVISION, MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
+import { MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
 import { REPLAY_ADDENDUM, REPLAY_ADDENDUM_RANGE, REPLAY_HEADER, REPLAY_HINT, REPLAY_RANGE, REPLAY_TENSION_CURVE,
   REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE, REPLAY_VIDEO_IDENTITY, snapReplayPaint, snapReplayTension } from '../model/reviseReplay';
 import { parsePhraseSliceTrajectory } from '../model/trajectory';
@@ -112,7 +112,9 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
 
   const { assessments: applied } = view;
   const trajectoryView = { applied, showReference };
-  const takeMoodAt = (time: number) => takeTrajectory && moodAtTime(takeTrajectory, time, { applied, showReference: false });
+  const takeMoodAt = (time: number) => replay && tool === 'tension'
+    ? reference && moodAtTime(reference, time)
+    : takeTrajectory && moodAtTime(takeTrajectory, time, { applied, showReference: false });
   const sampleLiveMood = useCallback((time: number) => trajectory &&
     moodAtTime(trajectory, Math.min(time, trajectory.duration_seconds), { applied, showReference }),
   [trajectory, applied, showReference]);
@@ -135,11 +137,11 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
   const latest = view.paints.at(-1);
   const moodSource = view.assessments.at(-1)?.source;
   const shown = draft ?? pending?.paint ?? view.failure?.paint ?? latest;
-  const guide = replay && tool === 'tension' && view.revision === BASE_REVISION && !prompt.trim()
+  const guide = replay && tool === 'tension'
     && limit * TICKS_PER_SECOND >= REPLAY_TENSION_RANGE.endTick ? REPLAY_TENSION_CURVE : undefined;
   const submit = (paint: Paint, strokeId: string) => {
     if (replay && paint.tensionCurve) {
-      const snapped = snapReplayTension(paint, view.revision, limit);
+      const snapped = snapReplayTension(paint, limit);
       if (!snapped) { setTensionRetry(true); return; }
       paint = snapped;
       setTensionRetry(false);
@@ -161,7 +163,7 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
       </section>
       <ReviseMoodPanel target={target} palette={palette} picking={pickingMood}
         onChange={changeTarget} prompt={prompt} onPromptChange={setPrompt}
-        promptCompletion={replay && view.revision === BASE_REVISION ? REPLAY_ADDENDUM : undefined} />
+        promptCompletion={replay ? REPLAY_ADDENDUM : undefined} />
       <section className="revise-bar" aria-label="Revision status and history">
         {tools}
         <div className="revise-readout">
@@ -204,7 +206,7 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
         trajectoryLoading={!!video && !!trajectoryPlaceholder} trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
         trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, tool, view, limit, target, takeMoodAt, prompt, draft,
-          snapPaint: replay ? paint => snapReplayPaint(paint, view.revision, limit) : undefined, tensionGuide: guide,
+          snapPaint: replay ? paint => snapReplayPaint(paint, limit) : undefined, tensionGuide: guide,
           onDraft: setDraft, onSubmit: submit }} />
     </>
   );

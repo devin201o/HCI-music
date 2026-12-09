@@ -18,11 +18,11 @@ The first successfully processed Revise clip seeds a local dev-server cache of i
 
 After installing dependencies, start the dev server and open `/?replay=true`. No `prepare:revise` step, `.env`, or API key is needed for replay. The original and revised WAVs are bundled; the only file you need to supply is the original demo MP4 (`Wile E Coyote & The Road Runner E33 - Hairied and Hurried.ia.mp4`).
 
-Start each replay on the original take:
+Run the replays in any order. Each selects its own saved take and uses its own prompt, regardless of the current take or what's in **Prompt**. The replays don't stack, but **Undo** returns to the previous take.
 
-- **Paint mood:** Leave **Prompt** blank and paint near 3:55.875–4:09.500 at V +0.55, A +0.35, T 0.20 (Wry amusement).
-- **Draw tension curve:** Leave **Prompt** blank, start drawing near 2:09.125, and follow the faint guide through 2:33.750. The rise, dip, and second rise need only be approximate; the stroke snaps to the exact captured curve on release.
-- **Prompt (addendum):** Type `Hit` in **Prompt** and press **Tab** to complete the prompt below. Paint near 2:43.875–2:50.625 at V +0.50, A +0.95, T 0.65 (Wicked glee). The selection snaps to the captured bounds.
+- **Paint mood:** Paint near 3:55.875–4:09.500 at V +0.55, A +0.35, T 0.20 (Wry amusement).
+- **Draw tension curve:** Start drawing near 2:09.125 and follow the faint guide through 2:33.750. The rise, dip, and second rise need only be approximate; the stroke snaps to the exact captured curve on release.
+- **Prompt (addendum):** Paint near 2:43.875–2:50.625 at V +0.50, A +0.95, T 0.65 (Wicked glee). The selection snaps to the captured bounds and uses the prompt below. To show autocomplete, type `Hit` in **Prompt** and press **Tab**.
 
   > Hit the Coyote’s grin at 2:45 with a wonky, smug little brass fanfare—more sneaky than scary.
 

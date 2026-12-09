@@ -6,6 +6,7 @@ import { openNodeSqliteStorage } from '@earendil-works/pi-durable/storage/sqlite
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../../model/revise';
+import { REPLAY_ADDENDUM } from '../../model/reviseReplay';
 import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, sameTensionCurve } from '../../model/tensionCurve';
 import { ReviseHttpError } from '../reviseJobs';
@@ -55,7 +56,8 @@ function toStatus(job: Readonly<Job>): EditStatus {
   if (phase === 'failed') return { phase, error };
   if (phase !== 'ready') return { phase };
   const { sessionId, requestId } = intent;
-  return { phase, revision: requestId, audioUrl: `${REVISE_API}/takes/${sessionId}/${requestId}.wav`, mood: parseScoreMood(text) };
+  return { phase, revision: requestId, baseRevision: intent.baseRevision,
+    audioUrl: `${REVISE_API}/takes/${sessionId}/${requestId}.wav`, mood: parseScoreMood(text) };
 }
 
 /** SQL owns all revision state. The process owns only waiters and interruptible render workers. */
@@ -171,14 +173,19 @@ export class DurableReviseJobs {
   private job(cid: ConversationId, requestId: string) { return this.harness.snapshot(ScoreJob, cid, requestId, ctx); }
   private state(cid: ConversationId) { return this.harness.snapshot(SessionState, cid, ctx); }
 
-  async submit(intent: EditRequest): Promise<EditStatus> {
-    const { sessionId, requestId, baseRevision } = intent;
+  async submit(request: EditRequest): Promise<EditStatus> {
+    const { sessionId, requestId } = request;
     return this.locked(sessionId, async () => {
       this.shutdown.signal.throwIfAborted();
       const cid = await this.locate(sessionId);
       if (cid === null) return cancelled;
+      const replayTake = replayTakeForIntent(request);
+      // A scripted recording is a complete take against the seed, not a patch on the selected take.
+      const intent = replayTake ? { ...request, baseRevision: BASE_REVISION } : request;
+      if (replayTake === 'addendum') intent.prompt = REPLAY_ADDENDUM;
+      else if (replayTake) delete intent.prompt;
+      const { baseRevision } = intent;
       const replay = intent.replayVideoKey !== undefined;
-      const replayTake = replayTakeForIntent(intent);
       if (replayTake) await this.requireReplay(replayTake);
       if (!cid && baseRevision !== BASE_REVISION) throw missingParent();
       const convo = (await this.conversation(sessionId, cid, replay))!;

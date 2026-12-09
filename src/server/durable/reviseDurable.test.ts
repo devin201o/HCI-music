@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { BASE_REVISION, TICKS_PER_SECOND, type EditRequest, type ScoreMood } from '../../model/revise';
-import { REPLAY_RANGE, REPLAY_VIDEO_KEY } from '../../model/reviseReplay';
+import { REPLAY_ADDENDUM_RANGE, REPLAY_RANGE, REPLAY_VIDEO_KEY, WICKED_GLEE_TARGET } from '../../model/reviseReplay';
 import { formatMoodLine, ORIGINAL_SCORE_FILE, parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, TENSION_REQUEST_PREFIX } from '../../model/tensionCurve';
 import { moodAtTime } from '../../ui/timeline/TrajectoryLayer';
@@ -83,16 +83,20 @@ const phase = async (service: DurableReviseJobs, request: EditRequest, expected:
 };
 
 describe('SQLite Revise backend', () => {
-  it('keeps scripted strokes cached but routes off-segment paint to the configured model on the same take', async () => {
+  it('branches scripted replays from the seed and lets off-segment paints build on the selected take', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'arc-hybrid-replay-'));
     const render = vi.fn(testWav);
     const { faux, options } = harnessOptions(directory, render);
     options.models.setProvider(demoReplayProvider());
     const staged = { ...intent, ...REPLAY_RANGE, replayVideoKey: REPLAY_VIDEO_KEY, target: { v: .55, a: .35, t: .20 } };
     const live = { ...intent, requestId: second.requestId, baseRevision: staged.requestId, replayVideoKey: REPLAY_VIDEO_KEY };
+    const addendum = { ...live, ...REPLAY_ADDENDUM_RANGE, requestId: branch.requestId, baseRevision: live.requestId,
+      target: WICKED_GLEE_TARGET, prompt: 'An unrelated prompt left over from the previous edit.' };
     const service = await DurableReviseJobs.open({ ...options, demoAudio: directory });
     try {
-      await testWav('', join(directory, 'wry-amusement.wav'), new AbortController().signal);
+      const signal = new AbortController().signal;
+      await testWav('', join(directory, 'wry-amusement.wav'), signal);
+      await testWav('', join(directory, 'wicked-glee.wav'), signal);
       await expect(service.submit({ ...staged, target: intent.target })).rejects.toThrow('Wry amusement');
       await service.submit(staged);
       await phase(service, staged, 'ready');
@@ -106,6 +110,14 @@ describe('SQLite Revise backend', () => {
       expect(render).toHaveBeenCalledTimes(1);
       expect(await service.status(live.sessionId, live.requestId)).toMatchObject({
         mood: { spans: [{ startTick: staged.startTick }, { startTick: live.startTick }] },
+      });
+
+      await service.submit(addendum);
+      await phase(service, addendum, 'ready');
+      expect(faux.state.callCount).toBe(3);
+      expect(render).toHaveBeenCalledTimes(1);
+      expect(await service.status(addendum.sessionId, addendum.requestId)).toMatchObject({
+        baseRevision: BASE_REVISION, mood: { spans: [{ startTick: addendum.startTick }] },
       });
     } finally {
       await service.close();
