@@ -169,7 +169,7 @@ function ReferenceLane({ px, width, trajectory, view, paint }: LaneProps & {
         pick(player.now());
       } : undefined}>
       {trajectory && <TrajectoryLayer px={px} width={width} trajectory={trajectory} view={view} />}
-      {paint && <PaintMarks px={px} config={paint} />}
+      {paint && <PaintMarks px={px} config={paint} tensionGuide={gesture.tensionGuide} />}
     </svg>
   );
 }

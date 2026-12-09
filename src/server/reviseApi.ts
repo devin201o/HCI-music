@@ -331,7 +331,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
         const [{ text: seed }, midi] = await Promise.all([baselineScore(), readFile(join(root, 'composition.mid'))]);
         validateSeed(seed, midi);
         return DurableReviseJobs.open({ directory: join(root, '.revise', 'durable-v2'), seed, ...gatewayModels(llm),
-          render: wavRenderer(renderer, root), demoWav: join(demoAudio, 'wry-amusement.wav'),
+          render: wavRenderer(renderer, root), demoAudio,
           log: (event, data) => audit.record(event, data) });
       };
       const opened = openJobs().catch(err => {
@@ -445,7 +445,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
                 if (!durable) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
                 const jobs = await getJobs();
                 if (!('requireReplay' in jobs)) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
-                await jobs.requireReplay();
+                await Promise.all([jobs.requireReplay('mood'), jobs.requireReplay('tension')]);
                 res.setHeader(REPLAY_HEADER, '1');
               }
               const { text } = await baselineScore();

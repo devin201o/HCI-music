@@ -1308,6 +1308,9 @@ svg.lane .ghost text {
   margin: 0 4px 0 8px;
 }
 .trajectory-lane.trajectory-painting { cursor: crosshair; touch-action: none; }
+.trajectory-tension-guide { color: var(--text); opacity: 0.5; pointer-events: none; }
+.trajectory-tension-guide polyline { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.trajectory-tension-guide circle { fill: currentColor; }
 .trajectory-tension-target {
   fill: none;
   stroke: var(--accent);

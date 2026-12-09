@@ -1,17 +1,24 @@
 import { setTimeout as pause } from 'node:timers/promises';
 import { createProvider } from '@earendil-works/pi-ai/models';
 import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai/providers/faux';
+import { REPLAY_TENSION_CURVE } from '../../model/reviseReplay';
 import { SCORE_FILE } from '../../model/scoreMood';
-import patch from './fixtures/wry-amusement-edit.json';
+import { formatTensionRequest } from '../../model/tensionCurve';
+import tensionPatch from './fixtures/tension-curve-edit.json';
+import moodPatch from './fixtures/wry-amusement-edit.json';
 
 const id = 'arc-demo-replay';
 const config = {
-  api: id, provider: id, models: [{ id: 'wry-amusement', name: 'Wry amusement replay' }],
+  api: id, provider: id, models: [{ id: 'wry-amusement', name: 'Demo replay' }],
   tokensPerSecond: 400, // Pace argument deltas so the transcript shows the edit being written.
 };
 export const DEMO_REPLAY_MODEL = { provider: id, modelId: 'wry-amusement' };
 export const DEMO_SEED_HASH = 'd6ca8dbc6d4eceeaf56795ea478113d56fa85b69760e180cd90b25a6fad6675a';
-export const DEMO_SEAL_HASH = 'd3d242486ba0a0a896ac486ebd26d22e8dff3e2252813170818e046c79e0fdc9';
+export const REPLAY_TAKES = {
+  mood: { wav: 'wry-amusement.wav', hash: 'd3d242486ba0a0a896ac486ebd26d22e8dff3e2252813170818e046c79e0fdc9' },
+  tension: { wav: 'tension-curve.wav', hash: 'ff2ba1847b7542ff85df679ef96b71c118843416fe6fb99e49c62e3a589553a2' },
+};
+const tensionRequest = formatTensionRequest(REPLAY_TENSION_CURVE);
 
 const call = (name: string, args: Parameters<typeof fauxToolCall>[1]) =>
   fauxAssistantMessage(fauxToolCall(name, args), { stopReason: 'toolUse' });
@@ -27,7 +34,10 @@ export function demoReplayProvider() {
       await pause(450, undefined, { signal: options?.signal });
       if (last?.role === 'user') return call('read', { filename: SCORE_FILE, startLine: 0 });
       if (last?.role === 'toolResult' && !last.isError) {
-        if (last.toolName === 'read') return call('edit', patch);
+        if (last.toolName === 'read') {
+          const goal = messages.filter(message => message.role === 'user').at(-1)?.content;
+          return call('edit', typeof goal === 'string' && goal.includes(`\n${tensionRequest}\n`) ? tensionPatch : moodPatch);
+        }
         if (last.toolName === 'edit') {
           const text = last.content.find(part => part.type === 'text')?.text;
           const result = text ? JSON.parse(text) : null;

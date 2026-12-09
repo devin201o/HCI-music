@@ -6,12 +6,13 @@ import { openNodeSqliteStorage } from '@earendil-works/pi-durable/storage/sqlite
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../../model/revise';
-import { REPLAY_HINT, REPLAY_RANGE, REPLAY_VIDEO_KEY, snapReplayPaint } from '../../model/reviseReplay';
+import { REPLAY_HINT, REPLAY_RANGE, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
+  REPLAY_VIDEO_KEY, snapReplayPaint } from '../../model/reviseReplay';
 import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, sameTensionCurve } from '../../model/tensionCurve';
 import { ReviseHttpError } from '../reviseJobs';
 import type { LlmEnv } from '../structuredLlm';
-import { DEMO_REPLAY_MODEL, DEMO_SEAL_HASH, DEMO_SEED_HASH, demoReplayProvider } from './demoReplay';
+import { DEMO_REPLAY_MODEL, DEMO_SEED_HASH, REPLAY_TAKES, demoReplayProvider } from './demoReplay';
 import { openDraft } from './phraseDraft';
 import { checkWav, renderScore, renderedTake, type RenderWav } from './renderScore';
 import { Ledger, ScoreJob, SCORE_INSTRUCTIONS, scoreExtension, scoreHash, SessionState, type Job } from './scoreTools';
@@ -35,7 +36,7 @@ interface Options {
   models: Models;
   model: ModelRef;
   render: RenderWav;
-  demoWav?: string;
+  demoAudio?: string;
   log?: Log;
   editMs?: number;
 }
@@ -111,14 +112,15 @@ export class DurableReviseJobs {
     return (await this.harness.snapshot(Ledger, ctx))?.sessions[id];
   }
 
-  async requireReplay() {
-    const wav = this.options.demoWav;
-    if (!wav || scoreHash(this.options.seed) !== DEMO_SEED_HASH) {
-      throw new ReviseHttpError(503, 'The replay requires the original demo score and its cached WAV.');
+  async requireReplay(recipe: keyof typeof REPLAY_TAKES) {
+    if (!this.options.demoAudio || scoreHash(this.options.seed) !== DEMO_SEED_HASH) {
+      throw new ReviseHttpError(503, 'The replay requires the original demo score and its bundled audio.');
     }
+    const take = REPLAY_TAKES[recipe];
+    const wav = join(this.options.demoAudio, take.wav);
     try { await checkWav(wav); }
-    catch { throw new ReviseHttpError(503, 'The cached Wry amusement WAV is missing or invalid.'); }
-    return { wav, hash: DEMO_SEAL_HASH };
+    catch { throw new ReviseHttpError(503, `The bundled replay WAV (${take.wav}) is missing or invalid.`); }
+    return { wav, hash: take.hash };
   }
 
   private async conversation(sessionId: string, cid: ConversationId | null | undefined, replay: boolean) {
@@ -180,9 +182,17 @@ export class DurableReviseJobs {
       const replay = intent.replayVideoKey !== undefined;
       if (replay) {
         if (intent.replayVideoKey !== REPLAY_VIDEO_KEY) throw new ReviseHttpError(409, 'Load the original demo clip to use replay.');
-        if (intent.startTick !== REPLAY_RANGE.startTick || intent.endTick !== REPLAY_RANGE.endTick
-          || !snapReplayPaint(intent, baseRevision, Infinity)) throw new ReviseHttpError(409, REPLAY_HINT);
-        await this.requireReplay();
+        if (intent.tensionCurve) {
+          if (baseRevision !== BASE_REVISION || intent.prompt?.trim() || intent.startTick !== REPLAY_TENSION_RANGE.startTick
+            || intent.endTick !== REPLAY_TENSION_RANGE.endTick || !sameTensionCurve(intent.tensionCurve, REPLAY_TENSION_CURVE)) {
+            throw new ReviseHttpError(409, REPLAY_TENSION_HINT);
+          }
+          await this.requireReplay('tension');
+        } else {
+          if (intent.startTick !== REPLAY_RANGE.startTick || intent.endTick !== REPLAY_RANGE.endTick
+            || !snapReplayPaint(intent, baseRevision, Infinity)) throw new ReviseHttpError(409, REPLAY_HINT);
+          await this.requireReplay('mood');
+        }
       }
       if (!cid && baseRevision !== BASE_REVISION) throw missingParent();
       const convo = (await this.conversation(sessionId, cid, replay))!;
@@ -361,7 +371,7 @@ export class DurableReviseJobs {
       enteredRender = true;
       const parent = baseRevision === BASE_REVISION ? undefined : await this.job(convo.id, baseRevision);
       if (baseRevision !== BASE_REVISION && parent?.phase !== 'ready') throw missingParent();
-      const cached = job.intent.replayVideoKey ? await this.requireReplay() : undefined;
+      const cached = job.intent.replayVideoKey ? await this.requireReplay(job.intent.tensionCurve ? 'tension' : 'mood') : undefined;
       const { reused, mood } = await renderScore(this.takes, job, parent?.text ?? this.options.seed, this.options.render, signal, cached);
       const toolRounds = await this.toolRounds(convo);
       const published = await convo.commit(async tx => {

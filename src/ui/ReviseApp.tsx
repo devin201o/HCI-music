@@ -5,8 +5,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { demoVideoKey } from '../analysis/framePreviewCache';
 import { fixedPlayer, player } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
-import { MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
-import { REPLAY_HEADER, REPLAY_HINT, REPLAY_VIDEO_IDENTITY, snapReplayPaint } from '../model/reviseReplay';
+import { BASE_REVISION, MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
+import { REPLAY_HEADER, REPLAY_HINT, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
+  REPLAY_VIDEO_IDENTITY, snapReplayPaint, snapReplayTension } from '../model/reviseReplay';
 import { parsePhraseSliceTrajectory } from '../model/trajectory';
 import { TENSION_CURVE_HEADER } from '../model/tensionCurve';
 import { ReviseSession } from '../state/reviseSession';
@@ -42,6 +43,7 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
   const [target, setTarget] = useState<MoodPoint>({ v: 0, a: 0, t: 0.35 });
   const [prompt, setPrompt] = useState('');
   const [draft, setDraft] = useState<Paint | null>(null);
+  const [tensionRetry, setTensionRetry] = useState(false);
   const [showReference, setShowReference] = useState(false);
   const [metadata, setMetadata] = useState<{ video: string; seconds: number }>();
   const video = useStore((s) => s.video?.url ?? '');
@@ -51,6 +53,8 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
   const lastVideo = useRef(video);
   const limit = !trajectoryPlaceholder && video && metadata?.video === video
     ? Math.min(metadata.seconds, referenceEnd, SCORE_END_TICK / TICKS_PER_SECOND) : 0;
+
+  useEffect(() => setTensionRetry(false), [video, tool, view.revision]);
 
   useLayoutEffect(() => {
     if (lastVideo.current !== video) {
@@ -126,9 +130,20 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
   const latest = view.paints.at(-1);
   const moodSource = view.assessments.at(-1)?.source;
   const shown = draft ?? pending?.paint ?? view.failure?.paint ?? latest;
+  const guide = replay && tool === 'tension' && view.revision === BASE_REVISION && !prompt.trim()
+    && limit * TICKS_PER_SECOND >= REPLAY_TENSION_RANGE.endTick ? REPLAY_TENSION_CURVE : undefined;
+  const submit = (paint: Paint, strokeId: string) => {
+    if (replay && paint.tensionCurve) {
+      const snapped = snapReplayTension(paint, view.revision, limit);
+      if (!snapped) { setTensionRetry(true); return; }
+      paint = snapped;
+      setTensionRetry(false);
+    }
+    void session.submit(paint, { strokeId });
+  };
   const status = draft ? 'Release to revise' : pending ? {
     revising: 'Revising…', rendering: 'Rendering…', analyzing: 'Analyzing mood…', loading: 'Loading take…',
-  }[pending.phase] : view.failure ? 'Revision failed' : latest ? `Take ${view.paints.length + 1} active` : 'Original take active';
+  }[pending.phase] : tensionRetry ? 'Try the replay curve again' : view.failure ? 'Revision failed' : latest ? `Take ${view.paints.length + 1} active` : 'Original take active';
 
   return (
     <>
@@ -150,11 +165,11 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
                 <span className="revise-time">{paintLabel(shown)}</span> <span className="dim">· {shown.tensionCurve ? 'drawn tension target' : `target tension ${shown.target.t.toFixed(2)}`}</span></>}
             </div>
             <div className="dim revise-detail">
-              {pending ? 'You can keep watching or seek in the current take.' : view.failure && !draft ? <>
+              {pending ? 'You can keep watching or seek in the current take.' : tensionRetry && !draft ? REPLAY_TENSION_HINT : view.failure && !draft ? <>
                   {explainRevisionError(view.failure.error)} <code title={view.failure.requestId}>Log ref: {view.failure.requestId.slice(0, 8)}</code>
                 </>
                 : video && trajectoryPlaceholder ? 'The mood trajectory appears when the video is ready.'
-                  : tool === 'tension' && limit > 0 && !pickingMood ? 'Draw higher for more tension, lower for less. Release to revise the music.'
+                  : tool === 'tension' && limit > 0 && !pickingMood ? (replay ? REPLAY_TENSION_HINT : 'Draw higher for more tension, lower for less. Release to revise the music.')
                   : showReference ? 'Showing the original mood trajectory.'
                   : moodSource === 'predicted' ? 'Predicted mood · based on the revised score, not the rendered audio.'
                   : moodSource === 'assessed' ? 'Assessed mood · based on the rendered audio.'
@@ -182,8 +197,8 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
         trajectoryLoading={!!video && !!trajectoryPlaceholder} trajectoryView={{ ...trajectoryView,
         pickMood: pickingMood ? (point, time) => changeTarget(point, 'trajectory picker', time) : undefined }}
         trajectoryPaint={{ gestureKey: `${video}:${view.sessionId}:${view.revision}`, tool, view, limit, target, takeMoodAt, prompt, draft,
-          snapPaint: replay ? paint => snapReplayPaint(paint, view.revision, limit) : undefined,
-          onDraft: setDraft, onSubmit: (paint, strokeId) => void session.submit(paint, { strokeId }) }} />
+          snapPaint: replay ? paint => snapReplayPaint(paint, view.revision, limit) : undefined, tensionGuide: guide,
+          onDraft: setDraft, onSubmit: submit }} />
     </>
   );
 }
@@ -284,7 +299,7 @@ export function ReviseApp() {
         audit: auditRevise,
       });
       useStore.getState().edit((doc) => ({ ...doc, duration: moodTrajectory.duration_seconds, moodTrajectory }));
-      setReady({ session, referenceEnd: moodTrajectory.duration_seconds, drawTension: durable && !replay });
+      setReady({ session, referenceEnd: moodTrajectory.duration_seconds, drawTension: durable });
       auditRevise('page.ready', { referenceDurationSeconds: moodTrajectory.duration_seconds });
     })().catch((err: unknown) => {
       if (!abort.signal.aborted) {

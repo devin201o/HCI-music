@@ -9,7 +9,7 @@
 | Choose a target mood directly on the mood wheel. | `Part 2.mp4` (0:02–0:12) | Yes — the wheel sets the target locally. | ✓ |
 | Paint a target mood onto a passage by dragging across the trajectory. | `Part 2.mp4` (0:12–0:16, 0:48–1:08) | Needs simulation — the drag works as-is; supply the revised audio and mood trajectory. | ✓ (Wry amusement replay) |
 | Zoom and pan the timeline. | `Part 3.mp4` (0:00–0:09) | Yes — existing timeline controls. | ✓ |
-| Draw a tension curve on a passage and release to revise the music. | `Part 3.mp4` (0:10–0:20; revised take at 1:08) | Needs simulation — drawing works as-is; supply revised audio and a trajectory that matches the curve. | |
+| Draw a tension curve on a passage and release to revise the music. | `Part 3.mp4` (0:10–0:20; revised take at 1:08) | Needs simulation — drawing works as-is; supply revised audio and a trajectory that matches the curve. | ✓ (guided tension replay) |
 | Seek to a point on the timeline and audition the revised take. | `Part 3.mp4` (1:10–1:27); `Part 4.mp4` (1:08–1:20); `Part 5.mp4` (1:10–1:20, 2:29–2:38) | Yes — once the revised take is available. | ✓ |
 | Undo a revision to return to the previous take. | `Part 4.mp4` (0:02–0:05) | Yes — existing take history, as long as the demo adds revisions to it. | ✓ |
 | Use **Pick from trajectory** to sample an existing mood as the paint target. | `Part 4.mp4` (0:13–0:21) | Yes — samples the displayed trajectory. | ✓ |
