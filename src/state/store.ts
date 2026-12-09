@@ -12,6 +12,8 @@ import { commit, initHistory, redo, undo } from './history';
 
 export type Selection = { kind: 'point' | 'marker' | 'region'; id: string } | null;
 
+type LoadedVideo = { url: string; name: string; file?: File };
+
 export interface Thumb {
   t: number;
   url: string;
@@ -29,7 +31,7 @@ interface AppState {
   gestureBase: ProjectDoc | null;
   settings: Settings;
 
-  video: { url: string; name: string } | null;
+  video: LoadedVideo | null;
   /** Video file name recorded in a loaded project, until the user re-selects it. */
   expectedVideoName: string | null;
   videoMuted: boolean;
@@ -65,7 +67,7 @@ interface AppState {
   toggleMute: (layer: LayerName) => void;
   setUserDuration: (seconds: number) => void;
 
-  setVideo: (video: { url: string; name: string } | null) => void;
+  setVideo: (video: LoadedVideo | null) => void;
   setVideoDuration: (seconds: number, fixed?: boolean) => void;
   setVideoMuted: (muted: boolean) => void;
   setAnalysis: (a: AnalysisState) => void;

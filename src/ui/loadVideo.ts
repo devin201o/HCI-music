@@ -1,5 +1,5 @@
 import { player } from '../audio/instance';
-import { fixedMode } from '../config/wizard';
+import { fixedMode, reviseMode } from '../config/wizard';
 import { useStore } from '../state/store';
 import { auditRevise } from './reviseAuditClient';
 
@@ -11,7 +11,7 @@ export function loadVideo(file: File, source: 'picker' | 'drop') {
   }
   auditRevise('video.selected', { source, name: file.name, size: file.size, type: file.type, lastModified: file.lastModified });
   player.pause();
-  store.setVideo({ url: URL.createObjectURL(file), name: file.name });
+  store.setVideo({ url: URL.createObjectURL(file), name: file.name, ...(reviseMode && { file }) });
 }
 
 /** Opens the browser's file picker and loads the chosen clip as the project's video. */

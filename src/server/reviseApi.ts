@@ -1,13 +1,15 @@
 import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
-import { access, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { access, link, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import type { Plugin } from 'vite';
+import type { FramePreview } from '../analysis/framePreviewCache';
 import { BASE_REVISION, GRID_TICKS, MAX_PAINT_PROMPT_LENGTH, MAX_PAINT_TICKS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, type EditRequest, type RevisionMoodSpan } from '../model/revise';
 import { parsePhraseSliceTrajectory, type MoodTrajectory } from '../model/trajectory';
 import { parseTensionCurve, TENSION_CURVE_HEADER } from '../model/tensionCurve';
@@ -64,6 +66,38 @@ async function body(req: IncomingMessage, maxBytes: number, capture?: (raw: stri
   capture?.(raw);
   try { return JSON.parse(raw); }
   catch { throw new ReviseHttpError(400, 'Invalid JSON request.'); }
+}
+
+/** One local demo clip: once seeded, another clip can't displace it. */
+async function demoVideoPreview(req: IncomingMessage, res: ServerResponse, directory: string, key: string) {
+  const file = join(directory, 'demo-video-preview-v1.json');
+  const saved = await readFile(file, 'utf8').catch(err => { if (err.code !== 'ENOENT') throw err; });
+  if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!saved) { res.writeHead(404).end(); return; }
+    const entry = JSON.parse(saved) as { key: string; preview: FramePreview };
+    if (entry.key !== key) { res.writeHead(409).end(); return; }
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(entry.preview));
+    return;
+  }
+  if (req.method !== 'PUT') { res.writeHead(405, { Allow: 'GET, PUT' }).end(); return; }
+  if (saved) { req.resume(); res.writeHead(204).end(); return; }
+  const { thumbs, cuts } = (await body(req, 2 * 1024 * 1024) ?? {}) as Partial<FramePreview>;
+  const time = (value: unknown) => bounded(value, 0, Number.MAX_VALUE);
+  if (!Array.isArray(thumbs) || !thumbs.length || thumbs.length > 48 || thumbs.some(thumb => !thumb || !time(thumb.t)
+    || typeof thumb.url !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(thumb.url))
+    || !Array.isArray(cuts) || cuts.length > 600 || cuts.some(cut => !time(cut))) {
+    throw new ReviseHttpError(400, 'Invalid video frame preview.');
+  }
+  await mkdir(directory, { recursive: true });
+  const temporary = `${file}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporary, JSON.stringify({ key, preview: { thumbs: thumbs.map(({ t, url }) => ({ t, url })), cuts } }), { mode: 0o600 });
+    await link(temporary, file); // Publish atomically without overwriting an earlier seed.
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+  } finally { await rm(temporary, { force: true }); }
+  res.writeHead(204).end();
 }
 
 export function byteRange(range: string, size: number): [start: number, end: number] | null {
@@ -339,6 +373,10 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
           }
           const path = new URL(req.url ?? '/', 'http://local').pathname.split('/').filter(Boolean);
           const [resource, a, b] = path;
+          if (resource === 'demo-video-preview' && path.length === 2 && /^[0-9a-f]{64}$/.test(a)) {
+            await demoVideoPreview(req, res, join(root, '.revise'), a);
+            return;
+          }
           if (method === 'POST' && resource === 'events' && path.length === 1) {
             const batch = await body(req, 64 * 1024) as { clientId?: unknown; actions?: unknown } | null;
             if (!validId(batch?.clientId) || !Array.isArray(batch.actions) || !batch.actions.length || batch.actions.length > 100

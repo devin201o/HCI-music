@@ -24,7 +24,6 @@ import type { TrajectoryTool } from './timeline/trajectoryPaint';
 import { VideoFileControls, VideoPane } from './VideoPane';
 
 const BASE = `${REVISE_API}/baseline`;
-const DEMO_ANALYSIS_MIN_MS = 1500;
 
 function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, tool, tools, pickingMood, setPickingMood }: {
   session: ReviseSession<HTMLAudioElement>;
@@ -202,14 +201,8 @@ export function ReviseApp() {
   };
   const video = useStore((s) => s.video?.url ?? '');
   const frameStatus = useStore((s) => s.analysis.status);
-  const [waitedForVideo, setWaitedForVideo] = useState('');
-  useEffect(() => {
-    if (!video) return;
-    const hold = window.setTimeout(() => setWaitedForVideo(video), DEMO_ANALYSIS_MIN_MS);
-    return () => window.clearTimeout(hold);
-  }, [video]);
-  // Frame previews are real; the score's mood is prerecorded, so a thumbnail error needn't block it.
-  const trajectoryReady = !!video && waitedForVideo === video && (frameStatus === 'done' || frameStatus === 'error');
+  // The preview run owns the loading clock for both lanes. A thumbnail error doesn't block the prerecorded mood.
+  const trajectoryReady = !!video && (frameStatus === 'done' || frameStatus === 'error');
   const trajectoryPlaceholder = !video ? 'Load a video to generate a mood trajectory.'
     : trajectoryReady ? undefined : 'Analyzing video…';
   const tools = (
