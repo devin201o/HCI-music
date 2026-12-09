@@ -6,8 +6,8 @@ import { openNodeSqliteStorage } from '@earendil-works/pi-durable/storage/sqlite
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BASE_REVISION, REVISE_API, type EditRequest, type EditStatus } from '../../model/revise';
-import { REPLAY_HINT, REPLAY_RANGE, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
-  REPLAY_VIDEO_KEY, snapReplayPaint } from '../../model/reviseReplay';
+import { REPLAY_ADDENDUM_HINT, REPLAY_HINT, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
+  REPLAY_VIDEO_KEY, replayRecipe, snapReplayPaint } from '../../model/reviseReplay';
 import { parseScoreMood, SCORE_FILE } from '../../model/scoreMood';
 import { ACTUALIZE_TENSION_GOAL, formatTensionRequest, sameTensionCurve } from '../../model/tensionCurve';
 import { ReviseHttpError } from '../reviseJobs';
@@ -182,17 +182,19 @@ export class DurableReviseJobs {
       const replay = intent.replayVideoKey !== undefined;
       if (replay) {
         if (intent.replayVideoKey !== REPLAY_VIDEO_KEY) throw new ReviseHttpError(409, 'Load the original demo clip to use replay.');
-        if (intent.tensionCurve) {
+        const recipe = replayRecipe(intent);
+        if (recipe === 'tension') {
           if (baseRevision !== BASE_REVISION || intent.prompt?.trim() || intent.startTick !== REPLAY_TENSION_RANGE.startTick
             || intent.endTick !== REPLAY_TENSION_RANGE.endTick || !sameTensionCurve(intent.tensionCurve, REPLAY_TENSION_CURVE)) {
             throw new ReviseHttpError(409, REPLAY_TENSION_HINT);
           }
-          await this.requireReplay('tension');
         } else {
-          if (intent.startTick !== REPLAY_RANGE.startTick || intent.endTick !== REPLAY_RANGE.endTick
-            || !snapReplayPaint(intent, baseRevision, Infinity)) throw new ReviseHttpError(409, REPLAY_HINT);
-          await this.requireReplay('mood');
+          const snapped = snapReplayPaint(intent, baseRevision, Infinity);
+          if (intent.startTick !== snapped?.startTick || intent.endTick !== snapped?.endTick) {
+            throw new ReviseHttpError(409, recipe === 'addendum' ? REPLAY_ADDENDUM_HINT : REPLAY_HINT);
+          }
         }
+        await this.requireReplay(recipe);
       }
       if (!cid && baseRevision !== BASE_REVISION) throw missingParent();
       const convo = (await this.conversation(sessionId, cid, replay))!;
@@ -371,7 +373,7 @@ export class DurableReviseJobs {
       enteredRender = true;
       const parent = baseRevision === BASE_REVISION ? undefined : await this.job(convo.id, baseRevision);
       if (baseRevision !== BASE_REVISION && parent?.phase !== 'ready') throw missingParent();
-      const cached = job.intent.replayVideoKey ? await this.requireReplay(job.intent.tensionCurve ? 'tension' : 'mood') : undefined;
+      const cached = job.intent.replayVideoKey ? await this.requireReplay(replayRecipe(job.intent)) : undefined;
       const { reused, mood } = await renderScore(this.takes, job, parent?.text ?? this.options.seed, this.options.render, signal, cached);
       const toolRounds = await this.toolRounds(convo);
       const published = await convo.commit(async tx => {

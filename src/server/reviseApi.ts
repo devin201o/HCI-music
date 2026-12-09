@@ -445,7 +445,7 @@ export function reviseApi(env: Record<string, string>, root = process.cwd()): Pl
                 if (!durable) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
                 const jobs = await getJobs();
                 if (!('requireReplay' in jobs)) throw new ReviseHttpError(409, 'Replay requires Durable Revise.');
-                await Promise.all([jobs.requireReplay('mood'), jobs.requireReplay('tension')]);
+                await Promise.all([jobs.requireReplay('mood'), jobs.requireReplay('tension'), jobs.requireReplay('addendum')]);
                 res.setHeader(REPLAY_HEADER, '1');
               }
               const { text } = await baselineScore();

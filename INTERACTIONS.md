@@ -8,6 +8,7 @@
 | Mute or unmute the video's own audio independently of the score. | `Part 1.mp4` (0:40–0:50) | Yes — existing playback control. | ✓ |
 | Choose a target mood directly on the mood wheel. | `Part 2.mp4` (0:02–0:12) | Yes — the wheel sets the target locally. | ✓ |
 | Paint a target mood onto a passage by dragging across the trajectory. | `Part 2.mp4` (0:12–0:16, 0:48–1:08) | Needs simulation — the drag works as-is; supply the revised audio and mood trajectory. | ✓ (Wry amusement replay) |
+| **Prompt (addendum):** Paint a target mood with a nonblank **Prompt**, sent to the LLM as supplemental musical direction for that stroke. | `Part 5.mp4` (0:22–0:28, prompt entry) | Needs simulation — the field works as-is; stage a revision that follows both the painted mood and the supplemental direction. | ✓ (Wicked glee replay) |
 | Zoom and pan the timeline. | `Part 3.mp4` (0:00–0:09) | Yes — existing timeline controls. | ✓ |
 | Draw a tension curve on a passage and release to revise the music. | `Part 3.mp4` (0:10–0:20; revised take at 1:08) | Needs simulation — drawing works as-is; supply revised audio and a trajectory that matches the curve. | ✓ (guided tension replay) |
 | Seek to a point on the timeline and audition the revised take. | `Part 3.mp4` (1:10–1:27); `Part 4.mp4` (1:08–1:20); `Part 5.mp4` (1:10–1:20, 2:29–2:38) | Yes — once the revised take is available. | ✓ |

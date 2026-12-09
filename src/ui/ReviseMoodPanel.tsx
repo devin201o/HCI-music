@@ -2,6 +2,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { customMoodId, type MoodPoint } from '../config/moodSpace';
 import { MAX_PAINT_PROMPT_LENGTH } from '../model/revise';
+import { WICKED_GLEE_TARGET } from '../model/reviseReplay';
 import { MOOD_NAMES } from '../model/types';
 import { findMood, MAX_MOOD_TEXT_LENGTH, type FoundMood } from './findMood';
 import { MoodWheel } from './MoodWheel';
@@ -12,6 +13,7 @@ import { MAX_NAME_LENGTH, MoodGrip, MoodSwatch, moodLabel, sameMood, snapshotMoo
 const REVISE_MOOD_ANCHORS = MOOD_NAMES.filter(mood => mood !== 'tense');
 const ANXIOUS_URGENCY = customMoodId('Anxious urgency', { v: -0.5, a: 0.85, t: 0.8 });
 const WRY_AMUSEMENT = customMoodId('Wry amusement', { v: 0.55, a: 0.35, t: 0.2 });
+const WICKED_GLEE = customMoodId('Wicked glee', WICKED_GLEE_TARGET);
 
 function TensionGlyph({ value }: { value: number }) {
   // The quadratic's y coordinate is linear in value; its x coordinate follows the curve.
@@ -69,18 +71,24 @@ function useFrameDrop(onPromptChange: (prompt: string) => void) {
   return { over, busy, error, dragOver, dragLeave, drop };
 }
 
-export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, onPromptChange }: {
+export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, onPromptChange, promptCompletion }: {
   target: MoodPoint;
   palette: RevisePalette;
   picking: boolean;
   onChange: (change: Partial<MoodPoint>, source: string) => void;
   prompt: string;
   onPromptChange: (prompt: string) => void;
+  promptCompletion?: string;
 }) {
   const [name, setName] = useState('');
   const [removing, setRemoving] = useState(false);
   const [overTrash, setOverTrash] = useState(false);
   const frame = useFrameDrop(onPromptChange);
+  const [promptAtEnd, setPromptAtEnd] = useState(false);
+  const caretAtEnd = (field: HTMLTextAreaElement) => field.selectionStart === field.value.length && field.selectionEnd === field.value.length;
+  const updatePromptCaret = (field: HTMLTextAreaElement) => setPromptAtEnd(caretAtEnd(field));
+  const completion = promptCompletion && !frame.busy && prompt.length >= 3 && prompt.length < promptCompletion.length
+    && promptCompletion.toLowerCase().startsWith(prompt.toLowerCase()) ? promptCompletion : undefined;
   const swatches = useRef<HTMLDivElement>(null);
   const trash = useRef<HTMLButtonElement>(null);
   const draggingSwatch = palette.dragging === 'swatch';
@@ -222,7 +230,7 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
             </div>}
           </div>
         </div>
-        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} anchors={REVISE_MOOD_ANCHORS} customs={[ANXIOUS_URGENCY, WRY_AMUSEMENT]}
+        <MoodWheel point={target} preview={suggestion ?? undefined} onChange={onChange} anchors={REVISE_MOOD_ANCHORS} customs={[ANXIOUS_URGENCY, WRY_AMUSEMENT, WICKED_GLEE]}
           hintAsTooltip below={paletteStrip} />
         <label className="ms-coordinate ms-tension">
           <span>Tension</span>
@@ -237,18 +245,35 @@ export function ReviseMoodPanel({ target, palette, picking, onChange, prompt, on
             onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="revise-mood-field">
-          <span>Prompt <span className="dim">(optional)</span></span>
-          <textarea rows={3} value={prompt} maxLength={MAX_PAINT_PROMPT_LENGTH}
-            className={frame.over ? 'drop-active' : undefined} aria-busy={frame.busy}
-            placeholder="e.g. Let the clarinet lead. Or drag the video picture here."
-            // One line of text that wraps: Enter finishes the prompt instead of starting a new line.
-            onChange={(e) => onPromptChange(e.target.value.replace(/[ \t]*\r?\n\s*/g, ' '))}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-              e.preventDefault();
-              e.currentTarget.blur();
-            }}
-            onDragEnter={frame.dragOver} onDragOver={frame.dragOver} onDragLeave={frame.dragLeave} onDrop={frame.drop} />
+          <span>Prompt <span className="dim">(optional)</span>
+            {completion && promptAtEnd && <span className="revise-prompt-tab dim">Tab to complete</span>}
+          </span>
+          <span className="revise-prompt-input">
+            <textarea rows={3} value={prompt} maxLength={MAX_PAINT_PROMPT_LENGTH}
+              className={frame.over ? 'drop-active' : undefined} aria-busy={frame.busy}
+              placeholder="e.g. Let the clarinet lead. Or drag the video picture here."
+              onFocus={(e) => updatePromptCaret(e.currentTarget)} onBlur={() => setPromptAtEnd(false)}
+              onSelect={(e) => updatePromptCaret(e.currentTarget)}
+              // One line of text that wraps: Enter finishes the prompt instead of starting a new line.
+              onChange={(e) => {
+                updatePromptCaret(e.currentTarget);
+                onPromptChange(e.currentTarget.value.replace(/[ \t]*\r?\n\s*/g, ' '));
+              }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && completion && caretAtEnd(e.currentTarget)) {
+                  e.preventDefault();
+                  onPromptChange(completion);
+                } else if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+              }}
+              onDragEnter={frame.dragOver} onDragOver={frame.dragOver} onDragLeave={frame.dragLeave} onDrop={frame.drop} />
+            {completion && promptAtEnd && <span className="revise-prompt-ghost" aria-hidden="true">
+              <span>{prompt}</span>{completion.slice(prompt.length)}
+            </span>}
+          </span>
           {(frame.busy || frame.error) && <span className={frame.error ? 'revise-mood-error' : 'dim'} role="status">
             {frame.busy ? 'Describing the frame…' : `Could not describe the frame: ${frame.error}`}
           </span>}

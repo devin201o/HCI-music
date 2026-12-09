@@ -1,10 +1,11 @@
 import { setTimeout as pause } from 'node:timers/promises';
 import { createProvider } from '@earendil-works/pi-ai/models';
 import { createFauxCore, fauxAssistantMessage, fauxToolCall } from '@earendil-works/pi-ai/providers/faux';
-import { REPLAY_TENSION_CURVE } from '../../model/reviseReplay';
+import { REPLAY_ADDENDUM, REPLAY_TENSION_CURVE } from '../../model/reviseReplay';
 import { SCORE_FILE } from '../../model/scoreMood';
 import { formatTensionRequest } from '../../model/tensionCurve';
 import tensionPatch from './fixtures/tension-curve-edit.json';
+import addendumPatch from './fixtures/wicked-glee-edit.json';
 import moodPatch from './fixtures/wry-amusement-edit.json';
 
 const id = 'arc-demo-replay';
@@ -17,6 +18,7 @@ export const DEMO_SEED_HASH = 'd6ca8dbc6d4eceeaf56795ea478113d56fa85b69760e180cd
 export const REPLAY_TAKES = {
   mood: { wav: 'wry-amusement.wav', hash: 'd3d242486ba0a0a896ac486ebd26d22e8dff3e2252813170818e046c79e0fdc9' },
   tension: { wav: 'tension-curve.wav', hash: 'ff2ba1847b7542ff85df679ef96b71c118843416fe6fb99e49c62e3a589553a2' },
+  addendum: { wav: 'wicked-glee.wav', hash: '03607007edadbbc084725aebb474dd9403d84d9f316b75b2eda878dd668ccd24' },
 };
 const tensionRequest = formatTensionRequest(REPLAY_TENSION_CURVE);
 
@@ -36,7 +38,9 @@ export function demoReplayProvider() {
       if (last?.role === 'toolResult' && !last.isError) {
         if (last.toolName === 'read') {
           const goal = messages.filter(message => message.role === 'user').at(-1)?.content;
-          return call('edit', typeof goal === 'string' && goal.includes(`\n${tensionRequest}\n`) ? tensionPatch : moodPatch);
+          if (typeof goal === 'string' && goal.includes(`\n${tensionRequest}\n`)) return call('edit', tensionPatch);
+          if (typeof goal === 'string' && goal.endsWith(`: ${JSON.stringify(REPLAY_ADDENDUM)}`)) return call('edit', addendumPatch);
+          return call('edit', moodPatch);
         }
         if (last.toolName === 'edit') {
           const text = last.content.find(part => part.type === 'text')?.text;

@@ -1276,7 +1276,24 @@ svg.lane .ghost text {
   font: inherit;
   user-select: text;
 }
+.revise-prompt-input { position: relative; }
+.revise-prompt-input textarea { display: block; }
 .revise-mood-field textarea { resize: vertical; line-height: 1.35; }
+.revise-prompt-tab { float: right; }
+.revise-prompt-ghost {
+  position: absolute;
+  inset: 0;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  color: var(--dim);
+  font: inherit;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  pointer-events: none;
+}
+.revise-prompt-ghost > span { visibility: hidden; }
 .revise-mood-field textarea.drop-active { outline: 2px dashed var(--accent); outline-offset: 1px; }
 .revise-mood-field textarea[aria-busy='true'] { opacity: 0.7; }
 .revise-mood-error { color: #ff8a8a; }

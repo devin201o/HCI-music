@@ -6,7 +6,7 @@ import { demoVideoKey } from '../analysis/framePreviewCache';
 import { fixedPlayer, player } from '../audio/instance';
 import type { MoodPoint } from '../config/moodSpace';
 import { BASE_REVISION, MAX_PAINT_SECONDS, REVISE_API, SCORE_END_TICK, TICKS_PER_SECOND, explainRevisionError, paintLabel, type Paint } from '../model/revise';
-import { REPLAY_HEADER, REPLAY_HINT, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
+import { REPLAY_ADDENDUM, REPLAY_HEADER, REPLAY_HINT, REPLAY_TENSION_CURVE, REPLAY_TENSION_HINT, REPLAY_TENSION_RANGE,
   REPLAY_VIDEO_IDENTITY, snapReplayPaint, snapReplayTension } from '../model/reviseReplay';
 import { parsePhraseSliceTrajectory } from '../model/trajectory';
 import { TENSION_CURVE_HEADER } from '../model/tensionCurve';
@@ -155,7 +155,8 @@ function PaintEditor({ session, referenceEnd, trajectoryPlaceholder, replay, too
         </div>
       </section>
       <ReviseMoodPanel target={target} palette={palette} picking={pickingMood}
-        onChange={changeTarget} prompt={prompt} onPromptChange={setPrompt} />
+        onChange={changeTarget} prompt={prompt} onPromptChange={setPrompt}
+        promptCompletion={replay && view.revision === BASE_REVISION ? REPLAY_ADDENDUM : undefined} />
       <section className="revise-bar" aria-label="Revision status and history">
         {tools}
         <div className="revise-readout">

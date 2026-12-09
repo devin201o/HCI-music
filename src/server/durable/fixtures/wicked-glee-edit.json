@@ -1,0 +1,25 @@
+{
+  "expectedVersion": 1,
+  "replacements": [
+    {
+      "oldText": "r e. (G#2 D3 B3) q v92 r e",
+      "newText": "r s (G3 B3 D4) e. v94 r s (G3 B3 F4) e v96 (G3 B3 F#4) s v85 (G3 B3 G4) s v98"
+    },
+    {
+      "oldText": "r e (A2 Eb3 C4) q v96 r q (Bb2 E3 Db4) q v100 r h r e",
+      "newText": "(C4 E4 G4) e. v102 r s (E4 G4 C5) e v98 (F4 Ab4 Db5) s v91 (E4 G4 C5) s v103 (G3 B3 D5) q v99 r e (C4 E4 G4) e. v98 r s (Db4 F4 Ab4) e v94 (C4 E4 G4) s v101 r s (G3 F4 B4) e v98"
+    },
+    {
+      "oldText": "r h F4 e v82 Ab4 e G4 e F4 e Bb5 s v100 r s Bb5 e r q",
+      "newText": "r q G4 e v85 C5 s Db5 s C5 e v94 r e E5 e Eb5 s E5 s Bb5 s v100 r s Bb5 e G5 e B4 e"
+    },
+    {
+      "oldText": "r e (C4 F#4 B4) e v106 r e (C4 F#4 B4) e v106",
+      "newText": "(Db4 F4 Ab4) e. v100 r s (C4 E4 G4) e v96 (Db4 F4 Ab4) s v88 (D4 F#4 A4) s v99"
+    },
+    {
+      "oldText": ";# @mood {\"startTick\":157320,\"endTick\":163800,\"anchors\":[]}",
+      "newText": ";# @mood {\"startTick\":157320,\"endTick\":163800,\"anchors\":[{\"tick\":157320,\"v\":0.47,\"a\":0.86,\"t\":0.56},{\"tick\":158400,\"v\":0.61,\"a\":0.96,\"t\":0.64},{\"tick\":161280,\"v\":0.49,\"a\":0.93,\"t\":0.7}]}"
+    }
+  ]
+}

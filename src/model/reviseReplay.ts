@@ -6,7 +6,12 @@ export const REPLAY_RANGE = { startTick: 226440, endTick: 239520 };
 // Metadata used to compute the captured hash. Reuse it so renaming or copying the MP4 doesn't affect the match.
 export const REPLAY_VIDEO_IDENTITY = ['Wile E Coyote & The Road Runner E33 - Hairied and Hurried.ia.mp4', 22675147, 1796518527064] as const;
 export const REPLAY_VIDEO_KEY = '061ddbd93c232260339a3855a7cb79493a298895fa87a0a9a5dd4c6690283593';
-export const REPLAY_HINT = 'On the demo clip’s original take, paint near 3:56–4:10 with a blank prompt and Wry amusement (V +0.55, A +0.35, T 0.20).';
+export const REPLAY_HINT = 'On the original take, paint Wry amusement near 3:56–4:10 with Prompt blank, or Wicked glee near 2:44–2:51 with its scripted addendum.';
+export const REPLAY_ADDENDUM = 'Hit the Coyote’s grin at 2:45 with a wonky, smug little brass fanfare—more sneaky than scary.';
+export const REPLAY_ADDENDUM_RANGE = { startTick: 157320, endTick: 163800 };
+export const WICKED_GLEE_TARGET = { v: 0.5, a: 0.95, t: 0.65 };
+export const REPLAY_ADDENDUM_HINT = 'On the original take, paint Wicked glee (V +0.50, A +0.95, T 0.65) near 2:44–2:51 with the exact scripted addendum.';
+export const replayRecipe = (paint: Paint) => paint.tensionCurve ? 'tension' : paint.prompt?.trim() ? 'addendum' : 'mood';
 export const REPLAY_TENSION_HINT = 'On the original take, leave Prompt blank and start near 2:09. Trace the guide’s rise, dip, and second rise through 2:34.';
 export const REPLAY_TENSION_RANGE = { startTick: 123960, endTick: 147600 };
 export const REPLAY_TENSION_CURVE: readonly TensionPoint[] = [
@@ -19,12 +24,16 @@ export const REPLAY_TENSION_TOLERANCE = 2.5 * TICKS_PER_SECOND;
 
 export function snapReplayPaint(paint: Paint, revision: string, limit: number): Paint | undefined {
   const { v, a, t } = paint.target;
-  if (revision !== BASE_REVISION || paint.prompt?.trim() || paint.tensionCurve
-    || Math.abs(v - 0.55) > 0.10 || Math.abs(a - 0.35) > 0.10 || Math.abs(t - 0.20) > 0.05
-    || Math.abs(paint.startTick - REPLAY_RANGE.startTick) > 4 * TICKS_PER_SECOND
-    || Math.abs(paint.endTick - REPLAY_RANGE.endTick) > 4 * TICKS_PER_SECOND
-    || REPLAY_RANGE.endTick > limit * TICKS_PER_SECOND) return;
-  return { ...paint, ...REPLAY_RANGE };
+  const prompt = paint.prompt?.trim();
+  if (revision !== BASE_REVISION || paint.tensionCurve || (prompt && prompt !== REPLAY_ADDENDUM)) return;
+  const range = prompt ? REPLAY_ADDENDUM_RANGE : REPLAY_RANGE;
+  const target = prompt ? WICKED_GLEE_TARGET : { v: 0.55, a: 0.35, t: 0.20 };
+  const tolerance = (prompt ? 2.5 : 4) * TICKS_PER_SECOND;
+  if (Math.abs(v - target.v) > 0.10 || Math.abs(a - target.a) > 0.10 || Math.abs(t - target.t) > 0.05
+    || Math.abs(paint.startTick - range.startTick) > tolerance
+    || Math.abs(paint.endTick - range.endTick) > tolerance
+    || range.endTick > limit * TICKS_PER_SECOND) return;
+  return { ...paint, ...range };
 }
 
 export function snapReplayTension(paint: Paint, revision: string, limit: number): Paint | undefined {
