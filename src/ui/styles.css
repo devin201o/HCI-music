@@ -975,10 +975,19 @@ svg.lane .ghost text {
 @media (prefers-reduced-motion: reduce) { .ms-live-trail { display: none; } }
 .ms-axis {
   stroke: #232331;
-  stroke-opacity: 0.32;
-  stroke-width: 0.6;
-  stroke-dasharray: 2 2;
+  stroke-opacity: 0.6;
+  stroke-width: 1.4;
+  stroke-dasharray: 0.1 4;
+  stroke-linecap: round;
 }
+.ms-axis-label {
+  fill: #20202b;
+  stroke: rgb(255 255 255 / 75%);
+  stroke-width: 1.6px;
+  paint-order: stroke;
+  font-size: 12px;
+}
+.ms-axis-label.arousal { fill: var(--dim); stroke: none; }
 .ms-label {
   fill: #20202b;
   stroke: rgb(255 255 255 / 75%);
@@ -1260,6 +1269,7 @@ svg.lane .ghost text {
 .revise-palette-swatches button[aria-pressed='true'] { border-color: var(--ink); background: var(--panel-2); }
 .revise-mood .ms-note { font-size: 10px; }
 .revise-mood .ms-wheel { width: min(100%, 154px); margin: 11px auto; }
+.ms-wheel.with-axis-labels { margin-top: 24px; }
 .revise-mood .ms-label { font-size: 10px; }
 .revise-mood .ms-coordinate { font-size: 10px; }
 .revise-mood-finder { display: flex; gap: 4px; margin-top: 8px; }

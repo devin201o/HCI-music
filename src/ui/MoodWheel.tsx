@@ -32,7 +32,7 @@ export function MoodWheel({ point, preview, anchors = MOOD_NAMES, customs = [], 
   const wheel = (
       <svg
         viewBox="-100 -100 200 200"
-        className="ms-wheel"
+        className={onChange ? 'ms-wheel with-axis-labels' : 'ms-wheel'}
         style={{ background: wheelBackground }}
         role="img"
         aria-label={onChange ? 'Mood wheel: valence increases to the right, arousal increases upwards. Use the coordinate sliders below to adjust.' : 'Live mood wheel'}
@@ -44,7 +44,13 @@ export function MoodWheel({ point, preview, anchors = MOOD_NAMES, customs = [], 
         onPointerMove={onChange ? (e) => e.currentTarget.hasPointerCapture(e.pointerId) && place(e) : undefined}
       >
         {hintAsTooltip && <title>{HINT}</title>}
-        <path d="M-100 0H100 M0 -100V100" className="ms-axis" />
+        <g aria-hidden="true" pointerEvents="none">
+          <path d="M-100 0H100 M0 -100V100" className="ms-axis" />
+          {onChange && <>
+            <text x={94} y={-7} textAnchor="end" className="ms-axis-label">Valence →</text>
+            <text x={0} y={-107} textAnchor="middle" className="ms-axis-label arousal">↑ Arousal</text>
+          </>}
+        </g>
         {trail && <g className="ms-live-trail" aria-hidden="true" pointerEvents="none">
           {trail.map(({ id, from, to }) => {
             const start = toWheel(from.v, from.a), end = toWheel(to.v, to.a);
