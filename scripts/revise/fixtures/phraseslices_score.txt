@@ -1,0 +1,1464 @@
+@tempo 120
+@time 4/4
+@ppq 480
+
+;# @trajectory {"duration_seconds":407,"summary":"A classic orchestral cartoon film score framed by an exuberant, high-energy opening and closing theme, cycling rapidly through slapstick chase sequences, ominous low-brass villainy, stealthy pizzicato suspense, chaotic crashes, whimsical interludes, and brief triumphant brass fanfares. Emotional trajectories shift abruptly in sync with comedic action and prominent sound effects rather than unfolding through long symphonic arcs.","limitations":["External duration calibration and local timestamp variance: this trajectory is calibrated to the externally verified 407-second (6:47) audio duration. Because raw audio analysis does not expose sample-accurate wall-clock timecodes at internal cue boundaries, individual mid-track transitions may still carry approximately 2-4 seconds of local timing variance relative to exact waveform edits.","Major audio-to-MIDI timing and alignment discrepancy: in the provided Text-to-MIDI file, extended silences appear truncated to single whole-note rests (r w), causing sparse tracks (such as string_ensemble, orchestral_harp, and flutes) to span far fewer cumulative beats than denser tracks and preventing reliable beat-to-second alignment against the 407-second recording.","Lack of expressive performance metadata in the symbolic input: every note event in the Text-to-MIDI file carries a uniform velocity of v100 and a single global tempo (@tempo 143.345), omitting the pronounced dynamic contrasts, rubato, fermatas, and tempo shifts heard in the recording.","Sound effects and transcription artifacts: the audio recording is a full cartoon soundtrack containing frequent, loud diegetic sound effects ('Meep Meep' calls, jet zooms, explosions, rockslides, falling whistles, panting, and crashes) that heavily influence perceived arousal and tension. These non-musical elements are either absent from the symbolic representation or approximated as noisy MIDI clusters, dense timpani/drum 32nd-note rolls, and non-orchestral General MIDI program assignments (such as Church Organ and Electric Guitar).","Comedic-dramatic valence ambiguity: in slapstick cartoon scoring, musical cues signaling peril, chaos, or crashes (dissonant brass, sirens, explosions) are conventionally framed humorously, creating inherent ambiguity on the valence axis during chase and disaster sequences.","Analytical estimates: all valence, arousal, and tension trajectories are model-based analytical estimates of perceived musical expression, not empirically validated human listener ratings."]}
+
+[Clarinet]
+@channel 0
+@program 71
+@volume 102
+@pan 54
+
+[Brass]
+@channel 1
+@program 61
+@volume 100
+@pan 74
+
+[Pizzicato]
+@channel 2
+@program 45
+@volume 98
+@pan 44
+
+[Glockenspiel]
+@channel 3
+@program 9
+@volume 94
+@pan 86
+
+[Drums]
+@channel 9
+@program 0
+@volume 96
+@pan 64
+
+phrase opening-fanfare length=w w h
+  slice 0s..3s
+    ;# @frame {"time_seconds":0,"valence":0.6,"arousal":0.65,"tension":0.35,"description":"Bright, theatrical opening anticipation.","musical_evidence":"Full-orchestra brass slide and upward swell into an accented opening hit, establishing a bright major-mode cartoon fanfare."}
+    Clarinet: r h E4 e F#4 e G#4 e A4 e B4 q C#5 q
+    Brass: (E3 G#3 B3) h v72 (F#3 A#3 C#4) h v84 (G#3 B3 D4 E4) h v96
+    Pizzicato: r w r h
+    Glockenspiel: r w r h
+    Drums: D2 e v65 D2 e v70 D2 e v75 D2 e v80 (C2 C#3) q v104 r q D2 e v85 D2 e v90 D2 e v95 D2 e v100
+
+  slice 3s..5s
+    ;# @frame {"time_seconds":3,"valence":0.65,"arousal":0.75,"tension":0.4,"description":"Energetic fanfare peak leading into the main theme.","musical_evidence":"Swirling high woodwinds and punchy brass chords drive upward toward the opening theme entrance."}
+    Clarinet: D5 s E5 s F#5 s G#5 s A5 s B5 s C#6 s D6 s E6 q r q
+    Brass: (E3 G#3 B3 D4) q v102 r q (E3 G#3 B3 D4) e v105 r e (E3 G#3 B3 D4) q v108
+    Pizzicato: E2 q v90 G#2 q B2 q E3 q
+    Glockenspiel: E6 q v86 G#6 q B6 q E7 q
+    Drums: D2 q v96 D2 q v100 D2 q v104 (C2 C#3) q v110
+
+phrase main-theme length=w w w w
+  slice 5s..6s
+    ;# @frame {"time_seconds":5,"valence":0.8,"arousal":0.85,"tension":0.15,"description":"Jubilant, zany, upbeat main theme.","musical_evidence":"Fast, bouncy melody (E-A-G#-F#-E-C# motif in sax, clarinet, horn, and piano) with sparkling glockenspiel accents and driving bass."}
+    Clarinet: E5 e A5 e G#5 e F#5 e
+    Brass: r q (A3 C#4 E4) e v95 r e
+    Pizzicato: A2 q v96 E3 q
+    Glockenspiel: E6 e v94 A6 e r q
+    Drums: C2 q v92 (D2 F#2) q v88
+
+  slice 6s..9s
+    ;# @frame {"time_seconds":6,"valence":0.8,"arousal":0.85,"tension":0.15,"description":"Sustained exuberant cartoon energy.","musical_evidence":"Bright, syncopated brass and woodwind interplay over brisk rhythmic accompaniment and crisp percussion."}
+    Clarinet: E5 e C#5 e A4 q B4 e C#5 e D5 e E5 e F#5 e G#5 e A5 q
+    Brass: r q (A3 C#4 E4) e v95 r q. (D4 F#4 A4) e v96 r q. (E3 G#3 B3 D4) e v98 r e
+    Pizzicato: A2 q E3 q D3 q v96 A2 q E3 q B2 q
+    Glockenspiel: E6 e C#6 e A5 q r h F#6 e v94 G#6 e A6 q
+    Drums: C2 q v92 (D2 F#2) q v88 C2 q v92 (D2 F#2) q v88 C2 q v94 (D2 C#3) q v98
+
+  slice 9s..12s
+    ;# @frame {"time_seconds":9,"valence":0.8,"arousal":0.85,"tension":0.15,"description":"Carefree, racing main-theme continuation.","musical_evidence":"Full-ensemble major harmonies and brisk melodic flourishes maintain peak joyful momentum."}
+    Clarinet: E5 e A5 e G#5 e F#5 e E5 e C#5 e A4 e B4 e C#5 e D5 e E5 e F#5 e
+    Brass: r q (A3 C#4 E4) e v96 r q. (F#3 A3 C#4) e v96 r e (D3 F#3 A3) q v98 (E3 G#3 B3) q v100
+    Pizzicato: A2 q v96 E3 q F#2 q C#3 q D3 q v96 E3 q
+    Glockenspiel: E6 e v96 A6 e r q E6 e C#6 e A5 q r h
+    Drums: C2 q v94 (D2 F#2) q v90 C2 q v94 (D2 F#2) q v90 C2 q v96 D2 q v96
+
+  slice 12s..13s
+    ;# @frame {"time_seconds":12,"valence":0.75,"arousal":0.85,"tension":0.25,"description":"Playful, cascading melodic flourish.","musical_evidence":"Rapid high glockenspiel and flute runs accelerate toward a sudden transitional drop."}
+    Clarinet: G#5 s A5 s B5 s C#6 s B5 s A5 s G#5 s F#5 s
+    Brass: (E3 G#3 B3 D4) h v104
+    Pizzicato: E2 h v100
+    Glockenspiel: G#6 s v98 A6 s B6 s C#7 s B6 s A6 s G#6 s F#6 s
+    Drums: D2 e v96 D2 e v98 D2 e v100 D2 e v102
+
+phrase slapstick-crash length=w h
+  slice 13s..15s
+    ;# @frame {"time_seconds":13,"valence":0.3,"arousal":0.7,"tension":0.5,"description":"Sudden slapstick interruption.","musical_evidence":"Fast descending chromatic run and slide-whistle drop into a comical crash sound effect."}
+    Clarinet: F5 s E5 s Eb5 s D5 s Db5 s C5 s B4 s Bb4 s A4 e r q.
+    Brass: r h (C3 Db3 F#3 G3) q v108 r q
+    Pizzicato: r h C2 q v104 r q
+    Glockenspiel: r w
+    Drums: r h (C2 F2 C#3) q v118 r q
+
+  slice 15s..16s
+    ;# @frame {"time_seconds":15,"valence":0.25,"arousal":0.4,"tension":0.35,"description":"Brief comedic reset after the crash.","musical_evidence":"Impact resonance fades quickly into a short rhythmic pause before the next cue."}
+    Clarinet: r h
+    Brass: r h
+    Pizzicato: r h
+    Glockenspiel: r h
+    Drums: r h
+
+phrase jaunty-comic-strut length=w w w w w w w h
+  slice 16s..18s
+    ;# @frame {"time_seconds":16,"valence":0.65,"arousal":0.45,"tension":0.15,"description":"Jaunty, light-hearted comic strut.","musical_evidence":"Crisp staccato G-major melody in woodwinds, clean guitar/pizzicato strings, and bouncy off-beat accompaniment."}
+    Clarinet: G4 e r e B4 e r e D5 e E5 e D5 e r e
+    Brass: r w
+    Pizzicato: G2 q v86 D3 q B2 q D3 q
+    Glockenspiel: r w
+    Drums: C2 q v74 F#2 q v68 D2 q v76 F#2 q v68
+
+  slice 18s..21s
+    ;# @frame {"time_seconds":18,"valence":0.65,"arousal":0.45,"tension":0.15,"description":"Cheerful, steady playful promenade.","musical_evidence":"Repetitive, buoyant eighth-note rhythmic bounce in strings and bass supporting a light, tuneful lead."}
+    Clarinet: C5 e r e A4 e r e B4 e G4 e D4 e r e G4 e A4 e B4 e D5 e
+    Brass: r w r h
+    Pizzicato: A2 q v86 D3 q G2 q D3 q G2 q v88 D3 q
+    Glockenspiel: r w r h
+    Drums: C2 q v74 F#2 q v68 D2 q v76 F#2 q v68 C2 q v76 F#2 q v70
+
+  slice 21s..24s
+    ;# @frame {"time_seconds":21,"valence":0.65,"arousal":0.5,"tension":0.15,"description":"Upbeat, carefree comedic momentum.","musical_evidence":"Bright brass punctuations answer the jaunty woodwind and string phrasing in clean diatonic harmony."}
+    Clarinet: E5 e r e G5 e r e F#5 e r e D5 e r e G5 e r q.
+    Brass: (G3 B3 D4) e v86 r e (D3 F#3 A3 C4) e v86 r h r e (G3 B3 D4) e v88 r q.
+    Pizzicato: C3 q E3 q D3 q v88 A2 q G2 q D3 q
+    Glockenspiel: r w r h
+    Drums: D2 q v78 F#2 q v70 C2 q v76 F#2 q v70 D2 q v78 F#2 q v70
+
+  slice 24s..27s
+    ;# @frame {"time_seconds":24,"valence":0.65,"arousal":0.5,"tension":0.15,"description":"Breezy, whistling comic bounce.","musical_evidence":"Staccato accompaniment and crisp woodwind phrases carry the sunny motif through its second half."}
+    Clarinet: B4 e r e D5 e r e E5 e D5 e B4 e A4 e G4 e r e D5 e r e
+    Brass: r w r h
+    Pizzicato: G2 q v88 B2 q C3 q D3 q G2 q D3 q
+    Glockenspiel: r w r h
+    Drums: C2 q v76 F#2 q v70 D2 q v78 F#2 q v70 C2 q v76 D2 q v78
+
+  slice 27s..30s
+    ;# @frame {"time_seconds":27,"valence":0.7,"arousal":0.55,"tension":0.2,"description":"Playful phrase building toward a neat cadence.","musical_evidence":"Rising melodic contour with added glockenspiel and brass hits driving toward a crisp cadential resolution."}
+    Clarinet: E5 e F#5 e G5 e A5 e B5 e A5 e G5 e F#5 e G5 e A5 e B5 q
+    Brass: r e (C4 E4 G4) q v88 (D4 F#4 A4) q v92 (G3 B3 D4) q v94 (A3 C4 E4) q v96 (D3 F#3 A3 C4) q.~ v100
+    Pizzicato: C3 q v92 D3 q B2 q E3 q A2 q D3 q
+    Glockenspiel: E6 q v86 F#6 q G6 q A6 q B6 h v92
+    Drums: C2 q v80 D2 q v82 C2 q v82 D2 q v84 D2 e v84 D2 e v86 D2 e v88 D2 e v90
+
+  slice 30s..31s
+    ;# @frame {"time_seconds":30,"valence":0.65,"arousal":0.5,"tension":0.15,"description":"Clean comedic punctuation.","musical_evidence":"Jaunty G-major section resolves sharply right before the tonal shift."}
+    Clarinet: G5 e r e B5 e r e
+    Brass: (D3 F#3 A3 C4) e (G3 B3 D4) e v102 r e (G4 B4 D5) e v104
+    Pizzicato: G2 e v96 r e G3 e v98 r e
+    Glockenspiel: G6 e v94 r e B6 e v96 r e
+    Drums: (C2 C#3) e v98 r e (C2 D2) e v96 r e
+
+phrase ominous-swell length=w w
+  slice 31s..33s
+    ;# @frame {"time_seconds":31,"valence":-0.25,"arousal":0.35,"tension":0.65,"description":"Abrupt shift to ominous anticipation.","musical_evidence":"Dark, sustained low brass chords enter alongside a rising wind/engine roar."}
+    Clarinet: r w
+    Brass: r e (C2 Gb2 Bb2 Eb3) h.~ v78 (C2 Gb2 Bb2 Eb3) e~
+    Pizzicato: C2 h v74 r h
+    Glockenspiel: r w
+    Drums: F2 q v72 r h.
+
+  slice 33s..35s
+    ;# @frame {"time_seconds":33,"valence":-0.3,"arousal":0.55,"tension":0.75,"description":"Rising suspense and imminent action.","musical_evidence":"Swelling dissonant brass harmony paired with accelerating roaring SFX and sharp high woodwind cues."}
+    Clarinet: Eb5 e r e F#5 e r e G5 q A5 q
+    Brass: (C2 Gb2 Bb2 Eb3) e (Db2 G2 B2 E3) h v90 (D2 Ab2 C3 F3) q.~ v102
+    Pizzicato: Db2 h v82 D2 h v90
+    Glockenspiel: r w
+    Drums: F2 q v80 r q F2 q v88 F2 q v96
+
+phrase frantic-chase length=w w w w w w w w w w h
+  slice 35s..36s
+    ;# @frame {"time_seconds":35,"valence":0.15,"arousal":0.85,"tension":0.65,"description":"Eruption into frantic slapstick chase.","musical_evidence":"Sharp horn-like 'Meep Meep' call and zooming whoosh launch a high-tempo brass and percussion pursuit motif."}
+    Clarinet: Bb5 s r s Bb5 e r q
+    Brass: (D2 Ab2 C3 F3) e r q.
+    Pizzicato: C3 e v96 G2 e C3 e G2 e
+    Glockenspiel: r h
+    Drums: C2 e v94 F#2 e D2 e F#2 e
+
+  slice 36s..39s
+    ;# @frame {"time_seconds":36,"valence":0.15,"arousal":0.85,"tension":0.65,"description":"High-speed comedic pursuit.","musical_evidence":"Dense rhythmic brass bursts, rapid woodwind motion, and recurring zooming sound effects."}
+    Clarinet: C5 s Db5 s D5 s Eb5 s E5 s F5 s F#5 s G5 s G#5 e A5 e r q Bb5 s r s Bb5 e r q
+    Brass: r e (C4 E4 G4 Bb4) e v102 r e (C4 E4 G4 Bb4) e v102 r e (Db4 F4 Ab4 B4) q v104 r h r e
+    Pizzicato: Db3 e Ab2 e Db3 e Ab2 e D3 e v96 A2 e D3 e A2 e Eb3 e Bb2 e Eb3 e Bb2 e
+    Glockenspiel: r w r h
+    Drums: C2 e v94 F#2 e D2 e F#2 e C2 e v96 F#2 e D2 e F#2 e C2 e v96 F#2 e D2 e F#2 e
+
+  slice 39s..42s
+    ;# @frame {"time_seconds":39,"valence":0.15,"arousal":0.9,"tension":0.7,"description":"Chaotic, breathless chase momentum.","musical_evidence":"Repeated 'Meep Meep' calls layered over roaring pass-bys and frantic, dissonant orchestral accents."}
+    Clarinet: F5 e Eb5 e D5 e Db5 e C5 e B4 e Bb4 e A4 e Ab4 e G4 e r q
+    Brass: r e (Db4 F4 Ab4 B4) e v104 r e (Db4 F4 Ab4 B4) e v104 r e (D4 F#4 A4 C5) q v106 r q (D4 F#4 A4 C5) e v106 r q
+    Pizzicato: E3 e v98 B2 e E3 e B2 e F3 e C3 e F3 e C3 e F#3 e v100 C#3 e F#3 e C#3 e
+    Glockenspiel: r w r h
+    Drums: C2 e v96 F#2 e D2 e F#2 e C2 e v96 F#2 e D2 e F#2 e C2 e v98 F#2 e D2 e F#2 e
+
+  slice 42s..45s
+    ;# @frame {"time_seconds":42,"valence":0.1,"arousal":0.9,"tension":0.7,"description":"Sustained manic pursuit intensity.","musical_evidence":"Loud wind-rush SFX, rapid percussion, and sharp brass stabs keep activation near peak."}
+    Clarinet: G5 e Gb5 e F5 e E5 e Eb5 e D5 e Db5 e C5 e B4 s C5 s Db5 s D5 s Eb5 s E5 s F5 s F#5 s
+    Brass: r e (Eb4 G4 Bb4 Db5) e v108 r q. (E4 G#4 B4 D5) h v108 r q.
+    Pizzicato: G3 e D3 e G3 e D3 e Ab3 e v102 Eb3 e A3 e E3 e Bb3 e F3 e B3 e v102 F#3 e
+    Glockenspiel: r w r h
+    Drums: C2 e v98 F#2 e D2 e F#2 e (C2 C#3) q v104 D2 e v96 D2 e v96 C2 e v98 F#2 e D2 e F#2 e
+
+  slice 45s..48s
+    ;# @frame {"time_seconds":45,"valence":0.1,"arousal":0.9,"tension":0.7,"description":"Relentless slapstick speed.","musical_evidence":"Further 'Meep Meep' bursts and roaring zooms maintain frantic rhythmic density."}
+    Clarinet: G5 e r q. Bb5 s r s Bb5 e r q A5 e G#5 e G5 e F#5 e
+    Brass: r e (E4 G#4 B4 D5) e v108 r e (E4 G#4 B4 D5) e v108 r e (F4 A4 C5 Eb5) q v110 r q (F4 A4 C5 Eb5) q v110 r e
+    Pizzicato: C4 q v98 r w r q
+    Glockenspiel: r w r h
+    Drums: C2 e v98 F#2 e D2 e F#2 e C2 e v100 D2 e C2 e D2 e C2 e v100 F#2 e D2 e F#2 e
+
+  slice 48s..51s
+    ;# @frame {"time_seconds":48,"valence":0.1,"arousal":0.85,"tension":0.7,"description":"Tightening, dizzying pursuit.","musical_evidence":"Screeching pass-by sound effects weave through sharp woodwind and brass gestures."}
+    Clarinet: F5 e E5 e Eb5 e D5 e Db5 e C5 e r q D5 s Eb5 s E5 s F5 s F#5 s G5 s G#5 s A5 s
+    Brass: r e (Gb4 Bb4 Db5 E5) q v112 r q (G4 B4 D5 F5) h v114 r q.
+    Pizzicato: r w r q C3 q v46
+    Glockenspiel: r w r h
+    Drums: C2 e v100 F#2 e D2 e F#2 e C2 e v102 D2 e C2 e D2 e C2 e v102 D2 e (D2 C#3) q v106
+
+  slice 51s..54s
+    ;# @frame {"time_seconds":51,"valence":0.05,"arousal":0.85,"tension":0.75,"description":"Heated chase nearing exhaustion.","musical_evidence":"Strained high woodwinds and insistent percussion push forward through rushing SFX."}
+    Clarinet: Bb5 e B5 e C6 e Db6 e D6 e r e C6 e r e Bb5 s r s Bb5 e r q
+    Brass: r e (F#3 C4 F4) q v112 (E3 Bb3 Eb4) q v100 r h. r e
+    Pizzicato: r w r h
+    Glockenspiel: r w r h
+    Drums: D2 s v96 D2 s D2 s D2 s D2 s D2 s D2 s D2 s C2 e v104 D2 e C2 e D2 e C2 e v106 D2 e (D2 C#3) q v108
+
+  slice 54s..56s
+    ;# @frame {"time_seconds":54,"valence":0.0,"arousal":0.75,"tension":0.65,"description":"Final frantic burst before abrupt halt.","musical_evidence":"Last 'Meep Meep' call and roaring skid rapidly drop out of the orchestral texture."}
+    Clarinet: Ab5 s G5 s Gb5 s F5 s E5 s Eb5 s D5 s Db5 s r h
+    Brass: r w
+    Pizzicato: r q C3 q v46 r h
+    Glockenspiel: r w
+    Drums: C2 e v104 D2 e (C2 C#3) q v110 r h
+
+phrase dazed-trills length=w w w w h
+  slice 56s..57s
+    ;# @frame {"time_seconds":56,"valence":-0.25,"arousal":-0.2,"tension":0.35,"description":"Sudden deflation and exhausted panting.","musical_evidence":"Orchestra cuts out completely, leaving heavy, ragged breathing sound effects."}
+    Clarinet: r h
+    Brass: r h
+    Pizzicato: r q D3 e v88 A2 e
+    Glockenspiel: r h
+    Drums: r h
+
+  slice 57s..60s
+    ;# @frame {"time_seconds":57,"valence":-0.25,"arousal":-0.25,"tension":0.35,"description":"Continued weary recovery.","musical_evidence":"Unaccompanied panting SFX slowing slightly before the next musical entrance."}
+    Clarinet: r w F#5 e v48 G5 e v46 F#5 e v48 G5 e v46
+    Brass: r w r h
+    Pizzicato: D3 e A2 e Eb3 e Bb2 e E3 e v90 B2 e F3 e C3 e F#3 e C#3 e G3 e v94 D3 e
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 60s..63s
+    ;# @frame {"time_seconds":60,"valence":-0.2,"arousal":-0.3,"tension":0.55,"description":"Dazed, eerie, wavering suspension.","musical_evidence":"High, trembling solo woodwind vibrato/trill over minimal sparse accompaniment creates unsettled stillness."}
+    Clarinet: F#5 e v50 G5 e v48 F#5 q v45 r h G5 e v48 Ab5 e v46 G5 e v48 Ab5 e v46
+    Brass: r w r h
+    Pizzicato: Ab3 e Eb3 e A3 e E3 e Bb3 q v98 B3 q C4 q Db4 q
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 63s..65s
+    ;# @frame {"time_seconds":63,"valence":-0.2,"arousal":-0.25,"tension":0.6,"description":"Unsettled, hovering musical haze.","musical_evidence":"Sustained fluttering woodwind trills with chromatic inflections hover without tonal resolution."}
+    Clarinet: G5 e v52 Ab5 e v48 G5 h v44 r q
+    Brass: r w
+    Pizzicato: D4 h v100 C2 q v72 r q
+    Glockenspiel: r w
+    Drums: r w
+
+phrase skittish-scamper length=w w w w w w h
+  slice 65s..66s
+    Clarinet: D4 s Eb4 s E4 s F4 s F#4 s G4 s G#4 s A4 s
+    Brass: r q. (G3 B3 D4) e v90
+    Pizzicato: r h
+    Glockenspiel: r h
+    Drums: r h
+
+  slice 66s..69s
+    ;# @frame {"time_seconds":66,"valence":0.1,"arousal":0.65,"tension":0.65,"description":"Sudden skittish, darting agitation.","musical_evidence":"Abrupt rapid chromatic woodwind runs (oboe and clarinet sixteenth-note climbs) and comical squeaks."}
+    Clarinet: C6 s v95 r e. Bb5 s v92 r e. G4 s Ab4 s A4 s Bb4 s B4 s C5 s Db5 s D5 s Eb5 e r e E5 e r e
+    Brass: r q. (Ab3 C4 Eb4) e v92 r h r e (A3 C#4 E4) q v96 r e
+    Pizzicato: r h Db2 q v74 r h.
+    Glockenspiel: r w r h
+    Drums: E5 e v82 F5 e E5 e F5 e E5 e F5 e E5 e F5 e E5 q v84 F5 q
+
+  slice 69s..72s
+    ;# @frame {"time_seconds":69,"valence":0.15,"arousal":0.75,"tension":0.65,"description":"Frantic, scurrying comedic flurry.","musical_evidence":"Busy staccato woodwinds, darting sax figures, and quick rhythmic bursts convey restless haste."}
+    Clarinet: F5 e Gb5 e G5 e r e Ab5 e A5 e Bb5 e r e B5 s C6 s Db6 s D6 s Eb6 s E6 s F6 s F#6 s
+    Brass: r e (Bb3 D4 F4) q v100 r q (B3 D#4 F#4) h v104 (C3 Gb3 Bb3) q.~ v92
+    Pizzicato: r h C2 q v76 r h.
+    Glockenspiel: r w r h
+    Drums: E5 e v86 F5 e D2 e v84 E5 e F5 e D2 e E5 e F5 e D2 q v88 r q
+
+  slice 72s..75s
+    ;# @frame {"time_seconds":72,"valence":0.1,"arousal":0.85,"tension":0.75,"description":"Accelerating, frantic scampering.","musical_evidence":"Rapid mechanical/pattering running sounds paired with rising high-register woodwind and brass gestures."}
+    Clarinet: G6 e r e F#6 e F6 e E6 e Eb6 e D6 e Db6 e C6 e B5 e Bb5 e A5 e
+    Brass: (C3 Gb3 Bb3) e (Db3 G3 B3) h v102 (D3 Ab3 C4) h v110 (C2 Gb2 C3) q.~ v72
+    Pizzicato: r h D2 q v78 r h.
+    Glockenspiel: r w r h
+    Drums: D2 s v84 D2 s D2 s D2 s E5 e v90 F5 e D2 s v88 D2 s D2 s D2 s E5 e v92 F5 e D2 e v94 D2 e D2 e D2 e
+
+  slice 75s..78s
+    ;# @frame {"time_seconds":75,"valence":-0.15,"arousal":0.8,"tension":0.8,"description":"Turbulent buildup into heavy drama.","musical_evidence":"Rushing whirring SFX and swelling dissonant brass chords darken the texture markedly."}
+    Clarinet: Ab5 e G5 e Gb5 e F5 e E5 q Eb5 q r h
+    Brass: (C2 Gb2 C3) h~ (C2 Gb2 C3) e (C2 Gb2 C3) h v70 (Db2 G2 Db3) q.~ v76
+    Pizzicato: r h Eb2 q v80 r h.
+    Glockenspiel: r w r h
+    Drums: F2 q v94 F2 q v98 F2 q v102 F2 q v106 (C2 F2) h v110
+
+phrase brooding-menace length=w w w w w w w w w w
+  slice 78s..81s
+    ;# @frame {"time_seconds":78,"valence":-0.5,"arousal":0.25,"tension":0.75,"description":"Dark, heavy, brooding menace.","musical_evidence":"Slow, weighty low brass and bassoon chords move deliberately in minor/chromatic harmony."}
+    Clarinet: r w r h
+    Brass: (Db2 G2 Db3) h~ (Db2 G2 Db3) e (Db2 G2 Db3) h v74 (C2 Gb2 B2) q.~ v80
+    Pizzicato: r h E2 q v82 r h.
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 81s..84s
+    ;# @frame {"time_seconds":81,"valence":-0.55,"arousal":0.3,"tension":0.8,"description":"Ominous, methodical plotting.","musical_evidence":"Sustained dark brass clusters punctuated by rhythmic hammering and knocking sound effects."}
+    Clarinet: r w r h
+    Brass: (C2 Gb2 B2) h~ (C2 Gb2 B2) e (C2 Gb2 B2) h v78 (D2 Ab2 C3) q.~ v82
+    Pizzicato: r h C2 q v78 r h.
+    Glockenspiel: r w r h
+    Drums: E5 q v82 r q E5 q v84 r q E5 q v82 r q
+
+  slice 84s..87s
+    ;# @frame {"time_seconds":84,"valence":-0.55,"arousal":0.35,"tension":0.8,"description":"Persistent, foreboding industrial tension.","musical_evidence":"Repeated sharp percussive strikes over heavy, dissonant low-register trombone and tuba harmonies."}
+    Clarinet: r w E3 h v58
+    Brass: (D2 Ab2 C3) h~ (D2 Ab2 C3) e (D2 Ab2 C3) h v80 (Eb2 A2 Db3 F3) q.~ v86
+    Pizzicato: r h B1 q v64 r h.
+    Glockenspiel: r w r h
+    Drums: E5 q v86 r q C#2 q v86 r q E5 q v86 r q
+
+  slice 87s..90s
+    ;# @frame {"time_seconds":87,"valence":-0.55,"arousal":0.4,"tension":0.8,"description":"Steady, grim mechanical persistence.","musical_evidence":"Continued hammering SFX against slow-moving, dark chromatic brass voicings."}
+    Clarinet: F3 q v60 r h. F#3 h v62
+    Brass: (Eb2 A2 Db3 F3) h~ (Eb2 A2 Db3 F3) e (Eb2 A2 Db3 F3) h v84 (E2 Bb2 D3 Gb3) q.~ v90
+    Pizzicato: r h C2 q v108 r h.
+    Glockenspiel: r w r h
+    Drums: E5 q v88 r q C#2 q v88 r q E5 q v88 r q
+
+  slice 90s..93s
+    ;# @frame {"time_seconds":90,"valence":-0.55,"arousal":0.45,"tension":0.85,"description":"Intensifying dark suspense.","musical_evidence":"Brass voicing thickens and climbs subtly in register while percussive strikes build urgency."}
+    Clarinet: G3 q v65 r h. Ab3 h v64
+    Brass: (E2 Bb2 D3 Gb3) h~ (E2 Bb2 D3 Gb3) e (E2 Bb2 D3 Gb3) h v88 (C2 F#2 B2 F3) q.~ v84
+    Pizzicato: r h C2 q v74 r h.
+    Glockenspiel: r w r h
+    Drums: E5 q v92 r q C#2 q v92 r q E5 q v94 C#2 q v94
+
+  slice 93s..96s
+    ;# @frame {"time_seconds":93,"valence":-0.6,"arousal":0.4,"tension":0.85,"description":"Heavy, looming dread.","musical_evidence":"Broad, dissonant low brass chords hold with harsh timbral edge and unresolved chromaticism."}
+    Clarinet: G3 q v62 F#3 h. v58 r h
+    Brass: (C2 F#2 B2 F3) h~ (C2 F#2 B2 F3) e (C2 F#2 B2 F3) h v80 (B1 F2 Bb2 E3) q.~ v68
+    Pizzicato: r h Db2 q v84 r q D2 q v88 r q
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 96s..98s
+    ;# @frame {"time_seconds":96,"valence":-0.6,"arousal":0.3,"tension":0.85,"description":"Thick, ominous harmonic stasis.","musical_evidence":"Long, closely spaced dissonant brass and low woodwind chords sustain stark unease."}
+    Clarinet: r w
+    Brass: (B1 F2 Bb2 E3) h~ (B1 F2 Bb2 E3) e (B1 F2 Bb2 E3) q.~ v64
+    Pizzicato: Eb2 q v92 r q E2 q v94 r q
+    Glockenspiel: r w
+    Drums: r w
+
+phrase peril-jolt length=w w w
+  slice 98s..99s
+    Clarinet: r h
+    Brass: (B1 F2 Bb2 E3) e (C3 Db3 F#3 G3 C4) q v116 r e
+    Pizzicato: F2 q v96 r q
+    Glockenspiel: r h
+    Drums: r h
+
+  slice 99s..102s
+    ;# @frame {"time_seconds":99,"valence":-0.6,"arousal":0.25,"tension":0.85,"description":"Eerie, tense calm before shock.","musical_evidence":"Low unresolved harmonies hang heavily right before the sudden commotion."}
+    Clarinet: r w D6 e v110 C#6 e v108 C6 e v95 r e
+    Brass: r e (B2 C3 F3 Gb3) h v94 r h (C2 F#2 B2) q.~ v76
+    Pizzicato: Gb2 q v98 r q G2 q v100 r q Ab2 q v102 r q
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 102s..104s
+    ;# @frame {"time_seconds":102,"valence":-0.6,"arousal":0.65,"tension":0.9,"description":"Startling jolt of cartoon peril.","musical_evidence":"Sudden sharp yelp and crash interrupt the sustained dark brass bed."}
+    Clarinet: r w
+    Brass: (C2 F#2 B2) h~ (C2 F#2 B2) e (C2 F#2 B2) q.~ v72
+    Pizzicato: A2 q v104 r q Bb2 q v106 r q
+    Glockenspiel: r w
+    Drums: (C2 F2 C#3) q v120 r h.
+
+phrase escalating-crisis length=w w w w w w h
+  slice 104s..105s
+    Clarinet: r h
+    Brass: (C2 F#2 B2) e (Db2 G2 C3 F#3) q.~ v88
+    Pizzicato: B2 q v108 r q
+    Glockenspiel: r h
+    Drums: r h
+
+  slice 105s..108s
+    ;# @frame {"time_seconds":105,"valence":-0.55,"arousal":0.35,"tension":0.8,"description":"Unsettled, groaning aftermath.","musical_evidence":"Creaking, rattling metallic SFX layered over dark, unresolved low brass sustains."}
+    Clarinet: r w F5 e v90 Gb5 e G5 e Ab5 e
+    Brass: (Db2 G2 C3 F#3) e (D2 Ab2 Db3 G3) h v96 (Eb2 A2 D3 Ab3) h v104 (E2 Bb2 Eb3 A3) q.~ v106
+    Pizzicato: C3 h v110 C2 e v104 Gb2 e C2 e Gb2 e B1 e F2 e B1 e F2 e
+    Glockenspiel: r w r h
+    Drums: C#2 e v68 r q. C#2 e v70 r h. r e
+
+  slice 108s..111s
+    ;# @frame {"time_seconds":108,"valence":-0.6,"arousal":0.6,"tension":0.85,"description":"Escalating crisis and alarming dissonance.","musical_evidence":"Blaring brass swells, piercing slide/screech SFX, and dense chromatic orchestral clusters."}
+    Clarinet: A5 q v96 Bb5 h v100 B5 s C6 s Db6 s D6 s Eb6 s E6 s F6 s F#6 s G6 q~ v106
+    Brass: (E2 Bb2 Eb3 A3) e (F2 B2 E3 Bb3) h v110 (Gb2 C3 F3 B3) h v114 (G2 Db3 Gb3 C4) q.~ v115
+    Pizzicato: Bb1 e E2 e Bb1 e E2 e A1 q v94 r q Ab1 q v84 r q
+    Glockenspiel: r w r h
+    Drums: F2 q v84 F2 q v88 F2 q v92 F2 q v96 F2 q v100 F2 q v104
+
+  slice 111s..114s
+    ;# @frame {"time_seconds":111,"valence":-0.6,"arousal":0.75,"tension":0.9,"description":"Volatile, impending catastrophe.","musical_evidence":"Roaring mechanical/crumbling SFX and forceful brass crescendos drive rapidly toward impact."}
+    Clarinet: G6 q G#6 h v108 A6 q v112 Ab6 q G6 q
+    Brass: (G2 Db3 Gb3 C4) e (Ab2 D3 G3 Db4) h v118 (A2 Eb3 Ab3 D4) h v120 (Bb2 E3 A3 Eb4) q v122 r e
+    Pizzicato: r w r h
+    Glockenspiel: r w r h
+    Drums: F2 e v98 F2 e F2 e F2 e F2 e v102 F2 e F2 e F2 e F2 e v106 F2 e F2 e F2 e
+
+  slice 114s..117s
+    ;# @frame {"time_seconds":114,"valence":-0.65,"arousal":0.8,"tension":0.95,"description":"Brink of full collapse.","musical_evidence":"Harsh, loud dissonant brass swells tighten sharply as rumbling intensifies."}
+    Clarinet: Gb6 q F6 h v114 E6 e Eb6 e D6 e Db6 e C6 e B5 e
+    Brass: r e (B2 F3 Bb3 E4) q v122 r q (C3 Gb3 B3 F4) h v124 (C3 Gb3 B3) q.~ v116
+    Pizzicato: r w r h
+    Glockenspiel: r w r h
+    Drums: F2 e v108 A2 e F2 e A2 e F2 e v112 A2 e F2 e A2 e (C2 F2) q v116 (C2 F2) q v118
+
+phrase debris-collapse length=w w w w
+  slice 117s..120s
+    ;# @frame {"time_seconds":117,"valence":-0.65,"arousal":0.85,"tension":0.95,"description":"Peak destructive chaos.","musical_evidence":"Aggressive brass dissonances collide with roaring, shattering crash sound effects."}
+    Clarinet: Bb5 e A5 e Ab5 h v112 G5 s Gb5 s F5 s E5 s Eb5 s D5 s Db5 s C5 s B4 s Bb4 s A4 s Ab4 s
+    Brass: (C3 Gb3 B3) e (B2 F3 Bb3) h v112 (Bb2 E3 A3) h v108 (A2 Eb3 Ab3) q v100 r e
+    Pizzicato: C3 e v72 r e G2 e r e C3 e r e G2 e r e C3 e r e G2 e r e
+    Glockenspiel: r w r h
+    Drums: (C2 F2 C#3) q v122 D2 e v110 D2 e (C2 A2 C#3) q v122 D2 e v112 D2 e (C2 F2 C#3) h v124
+
+  slice 120s..123s
+    ;# @frame {"time_seconds":120,"valence":-0.6,"arousal":0.9,"tension":0.9,"description":"Overwhelming cascading debris.","musical_evidence":"Dense, thundering rockslide/avalanche sound effects dominate over low rumbling percussion."}
+    Clarinet: G4 s Gb4 s F4 s E4 s Eb4 h v98 D4 e Db4 e C4 e r q.
+    Brass: r e (Ab2 D3 G3) q v88 r w r e
+    Pizzicato: C3 e r e G2 e r e C3 e v74 r e G2 e r e C3 e r e G2 e r e
+    Glockenspiel: r w r h
+    Drums: F2 s v108 A2 s F2 s A2 s G2 s F2 s A2 s F2 s F2 s v110 A2 s F2 s A2 s G2 s F2 s A2 s F2 s (C2 F2 C#3) q v118 A2 q v110
+
+  slice 123s..125s
+    ;# @frame {"time_seconds":123,"valence":-0.55,"arousal":0.8,"tension":0.8,"description":"Clattering end of the collapse.","musical_evidence":"Heavy crashing impacts thin into scattered falling debris sounds."}
+    Clarinet: r w
+    Brass: r w
+    Pizzicato: C3 e r e G2 e r e C3 e v76 r e Gb2 e r e
+    Glockenspiel: r w
+    Drums: F2 e v100 A2 e G2 q v90 F2 q v80 r q
+
+phrase rubble-recovery length=w w w
+  slice 125s..126s
+    ;# @frame {"time_seconds":125,"valence":-0.35,"arousal":-0.3,"tension":0.3,"description":"Battered, dazed comedic recovery.","musical_evidence":"Orchestra falls silent; coughing, sputtering, and groaning vocal SFX convey bruised defeat."}
+    Clarinet: r h
+    Brass: r h
+    Pizzicato: C3 e r e Ab2 e r e
+    Glockenspiel: r h
+    Drums: r h
+
+  slice 126s..129s
+    ;# @frame {"time_seconds":126,"valence":-0.35,"arousal":-0.3,"tension":0.3,"description":"Weary sputtering in the rubble.","musical_evidence":"Continued unaccompanied vocal coughing and groaning sound effects."}
+    Clarinet: r w r h
+    Brass: r w r h
+    Pizzicato: C3 e r e Gb2 e r e C3 e v78 r e Ab2 e r e B2 e r e F2 e r e
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 129s..131s
+    ;# @frame {"time_seconds":129,"valence":-0.3,"arousal":-0.35,"tension":0.25,"description":"Subdued, comical groaning settling down.","musical_evidence":"Sparse vocal grunts and quiet pause with no active musical accompaniment."}
+    Clarinet: r w
+    Brass: r w
+    Pizzicato: Bb2 e r e E2 e r e A2 q v74 r q
+    Glockenspiel: r w
+    Drums: r w
+
+phrase clockwork-chimes length=w w w w w w w h
+  slice 131s..132s
+    ;# @frame {"time_seconds":131,"valence":0.35,"arousal":0.35,"tension":0.45,"description":"Whimsical, sparkling mechanical ticking.","musical_evidence":"Bright, rapid, repetitive high bell/glockenspiel and chime ostinato creates a playful yet anticipatory pulse."}
+    Clarinet: r h
+    Brass: r h
+    Pizzicato: Ab2 q v72 r q
+    Glockenspiel: C6 e v84 G5 e E6 e G5 e
+    Drums: r q A5 e v64 r e
+
+  slice 132s..135s
+    ;# @frame {"time_seconds":132,"valence":0.35,"arousal":0.4,"tension":0.45,"description":"Crisp, playful clockwork chime pattern.","musical_evidence":"Steady high metallic percussion and sparkling bell figures maintain light-hearted forward motion."}
+    Clarinet: r h. C5 e v68 r e E5 e r e G5 e r e
+    Brass: r w r h
+    Pizzicato: C2 q v92 Gb2 q C2 q Gb2 q Db2 q G2 q
+    Glockenspiel: D6 e G5 e B5 e G5 e C6 e v84 G5 e E6 e G5 e D6 e G5 e B5 e G5 e
+    Drums: r q E5 e v62 r q. A5 e v64 r q. E5 e v62 r e
+
+  slice 135s..138s
+    ;# @frame {"time_seconds":135,"valence":0.35,"arousal":0.4,"tension":0.5,"description":"Persistent, slightly heightened mechanical chime.","musical_evidence":"Unrelenting rhythmic bell/chime repetition builds subtle expectation despite its cheerful timbre."}
+    Clarinet: E5 e r w r q.
+    Brass: r w r h
+    Pizzicato: D2 q Ab2 q Eb2 q v96 A2 q E2 q Bb2 q
+    Glockenspiel: C6 e v86 G5 e E6 e G5 e D6 e G5 e B5 e G5 e C6 e v86 G5 e E6 e G5 e
+    Drums: r q A5 e v66 r q. E5 e v64 r q. A5 e v66 r e
+
+  slice 138s..141s
+    ;# @frame {"time_seconds":138,"valence":0.3,"arousal":0.45,"tension":0.55,"description":"Ticking anticipation building steadily.","musical_evidence":"Bright bell ostinato continues briskly with faint tonal instability hinting at an imminent turn."}
+    Clarinet: r h. Eb5 e v72 r e Gb5 e r e Ab5 e r e
+    Brass: r w r h
+    Pizzicato: F2 q B2 q Gb2 q v100 C3 q G2 q v104 r q
+    Glockenspiel: C6 e v88 Gb5 e Eb6 e Gb5 e D6 e Ab5 e B5 e Ab5 e C6 e v88 Gb5 e Eb6 e Gb5 e
+    Drums: r q A5 e v68 r q. E5 e v66 r q. A5 e v68 r e
+
+  slice 141s..144s
+    ;# @frame {"time_seconds":141,"valence":0.25,"arousal":0.45,"tension":0.55,"description":"Mechanical clockwork nearing a break.","musical_evidence":"High metallic chimes persist steadily with growing narrative expectancy."}
+    Clarinet: r w r h
+    Brass: r h r e (C2 F#2 B2) h v96 (Db2 G2 C3) q.~ v98
+    Pizzicato: Bb2 q v94 D3 q F3 q G3 q Bb2 q D3 q
+    Glockenspiel: C6 e v90 Ab5 e E6 e Ab5 e B5 e F5 e D6 e F5 e Bb5 e v90 E5 e Db6 e E5 e
+    Drums: r q A5 e v70 r q. E5 e v68 r q. A5 e v70 r e
+
+  slice 144s..146s
+    ;# @frame {"time_seconds":144,"valence":0.2,"arousal":0.5,"tension":0.6,"description":"Final chimes before dramatic interruption.","musical_evidence":"High bell ringing winds down right into a heavier brass entrance."}
+    Clarinet: r w
+    Brass: (Db2 G2 C3) e (C2 F#2 B2) h v100 (D2 Ab2 Db3) q.~ v102
+    Pizzicato: F3 q G3 q Eb2 q v94 G2 q
+    Glockenspiel: A5 q v84 E6 q Ab5 q v80 D6 q
+    Drums: r q E5 q v64 r h
+
+phrase mechanical-alarm length=w w w w h
+  slice 146s..147s
+    ;# @frame {"time_seconds":146,"valence":-0.35,"arousal":0.55,"tension":0.75,"description":"Heavy, abrupt dramatic tension.","musical_evidence":"Low dissonant brass chords enter forcefully accompanied by rapid mechanical clicking/clacking SFX."}
+    Clarinet: r h
+    Brass: (D2 Ab2 Db3) e (Eb2 A2 D3) q.~ v106
+    Pizzicato: Bb2 q C3 q
+    Glockenspiel: r h
+    Drums: C#2 e v84 E5 e C#2 e E5 e
+
+  slice 147s..150s
+    ;# @frame {"time_seconds":147,"valence":-0.35,"arousal":0.6,"tension":0.8,"description":"Mechanical tension tightening rapidly.","musical_evidence":"Clacking contraption sounds accelerate over brooding low-brass dissonances."}
+    Clarinet: r h. G4 e v85 Ab4 e A4 e Bb4 e B4 e C5 e
+    Brass: (Eb2 A2 D3) h~ (Eb2 A2 D3) e (E2 Bb2 Eb3) h v110 (F2 B2 E3) q.~ v112
+    Pizzicato: F2 q A2 q Bb2 q v96 D3 q F3 q F2 q
+    Glockenspiel: r w r h
+    Drums: C#2 e v88 E5 e C#2 e E5 e C#2 s v90 E5 s C#2 s E5 s C#2 s v92 E5 s C#2 s E5 s C#2 e v94 E5 e C#2 e E5 e
+
+  slice 150s..153s
+    ;# @frame {"time_seconds":150,"valence":-0.35,"arousal":0.75,"tension":0.85,"description":"Shrill, escalating mechanical alarm.","musical_evidence":"Piercing rising whistle/siren shriek climbs sharply over tense sustained brass."}
+    Clarinet: Db5 e D5 e Eb5 e E5 e F5 e F#5 e G5 s Ab5 s A5 s Bb5 s B5 s C6 s Db6 s D6 s Eb6 e E6 e
+    Brass: (F2 B2 E3) e (Gb2 C3 F3) q v116 r q (Bb3 D4 F4 Ab4) q. v102 (Bb3 D4 F4 Ab4) e v100 r q (C4 E4 G4 Bb4) e~ v104
+    Pizzicato: Bb2 q F2 q F2 e v84 C3 e F2 e C3 e F2 e C3 e F2 e C3 e
+    Glockenspiel: r w r h
+    Drums: D2 e v96 D2 e D2 e v98 D2 e D2 e v100 D2 e D2 e v102 D2 e D2 e v104 D2 e D2 e v106 D2 e
+
+  slice 153s..155s
+    ;# @frame {"time_seconds":153,"valence":-0.25,"arousal":0.8,"tension":0.8,"description":"Sharp climax and sudden release.","musical_evidence":"Screaming high slide culminates in a crisp zip/impact transition."}
+    Clarinet: F6 e r h r e Bb4 e v90 Db5 e
+    Brass: (C4 E4 G4 Bb4) e (F3 A3 C4 Eb4) q. v100 (Bb3 D4 F4 Ab4) e v104 r q.
+    Pizzicato: G2 e Db3 e G2 e Db3 e Ab2 e v90 D3 e A2 e Eb3 e
+    Glockenspiel: r w
+    Drums: D2 e v108 D2 e D2 e v112 D2 e (C2 C#3) q v116 r q
+
+phrase brass-strut length=w w w w w
+  slice 155s..156s
+    ;# @frame {"time_seconds":155,"valence":0.35,"arousal":0.65,"tension":0.35,"description":"Bold, swaggering cartoon brass strut.","musical_evidence":"Punchy, syncopated jazz-inflected brass chords with accented rhythmic hits and confident timbre."}
+    Clarinet: D5 e F5 e r q
+    Brass: r e (Eb3 G3 Bb3 Db4) q. v102
+    Pizzicato: Bb2 e E3 e Bb2 e E3 e
+    Glockenspiel: r h
+    Drums: C2 q v94 D#3 q v88
+
+  slice 156s..159s
+    ;# @frame {"time_seconds":156,"valence":0.35,"arousal":0.65,"tension":0.35,"description":"Cheeky, energetic brassy swagger.","musical_evidence":"Repeated bold trumpet and trombone chord stabs with buoyant swing-like rhythmic drive."}
+    Clarinet: r q G5 e F5 e D5 e Bb4 e r q F5 e E5 e Eb5 e D5 e
+    Brass: (Eb3 G3 Bb3 Db4) e v100 r q (F3 A3 C4 Eb4) q v104 (Bb3 D4 F4 Ab4) h v106 (Bb3 D4 F4 Ab4) q v104 (C4 E4 G4 Bb4) e~ v106
+    Pizzicato: C3 e Gb3 e C3 e Gb3 e C3 e v98 G2 e C3 e G2 e Db3 e Ab2 e Db3 e Ab2 e
+    Glockenspiel: r w r h
+    Drums: (D2 D#3) q v96 D#3 q v88 C2 q v94 D#3 q v88 (D2 D#3) q v96 D#3 q v88
+
+  slice 159s..162s
+    ;# @frame {"time_seconds":159,"valence":0.35,"arousal":0.65,"tension":0.35,"description":"Confident, brash big-band groove.","musical_evidence":"Full brass hits maintain bright, swaggering momentum."}
+    Clarinet: r h Bb4 e Db5 e D5 e F5 e G5 e Ab5 e A5 e Bb5 e
+    Brass: (C4 E4 G4 Bb4) e (Db4 F4 Ab4 B4) q v108 (F3 A3 C4 Eb4) q v104 (Bb3 D4 F4) h v106 (F2 C3 Ab3) q v84 r e
+    Pizzicato: D3 e A2 e D3 e A2 e Eb3 e v100 Bb2 e E3 e B2 e F3 e C3 e F#3 e C#3 e
+    Glockenspiel: r w r h
+    Drums: C2 q v94 D#3 q v88 (D2 D#3) q v96 D#3 q v88 C2 q v96 (D2 D#3) q v98
+
+  slice 162s..165s
+    ;# @frame {"time_seconds":162,"valence":0.35,"arousal":0.65,"tension":0.35,"description":"Playful, insistent brass cadence.","musical_evidence":"Tight ensemble brass riffs maintain upbeat activation before pivoting to a lighter vamp."}
+    Clarinet: r h F4 e v75 r e Ab4 e r e G4 e F4 e r q
+    Brass: r e (F2 C3 Ab3) q v84 r q (G2 Db3 Bb3) q v88 r q (Ab2 D3 B3) q v92 r e
+    Pizzicato: G3 q v102 Ab3 q C2 q v86 r q Gb2 q v86 r q
+    Glockenspiel: r w r h
+    Drums: C2 q v96 D#3 q v90 (D2 D#3) q v98 D#3 q v90 (C2 C#3) q v102 r q
+
+phrase scheming-vamp length=w w w w w w
+  slice 165s..168s
+    ;# @frame {"time_seconds":165,"valence":0.25,"arousal":0.5,"tension":0.45,"description":"Bouncy, scheming rhythmic vamp.","musical_evidence":"Chugging low brass and woodwind ostinato creates sly, playful anticipation."}
+    Clarinet: r h F4 e v82 Ab4 e G4 e F4 e Bb5 s v100 r s Bb5 e r q
+    Brass: r e (A2 Eb3 C4) q v96 r q (Bb2 E3 Db4) q v100 r h r e
+    Pizzicato: C2 q v86 r q Db2 q v92 r q G2 q v92 r q
+    Glockenspiel: r w r h
+    Drums: C2 q v86 F#2 q v78 D2 q v88 F#2 q v78 C2 q v88 F#2 q v80
+
+  slice 168s..171s
+    ;# @frame {"time_seconds":168,"valence":0.25,"arousal":0.6,"tension":0.55,"description":"Building comedic alertness.","musical_evidence":"Persistent rhythmic brass figure tightens as 'Meep Meep' cues enter."}
+    Clarinet: r h Bb5 s v105 r s Bb5 e r q F5 e E5 e Eb5 e D5 e
+    Brass: r e (C4 F#4 B4) e v106 r e (C4 F#4 B4) e v106 r e (Db4 G4 C5) q v108 r q (D4 Ab4 Db5) q v108 r e
+    Pizzicato: Db2 q v92 r q D2 q v98 Ab2 q Eb2 q A2 q
+    Glockenspiel: r w r h
+    Drums: C2 q v90 F#2 q v82 D2 q v92 F#2 q v84 D2 e v94 D2 e D2 e v96 D2 e
+
+  slice 171s..174s
+    ;# @frame {"time_seconds":171,"valence":0.15,"arousal":0.8,"tension":0.7,"description":"Sudden burst of chase commotion.","musical_evidence":"'Meep Meep' calls collide with skidding, screeching sound effects and agitated brass bursts."}
+    Clarinet: Db5 e C5 e B4 e Bb4 e A4 s Bb4 s B4 s C5 s Db5 s D5 s Eb5 s E5 s F5 e r e Gb5 e G5 e
+    Brass: r e (Eb4 A4 D5) q v110 r q (E4 Bb4 Eb5) h v112 (C3 Gb3 Bb3 E4) q.~ v94
+    Pizzicato: C2 h v116 C2 q v86 r h.
+    Glockenspiel: r w r h
+    Drums: (C2 C#3) q v108 D2 e v98 D2 e C2 e v100 D2 e C2 e D2 e C2 e v102 D2 e C2 e D2 e
+
+  slice 174s..177s
+    ;# @frame {"time_seconds":174,"valence":0.05,"arousal":0.75,"tension":0.75,"description":"Scrambling transition into peril.","musical_evidence":"Skidding SFX and sharp woodwind/brass gestures pivot sharply toward dramatic suspense."}
+    Clarinet: Ab5 q A5 e v80 Bb5 e A5 e Bb5 e A5 e Bb5 e A5 e Bb5 e A5 e Bb5 e
+    Brass: (C3 Gb3 Bb3 E4) h~ (C3 Gb3 Bb3 E4) e (Db3 G3 B3 F4) h v102 (D3 Ab3 C4 Gb4) q.~ v106
+    Pizzicato: r h. C3 q v98 G2 q C3 q
+    Glockenspiel: r w r h
+    Drums: D2 s v98 D2 s D2 s D2 s D2 s v100 D2 s D2 s D2 s C2 e v104 D2 e C2 e D2 e (C2 F2) h v106
+
+phrase explosion-swell length=w w w w h
+  slice 177s..180s
+    ;# @frame {"time_seconds":177,"valence":-0.25,"arousal":0.65,"tension":0.8,"description":"Dramatic suspense swell.","musical_evidence":"Swelling, dissonant brass chords and high shimmering woodwinds signal looming danger."}
+    Clarinet: A5 e Bb5 e B5 e v90 C6 e B5 e C6 e B5 e C6 e B5 e C6 e Db6 q
+    Brass: (D3 Ab3 C4 Gb4) h~ (D3 Ab3 C4 Gb4) e (Eb3 A3 Db4 G4) h v112 (E3 Bb3 D4 Ab4) q.~ v116
+    Pizzicato: G2 q F2 q G2 q C3 q v98 A2 q F2 q
+    Glockenspiel: r w r h
+    Drums: F2 q v88 r q F2 q v92 r q F2 q v96 r q
+
+  slice 180s..183s
+    ;# @frame {"time_seconds":180,"valence":-0.35,"arousal":0.7,"tension":0.85,"description":"High-stakes impending impact.","musical_evidence":"Sustained brass tension layered with whistling/whooshing projectile SFX building toward detonation."}
+    Clarinet: D6 q Eb6 s E6 s F6 s F#6 s G6 s Ab6 s A6 s Bb6 s B6 q v110 C7 q v115 r q
+    Brass: (E3 Bb3 D4 Ab4) e (F3 B3 Eb4 A4) h v120 (C2 Db2 Gb2 G2 C3) h v124 (C2 Gb2 C3) q.~ v96
+    Pizzicato: G2 q C3 q G2 q C3 h v102 r q
+    Glockenspiel: r w r h
+    Drums: F2 q v100 F2 q v102 F2 q v104 F2 q v106 F2 q v108 F2 q v110
+
+  slice 183s..185s
+    ;# @frame {"time_seconds":183,"valence":-0.45,"arousal":0.8,"tension":0.9,"description":"Breathing-room-free brink of explosion.","musical_evidence":"Crescendoing dissonant brass and rushing wind/whistle peak immediately before impact."}
+    Clarinet: r w
+    Brass: (C2 Gb2 C3) e (C2 Gb2) h v74 r q.
+    Pizzicato: r h. D2 e v86 A2 e
+    Glockenspiel: r w
+    Drums: F2 e v110 F2 e F2 e v114 F2 e F2 e v118 F2 e F2 e v120 F2 e
+
+  slice 185s..186s
+    ;# @frame {"time_seconds":185,"valence":-0.5,"arousal":0.95,"tension":0.9,"description":"Massive explosive shock.","musical_evidence":"Thunderous booming explosion SFX swamps the orchestra with high-energy impact."}
+    Clarinet: r h
+    Brass: r q. (C4 E4 G4 C5) e~ v108
+    Pizzicato: D2 e A2 e D2 e A2 e
+    Glockenspiel: r h
+    Drums: (C2 F2 C#3 A3) h v127
+
+phrase victory-fanfare length=w w w w h
+  slice 186s..189s
+    ;# @frame {"time_seconds":186,"valence":-0.35,"arousal":0.75,"tension":0.65,"description":"Reverberating aftermath of the blast.","musical_evidence":"Explosion rumble decays quickly, clearing space for the next comedic turn."}
+    Clarinet: r q Bb5 s v105 r s Bb5 e r e G5 e v96 A5 e B5 e C6 q v102 G5 e E5 e
+    Brass: (C4 E4 G4 C5) e (G3 B3 D4 G4) q v104 (C4 E4 G4 C5) h v110 (F4 A4 C5 F5) q v110 (G4 B4 D5 G5) q v112 (C4 E4 G4 C5) e~ v112
+    Pizzicato: D2 e A2 e D2 e A2 e D2 e A2 e Eb2 e v90 Bb2 e Eb2 e Bb2 e Eb2 e Bb2 e
+    Glockenspiel: r w r h
+    Drums: F2 q v98 A2 q v86 F2 q v74 r h.
+
+  slice 189s..192s
+    ;# @frame {"time_seconds":189,"valence":0.75,"arousal":0.75,"tension":0.15,"description":"Cocky, triumphant cartoon victory.","musical_evidence":"Crisp 'Meep Meep' followed immediately by a bright, bold major-key brass fanfare."}
+    Clarinet: C5 q D5 e E5 e F5 e G5 e A5 e B5 e C6 h
+    Brass: (C4 E4 G4 C5) q. (A3 C4 E4 A4) q v106 (F3 A3 C4 F4) q v108 (G3 B3 D4 G4) h v110 (C4 E4 G4 C5) e~ v114
+    Pizzicato: Eb2 e Bb2 e Eb2 e Bb2 e Eb2 e Bb2 e E2 e v94 B2 e E2 e B2 e E2 e B2 e
+    Glockenspiel: r w r h
+    Drums: r q (C2 C#3) q v108 D2 q v96 C2 q v100 D2 q v98 C2 q v100
+
+  slice 192s..195s
+    ;# @frame {"time_seconds":192,"valence":0.75,"arousal":0.75,"tension":0.15,"description":"Celebratory, confident fanfare.","musical_evidence":"Resonant, crisp trumpet and horn harmonies deliver a sunny, resolved comedic flourish."}
+    Clarinet: G5 e A5 e B5 e C6 e C6 h r h
+    Brass: (C4 E4 G4 C5) h~ (C4 E4 G4 C5) e r h. (D3 F3 A3) e~ v86
+    Pizzicato: E2 e B2 e E2 e B2 e E2 e B2 e F2 e v98 C3 e F#2 e C#3 e G2 e D3 e
+    Glockenspiel: r w r h
+    Drums: D2 q v100 (C2 C#3) q v108 D2 q v98 C2 q v100 D2 q v100 C2 q v102
+
+phrase climbing-drive length=w w w w w w w h
+  slice 195s..198s
+    ;# @frame {"time_seconds":195,"valence":0.75,"arousal":0.7,"tension":0.1,"description":"Bright, settled comedic triumph.","musical_evidence":"Full brass cadence resolves cleanly in bright major harmony."}
+    Clarinet: D4 e v82 F4 e A4 e G4 e F4 e E4 e D4 e r h r e
+    Brass: (D3 F3 A3) e r q (D3 F3 A3) q v86 r q (D3 F3 A3) q v88 r q (Eb3 Gb3 Bb3) e~ v90
+    Pizzicato: G2 e D3 e Ab2 e Eb3 e A2 e E3 e Bb2 q v102 F2 q B2 q
+    Glockenspiel: r w r h
+    Drums: D2 q v104 (C2 C#3) h v112 r h.
+
+  slice 198s..201s
+    ;# @frame {"time_seconds":198,"valence":0.25,"arousal":0.55,"tension":0.45,"description":"Jaunty, persistent rhythmic drive.","musical_evidence":"Bouncy brass and woodwind ostinato re-enters with steady forward momentum."}
+    Clarinet: Eb4 e v88 Gb4 e Bb4 e Ab4 e Gb4 e F4 e Eb4 e r h r e
+    Brass: (Eb3 Gb3 Bb3) e r q (Eb3 Gb3 Bb3) q v92 r q (Eb3 Gb3 Bb3) q v94 r q (E3 G3 B3) e~ v96
+    Pizzicato: F#2 q C3 q G2 q Db3 e v104 Ab2 e D3 e A2 e Eb3 e Bb2 e
+    Glockenspiel: r w r h
+    Drums: r q C2 q v86 F#2 q v78 D2 q v88 F#2 q v78 C2 q v88
+
+  slice 201s..204s
+    ;# @frame {"time_seconds":201,"valence":0.2,"arousal":0.65,"tension":0.55,"description":"Steadily climbing comedic determination.","musical_evidence":"Ostinato steps upward chromatically with tightening orchestration and brighter brass edge."}
+    Clarinet: E4 e v94 G4 e B4 e A4 e G#5 e A5 e G#5 e A5 e G#5 e A5 e G#5 e A5 e
+    Brass: (E3 G3 B3) e r q (E3 G3 B3) q v98 r q (E3 G3 B3) q v100 r q (F3 Ab3 C4) e~ v104
+    Pizzicato: E3 e B2 e F3 e C3 e F#3 e C#3 e G3 e v106 D3 e Ab3 e Eb3 e A3 e E3 e
+    Glockenspiel: r w r h
+    Drums: F#2 q v80 C2 q v90 F#2 q v82 D2 q v92 F#2 q v84 C2 q v92
+
+  slice 204s..207s
+    ;# @frame {"time_seconds":204,"valence":0.15,"arousal":0.7,"tension":0.65,"description":"Accelerating upward urgency.","musical_evidence":"Repeated rising melodic figures and intensifying woodwind trills push tension higher."}
+    Clarinet: F5 e v100 Gb5 e G5 e Ab5 e A5 e Bb5 e B5 e C6 e Db6 q D6 q
+    Brass: (F3 Ab3 C4) e r q (F#3 A3 C#4) q v108 r q (G3 Bb3 D4) h v112 (Ab3 B3 Eb4) e~ v114
+    Pizzicato: Bb3 e F3 e B3 e F#3 e C4 e G3 e Db4 e v108 Ab3 e D4 e A3 e Eb4 e Bb3 e
+    Glockenspiel: r w r h
+    Drums: F#2 q v84 C2 q v94 D2 q v94 C2 q v96 D2 q v96 C2 q v98
+
+  slice 207s..210s
+    ;# @frame {"time_seconds":207,"valence":0.05,"arousal":0.8,"tension":0.75,"description":"Mounting momentum toward launch.","musical_evidence":"Climbing brass chords and dense percussion build tightly toward a dramatic crest."}
+    Clarinet: Eb6 s E6 s F6 s F#6 s G6 s Ab6 s A6 s Bb6 s B6 q v108 C7 q v112 r h
+    Brass: (Ab3 B3 Eb4) q. (A3 C4 E4) h v116 (Bb3 Db4 F4) h v118 (B3 D4 F#4) e~ v114
+    Pizzicato: E4 e B3 e F4 e C4 e F#4 e C#4 e G4 e v108 D4 e Gb4 e Db4 e F4 e C4 e
+    Glockenspiel: r w r h
+    Drums: D2 q v98 D2 e v98 D2 e D2 e v100 D2 e D2 e v102 D2 e D2 e v104 D2 e D2 e v106 D2 e
+
+phrase manic-spiral length=w w w w w w w
+  slice 210s..213s
+    ;# @frame {"time_seconds":210,"valence":-0.1,"arousal":0.85,"tension":0.8,"description":"Dramatic crest and launch.","musical_evidence":"Full-ensemble brass swell merges with a sweeping whoosh sound effect."}
+    Clarinet: C6 s B5 s Bb5 s A5 s Ab5 s G5 s Gb5 s F5 s G5 s Ab5 s A5 s Bb5 s B5 s C6 s Db6 s D6 s Eb6 e E6 e F6 e F#6 e
+    Brass: (B3 D4 F#4) e r q (C4 Eb4 G4) q v116 r q (Db4 E4 Ab4) q v118 r q (D4 F4 A4) e~ v118
+    Pizzicato: E4 e B3 e Eb4 e Bb3 e D4 e A3 e C3 q v110 Gb2 q C2 q v116
+    Glockenspiel: r w r h
+    Drums: D2 e v108 D2 e (C2 C#3) q v114 D2 e v106 D2 e D2 e v108 D2 e D2 e v110 D2 e (C2 C#3) q~ v116
+
+  slice 213s..216s
+    ;# @frame {"time_seconds":213,"valence":-0.15,"arousal":0.9,"tension":0.85,"description":"Manic, out-of-control acceleration.","musical_evidence":"Wild, rising whistling/spinning sound effects paired with frantic chromatic woodwind and brass glissandos."}
+    Clarinet: G6 s Ab6 s A6 s Bb6 s A6 s Ab6 s G6 s Gb6 s F6 s Gb6 s G6 s Ab6 s A6 s Bb6 s B6 s C7 s B6 e Bb6 e A6 e Ab6 e
+    Brass: (D4 F4 A4) e r q (Eb4 Gb4 Bb4) q v120 r q (E4 G4 B4) q v120 r q (F4 Ab4 C5) e v122
+    Pizzicato: r q C2 q v104 r q Db2 q v104 r q C2 q v104
+    Glockenspiel: r w r h
+    Drums: (C2 C#3) q D2 s v104 D2 s D2 s D2 s D2 s v106 D2 s D2 s D2 s C2 e v108 D2 e C2 e D2 e C2 e v110 D2 e
+
+  slice 216s..219s
+    ;# @frame {"time_seconds":216,"valence":-0.2,"arousal":0.95,"tension":0.9,"description":"Frenzied, dizzying chaos.","musical_evidence":"Siren-like climbing pitch sweeps, screeching high woodwinds, and dense percussion rolls."}
+    Clarinet: G6 e v114 Ab6 e A6 e Bb6 e B6 e C7 e B6 e Bb6 e A6 e Ab6 e G6 e Gb6 e
+    Brass: r e (Gb4 A4 Db5) e v122 r e (G4 Bb4 D5) q v122 r q (Ab4 B4 Eb5) h v124 (A4 C5 E5) e~ v124
+    Pizzicato: r q B1 q v104 r q C2 q v102 r q Eb2 q v102
+    Glockenspiel: r w r h
+    Drums: C2 e D2 e D2 s v108 D2 s D2 s D2 s D2 s v110 D2 s D2 s D2 s F2 e v112 A2 e F2 e A2 e (C2 C#3) q v118
+
+  slice 219s..222s
+    ;# @frame {"time_seconds":219,"valence":-0.25,"arousal":0.95,"tension":0.95,"description":"Peak frantic hysteria.","musical_evidence":"Extreme high-register shrieking glissandos and rapid brass bursts push energy to saturation."}
+    Clarinet: F6 s E6 s Eb6 s D6 s Db6 s C6 s B5 s Bb5 s A5 s Ab5 s G5 s Gb5 s F5 s E5 s Eb5 s D5 s Db5 e C5 e B4 e Bb4 e
+    Brass: (A4 C5 E5) e r q (Bb4 Db5 F5) q v124 r q (B4 D5 F#5) h v124 (C4 Gb4 B4) e~ v120
+    Pizzicato: r q C2 q v104 r q C2 q v96 r h
+    Glockenspiel: r w r h
+    Drums: D2 q v114 D2 s v112 D2 s D2 s D2 s D2 s v114 D2 s D2 s D2 s D2 s v116 D2 s D2 s D2 s D2 s v118 D2 s D2 s D2 s (C2 C#3) q~ v122
+
+  slice 222s..224s
+    ;# @frame {"time_seconds":222,"valence":-0.3,"arousal":0.95,"tension":0.95,"description":"Spiraling out of control.","musical_evidence":"Screaming pitch bends and turbulent ensemble percussion hurtle toward impact."}
+    Clarinet: A4 s Ab4 s G4 s Gb4 s F4 s E4 s Eb4 s D4 s Db4 e v112 r q.
+    Brass: (C4 Gb4 B4) q. (C2 Gb2 C3) q v124 r q (C3 F#3 B3) e~ v112
+    Pizzicato: r w
+    Glockenspiel: r w
+    Drums: (C2 C#3) q F2 e v116 A2 e G2 e F2 e A2 e G2 e
+
+phrase stomping-brass length=w w w w w
+  slice 224s..225s
+    Clarinet: r h
+    Brass: (C3 F#3 B3) e r q (Db3 G3 C4) e~ v112
+    Pizzicato: r h
+    Glockenspiel: r h
+    Drums: F2 e A2 e (C2 F2) q v120
+
+  slice 225s..227s
+    ;# @frame {"time_seconds":225,"valence":-0.35,"arousal":0.9,"tension":0.9,"description":"Chaotic crash-landing climax.","musical_evidence":"Descending shriek and tumultuous orchestral accents break into a heavy comedic impact."}
+    Clarinet: r w
+    Brass: (Db3 G3 C4) e r q (C3 F#3 B3) q v112 r q (B2 F3 Bb3) e~ v112
+    Pizzicato: r h. C2 q v52
+    Glockenspiel: r w
+    Drums: (C2 F2) q v122 F2 q v118 A2 q v118 (C2 F2 C#3) q v126
+
+  slice 227s..228s
+    ;# @frame {"time_seconds":227,"valence":-0.35,"arousal":0.7,"tension":0.65,"description":"Heavy, forceful, stomping drama.","musical_evidence":"Loud, emphatic, accented brass chords strike in a firm, weighty march-like rhythm."}
+    Clarinet: r h
+    Brass: (B2 F3 Bb3) e r q (C3 F#3 B3) e~ v110
+    Pizzicato: r h
+    Glockenspiel: r h
+    Drums: r q (C2 F2) q v112
+
+  slice 228s..231s
+    ;# @frame {"time_seconds":228,"valence":-0.35,"arousal":0.7,"tension":0.65,"description":"Bold, insistent brass authority.","musical_evidence":"Punchy tutti brass and percussion hits emphasize angular, slightly dissonant harmonies."}
+    Clarinet: r w r h
+    Brass: (C3 F#3 B3) e r q (Eb3 A3 D4) q v110 r q (C3 F#3 B3) h v112 (C2 Gb2 C3) e~ v102
+    Pizzicato: r h. B1 q v52 r h
+    Glockenspiel: r w r h
+    Drums: r q (C2 F2) q v112 r q (C2 F2) q v112 r q (C2 F2) q v112
+
+  slice 231s..234s
+    ;# @frame {"time_seconds":231,"valence":-0.35,"arousal":0.65,"tension":0.65,"description":"Weighty, resolute brass punctuations.","musical_evidence":"Forceful rhythmic chords continue deliberately toward a dark pause."}
+    Clarinet: r w r h
+    Brass: (C2 Gb2 C3) e r q (C2 Gb2 B2) w v86 (B1 F2 Bb2) e~ v56
+    Pizzicato: r h. Bb1 q v52 r h
+    Glockenspiel: r w r h
+    Drums: r q (C2 F2) q v110 r q (C2 F2) q v110 r q (C2 F2 C#3) q v114
+
+phrase falling-plummet length=w w w w w w w w
+  slice 234s..237s
+    ;# @frame {"time_seconds":234,"valence":-0.45,"arousal":0.4,"tension":0.7,"description":"Darkening pause after the brass cadence.","musical_evidence":"Heavy staccato hits give way to a brooding, sustained low orchestral chord."}
+    Clarinet: D4 e v44 Eb4 e v42 D4 e v44 Eb4 e v42 D4 e v46 Eb4 e v44 D4 e v42 Eb4 e v40 D4 h v38
+    Brass: (B1 F2 Bb2) h.~ (B1 F2 Bb2) e (B1 F2 Bb2) h v48 (C2 F#2) e~ v52
+    Pizzicato: r h. F2 q v46 r q E2 e v46 r e
+    Glockenspiel: r w r h
+    Drums: r q (C2 F2) q v102 r w
+
+  slice 237s..240s
+    ;# @frame {"time_seconds":237,"valence":-0.45,"arousal":-0.1,"tension":0.75,"description":"Eerie, suspended vulnerability.","musical_evidence":"Quiet, shivering string/woodwind tremolo hangs unresolved in mid-low register."}
+    Clarinet: E6 q v78 Eb6 q D6 q Db6 q C6 q B5 q
+    Brass: (C2 F#2) h.~ (C2 F#2) e (C2 F#2) h v50 (B1 F2) e~ v54
+    Pizzicato: r q G2 e v46 r q. Bb2 e v48 r q. A2 e v46 r e
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 240s..243s
+    ;# @frame {"time_seconds":240,"valence":-0.5,"arousal":0.2,"tension":0.85,"description":"Plunging cartoon peril.","musical_evidence":"Long, classic descending falling whistle begins over tense, eerie tremolo accompaniment."}
+    Clarinet: Bb5 q v82 A5 q Ab5 q G5 q Gb5 q F5 q
+    Brass: (B1 F2) h.~ (B1 F2) e (B1 F2) h v52 (Bb1 E2) e~ v56
+    Pizzicato: r q E2 e v46 r q. G2 e v46 r q. B2 e v48 r e
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 243s..246s
+    ;# @frame {"time_seconds":243,"valence":-0.5,"arousal":0.3,"tension":0.9,"description":"Prolonged suspenseful plummet.","musical_evidence":"Continuous downward pitch glide of the falling whistle intensifies anticipation of impact."}
+    Clarinet: E5 q v86 Eb5 q D5 q Db5 q C5 e B4 e Bb4 e A4 e
+    Brass: (Bb1 E2) h.~ (Bb1 E2) e (Bb1 E2) h v54 r e
+    Pizzicato: r q Bb2 e v46 r q. E2 e v48 r q. A2 e v48 r e
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 246s..249s
+    ;# @frame {"time_seconds":246,"valence":-0.5,"arousal":0.35,"tension":0.9,"description":"Approaching the bottom of the drop.","musical_evidence":"Falling whistle descends into its lowest register with taut expectancy."}
+    Clarinet: Ab4 e G4 e Gb4 e F4 e r w
+    Brass: r w r h
+    Pizzicato: r q C3 e v50 r q. B2 e v52 r e C3 e v54 r e C#3 e v56 r e
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 249s..250s
+    ;# @frame {"time_seconds":249,"valence":-0.45,"arousal":0.2,"tension":0.7,"description":"Distant landing at the bottom of the fall.","musical_evidence":"Descending whistle terminates in a soft, far-off thud/poof impact."}
+    Clarinet: r h
+    Brass: r h
+    Pizzicato: D3 e v58 r e C2 q v116
+    Glockenspiel: r h
+    Drums: r q F2 q v48
+
+phrase sneaky-tiptoe length=w w w w h q
+  slice 250s..252s
+    ;# @frame {"time_seconds":250,"valence":-0.05,"arousal":-0.45,"tension":0.65,"description":"Quiet, sneaky tiptoeing suspense.","musical_evidence":"Sparse, hushed pizzicato low strings and bassoon step cautiously in a stealthy walking bass pattern."}
+    Clarinet: r w
+    Brass: r w
+    Pizzicato: r q B1 q v110 r q C2 q v112
+    Glockenspiel: r w
+    Drums: r w
+
+  slice 252s..255s
+    ;# @frame {"time_seconds":252,"valence":-0.05,"arousal":-0.45,"tension":0.65,"description":"Restrained, furtive sneaking.","musical_evidence":"Deliberate, isolated low pizzicato plucks with generous silence create mischievous yet tense quietness."}
+    Clarinet: r h E3 e v38 r e F3 e r e F#3 e r e G3 e r e
+    Brass: r w r h
+    Pizzicato: r q Bb1 q v108 r q E2 q v86 r q Eb2 q v84
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 255s..258s
+    ;# @frame {"time_seconds":255,"valence":-0.05,"arousal":-0.4,"tension":0.7,"description":"Creeping, anticipatory stealth.","musical_evidence":"Measured low-register bass and string steps continue steadily without harmonic resolution."}
+    Clarinet: r w r h
+    Brass: r w r h
+    Pizzicato: r q D2 q v82 r q Db2 q v84 r q C2 q v86
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 258s..259.5s
+    ;# @frame {"time_seconds":258,"valence":-0.1,"arousal":-0.4,"tension":0.7,"description":"Careful, suspenseful tiptoeing.","musical_evidence":"Low pizzicato walking line persists quietly with unresolved chromatic steps."}
+    Clarinet: Eb6 e v114 D6 e v110 r h
+    Brass: r h.
+    Pizzicato: r q B1 q v88 r q
+    Glockenspiel: r h.
+    Drums: r h.
+
+phrase crash-and-distress length=w w w w w q
+  slice 259.5s..261s
+    Clarinet: r h.
+    Brass: r e (C3 Db3 F#3 G3 C4) q v122 r q (B2 C3 F3 Gb3 B3) e~ v116
+    Pizzicato: C2 q v92 r q Gb2 q v92
+    Glockenspiel: r h.
+    Drums: r h.
+
+  slice 261s..263s
+    ;# @frame {"time_seconds":261,"valence":-0.1,"arousal":-0.35,"tension":0.75,"description":"Taut quiet just before a shock.","musical_evidence":"Sparse creeping plucks tighten slightly in expectancy before the sudden eruption."}
+    Clarinet: r h E5 q. v84 F5 e
+    Brass: (B2 C3 F3 Gb3 B3) e r q (C3 Db3 F#3 G3) q v118 r q (Bb2 B2 E3 F3) e~ v114
+    Pizzicato: r q Db2 q v94 r q D2 q v98
+    Glockenspiel: r w
+    Drums: r w
+
+  slice 263s..264s
+    ;# @frame {"time_seconds":263,"valence":-0.55,"arousal":0.85,"tension":0.9,"description":"Startling crash shattering the quiet.","musical_evidence":"Abrupt loud bang/crash SFX immediately followed by jarring, dissonant brass stabs."}
+    Clarinet: E5 q. Eb5 e
+    Brass: (Bb2 B2 E3 F3) e r q (E3 F3 Bb3 B3) e~ v94
+    Pizzicato: r q Ab2 q v98
+    Glockenspiel: r h
+    Drums: r q (C2 F2 C#3 A3) q v126
+
+  slice 264s..267s
+    ;# @frame {"time_seconds":264,"valence":-0.55,"arousal":0.8,"tension":0.9,"description":"Immediate jarring recoil.","musical_evidence":"Harsh, blaring dissonant brass chords punctuate the sudden impact."}
+    Clarinet: D5 h v78 Db5 q. v82 D5 e Db5 q. C5 e
+    Brass: (E3 F3 Bb3 B3) q. (Eb3 E3 A3 Bb3) h v90 (D3 Eb3 Ab3 A3) h v88 (Db3 D3 G3 Ab3) e~ v90
+    Pizzicato: r q Eb2 q v100 r q E2 q v104 r q Bb2 q v104
+    Glockenspiel: r w r h
+    Drums: r q (C2 D2) q v114 r q (C2 C#3) q v116 r q (C2 D2) q v112
+
+  slice 267s..270s
+    ;# @frame {"time_seconds":267,"valence":-0.5,"arousal":0.55,"tension":0.8,"description":"Wobbling, painful comedic distress.","musical_evidence":"Sour, bending brass and woodwind harmonies paired with comical squeaking and groaning sound effects."}
+    Clarinet: B4 h v80 C5 q v86 Db5 q D5 q Eb5 q
+    Brass: (Db3 D3 G3 Ab3) q. (C3 Db3 Gb3 G3) h v92 (B2 C3 F3 Gb3) h v94 (C2 Gb2 B2 F3) e~ v98
+    Pizzicato: r q F2 q v106 r q C2 q v68 r q B1 q v64
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+phrase roaring-menace length=w w w w w w q e
+  slice 270s..273s
+    ;# @frame {"time_seconds":270,"valence":-0.5,"arousal":0.55,"tension":0.8,"description":"Disoriented, jarring discomfort.","musical_evidence":"Clashing chromatic wind chords and strained vocal/metallic SFX keep the mood unsettled."}
+    Clarinet: E5 h v92 F5 q v96 Gb5 q G5 q Ab5 q
+    Brass: (C2 Gb2 B2 F3) h.~ (C2 Gb2 B2 F3) e (Db2 G2 C3 Gb3) h v106 (D2 Ab2 Db3 G3) e~ v112
+    Pizzicato: r q Bb1 q v60 r w
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 273s..276s
+    ;# @frame {"time_seconds":273,"valence":-0.55,"arousal":0.65,"tension":0.85,"description":"Swelling, ominous danger.","musical_evidence":"Sour chords darken and expand into heavy low-brass surges."}
+    Clarinet: A5 h v102 Bb5 e v108 A5 e Ab5 e G5 e Gb5 e F5 e E5 e Eb5 e
+    Brass: (D2 Ab2 Db3 G3) h.~ (D2 Ab2 Db3 G3) e (Eb2 A2 D3 Ab3) h v116 (E2 Bb2 Eb3 A3) e~ v120
+    Pizzicato: r q E2 q v108 r q F2 q v108 r q E2 q v106
+    Glockenspiel: r w r h
+    Drums: r q F2 q v88 r q F2 q v92 r q F2 q v96
+
+  slice 276s..279s
+    ;# @frame {"time_seconds":276,"valence":-0.55,"arousal":0.75,"tension":0.85,"description":"Surging, heavy dramatic danger.","musical_evidence":"Forceful low brass swells merge into a loud, roaring mechanical or avalanche rumble."}
+    Clarinet: D5 h v110 C5 e v74 Db5 e C5 e B4 e Bb4 e A4 e Ab4 e G4 e
+    Brass: (E2 Bb2 Eb3 A3) h.~ (E2 Bb2 Eb3 A3) e (F2 B2 E3 Bb3) h v122 (C3 F#3 B3) e~ v74
+    Pizzicato: r q Eb2 q v104 r q D2 e v94 r q. Db2 e v90 r e
+    Glockenspiel: r w r h
+    Drums: r q F2 e v98 F2 e F2 e v102 F2 e F2 e v104 F2 e F2 e v106 F2 e F2 e v108 F2 e
+
+  slice 279s..282s
+    ;# @frame {"time_seconds":279,"valence":-0.6,"arousal":0.85,"tension":0.9,"description":"Overwhelming, roaring menace.","musical_evidence":"Heavy roaring sound effects and aggressive full-brass dissonances dominate the soundscape."}
+    Clarinet: Gb4 h v68 F6 h v112 A5 s v110 r s A5 s v110 r s A5 e v112 r e
+    Brass: (C3 F#3 B3) q. (B2 F3 Bb3) h v70 (Bb2 E3 A3) h v66 r e
+    Pizzicato: r q C2 e v86 r q. B1 e v78 r q. Bb1 e v74 r e
+    Glockenspiel: r w r h
+    Drums: F2 e v110 F2 e (C2 F2 C#3) q v120 F2 e v110 A2 e F2 e v112 A2 e F2 e v114 A2 e (C2 F2 C#3) q~ v122
+
+  slice 282s..282.75s
+    ;# @frame {"time_seconds":282,"valence":-0.5,"arousal":0.45,"tension":0.8,"description":"Woozy, eerie chromatic disorientation.","musical_evidence":"Roar recedes into swirling, unstable high-to-mid woodwind and string harmonies."}
+    Clarinet: r q.
+    Brass: r q.
+    Pizzicato: r q.
+    Glockenspiel: r q.
+    Drums: (C2 F2 C#3) q r e
+
+phrase blaring-alarm length=w w w w w w w h
+  slice 282.75s..285s
+    Clarinet: r w r e
+    Brass: r h (E4 F4 Bb4 B4) h v118 (F4 Gb4 B4 C5) e~ v118
+    Pizzicato: r q. C2 q v68 r q D2 q v68
+    Glockenspiel: r w r e
+    Drums: r w r e
+
+  slice 285s..286s
+    ;# @frame {"time_seconds":285,"valence":-0.55,"arousal":0.8,"tension":0.9,"description":"Piercing alarm and shock.","musical_evidence":"Sudden sharp shrieking whistle spikes tension dramatically."}
+    Clarinet: r h
+    Brass: (F4 Gb4 B4 C5) h~
+    Pizzicato: r q Eb2 q v68
+    Glockenspiel: r h
+    Drums: r h
+
+  slice 286s..288s
+    ;# @frame {"time_seconds":286,"valence":-0.4,"arousal":0.85,"tension":0.85,"description":"Jarring, comical alarm.","musical_evidence":"Rapid triple 'Meep Meep Meep' call triggers loud, blaring, honking dissonant brass clusters."}
+    Clarinet: r e Eb5 e v84 r e D5 e r e Db5 e r e C5 e
+    Brass: (F4 Gb4 B4 C5) q. (E4 F4 Bb4 B4) h v116 (Eb4 E4 A4 Bb4) e~ v104
+    Pizzicato: r q B1 q v76 r q Bb1 q v80
+    Glockenspiel: r w
+    Drums: r h. (C2 C#3) q v116
+
+  slice 288s..291s
+    ;# @frame {"time_seconds":288,"valence":-0.45,"arousal":0.8,"tension":0.85,"description":"Blaring, harsh brassy agitation.","musical_evidence":"Sustained, strident dissonant horn and trumpet chords emulate a chaotic alarm."}
+    Clarinet: r h r e B4 e v70 r e Bb4 e r h
+    Brass: (Eb4 E4 A4 Bb4) e r q (D4 Eb4 Ab4 A4) q v98 r q (Db4 D4 G4 Ab4) q v90 r q (C4 Db4 Gb4) e v82
+    Pizzicato: r q A1 q v84 r q Ab1 q v92 r q A1 q v96
+    Glockenspiel: r w r h
+    Drums: r q C2 q v110 D2 q v110 C2 q v112 D2 q v112 (C2 C#3) q v116
+
+  slice 291s..294s
+    ;# @frame {"time_seconds":291,"valence":-0.4,"arousal":0.65,"tension":0.75,"description":"Sputtering alarm fading into breakdown.","musical_evidence":"Harsh brass chords break apart into rattling mechanical clatter."}
+    Clarinet: r h r e C5 e v68 r e D5 e r q. Eb5 e
+    Brass: r q. (B3 C4 F4) e v76 r w
+    Pizzicato: r q Bb1 q v100 r q B1 q v106 r q C2 q v110
+    Glockenspiel: r w r h
+    Drums: r q C#2 e v96 E5 e C#2 e v92 E5 e C#2 e v88 E5 e C#2 e v84 E5 e C#2 q v80
+
+  slice 294s..297s
+    ;# @frame {"time_seconds":294,"valence":-0.35,"arousal":0.5,"tension":0.7,"description":"Clattering mechanical breakdown.","musical_evidence":"Rattling, sputtering contraption sound effects wind down awkwardly."}
+    Clarinet: r e C5 e r q. B4 q v74 Bb4 q A4 q Ab4 e~
+    Brass: r w r q. (C3 F#3 B3) e~ v84
+    Pizzicato: r q C2 q v116 r q Bb2 q v100 F2 q C3 q
+    Glockenspiel: r w r h
+    Drums: r q C#2 e v76 r e E5 e v74 r e C#2 e v70 r h r e
+
+  slice 297s..297.75s
+    ;# @frame {"time_seconds":297,"valence":-0.2,"arousal":0.2,"tension":0.5,"description":"Awkward, stumbling woodwind hesitation.","musical_evidence":"Quirky, halting mid-register woodwind and brass phrases sound tentative and slightly off-kilter."}
+    Clarinet: Ab4 e G4 q~ v78
+    Brass: (C3 F#3 B3) q.
+    Pizzicato: F2 q Bb2 e~
+    Glockenspiel: r q.
+    Drums: r q.
+
+phrase clattering-build length=w w w w
+  slice 297.75s..300s
+    Clarinet: G4 q F#4 e v88 G4 e Ab4 e A4 e Bb4 e B4 e C5 e
+    Brass: (B2 F3 Bb3) h v88 (Bb2 E3 A3) h v92 (A2 Eb3 Ab3) e~ v102
+    Pizzicato: Bb2 e F2 q Eb2 q v100 Bb2 q C3 q
+    Glockenspiel: r w r e
+    Drums: r w r e
+
+  slice 300s..303s
+    ;# @frame {"time_seconds":300,"valence":-0.3,"arousal":0.35,"tension":0.65,"description":"Darkening, uneasy transition.","musical_evidence":"Stumbling motif drops into heavier, ominous brass harmonies."}
+    Clarinet: Db5 e D5 h v95 Eb5 e v102 E5 e F5 e F#5 e G5 q v108 Ab5 e~ v112
+    Brass: (A2 Eb3 Ab3) e r q (Bb2 E3 A3) q v106 r q (B2 F3 Bb3) q v110 r q (C3 Gb3 B3) e~ v114
+    Pizzicato: F2 q Bb2 q F2 q Bb2 q v102 F2 q Bb2 q v102
+    Glockenspiel: r w r h
+    Drums: r q. F2 q v82 r q F2 q v86 r q F2 e~ v90
+
+  slice 303s..305.75s
+    ;# @frame {"time_seconds":303,"valence":-0.5,"arousal":0.6,"tension":0.8,"description":"Heavy, clattering build to impact.","musical_evidence":"Accented dissonant brass hits combined with frantic rattling SFX signal imminent failure."}
+    Clarinet: Ab5 e r h Bb5 q v102 F5 e G5 e A5 e Bb5 e
+    Brass: (C3 Gb3 B3) e r q (Db3 G3 C4) q v118 r q (C2 Gb2 C3) q v122 r q
+    Pizzicato: r h. Bb2 e v98 F2 e Bb2 e F2 e C3 e
+    Glockenspiel: r w r q.
+    Drums: F2 e r q (C2 C#2) q v98 E5 e v96 C#2 e (C2 C#2) q v102 E5 e v98 C#2 e
+
+phrase triumphant-flourish length=w w w w w
+  slice 305.75s..306s
+    Clarinet: C6 e~
+    Brass: (Bb3 D4 F4 Bb4) e~ v108
+    Pizzicato: G2 e
+    Glockenspiel: r e
+    Drums: (C2 C#2) e~ v106
+
+  slice 306s..308s
+    ;# @frame {"time_seconds":306,"valence":-0.5,"arousal":0.7,"tension":0.85,"description":"Escalating rattle right before collapse.","musical_evidence":"Sharp dissonant brass strikes push rapidly toward a final thud."}
+    Clarinet: C6 e Bb5 q A5 q G5 e A5 e Bb5 e
+    Brass: (Bb3 D4 F4 Bb4) q (Bb3 D4 F4 Bb4) e v106 (C4 E4 G4 C5) q v108 (F3 A3 C4 F4) q v106 (Bb3 D4 F4 Bb4) e~ v110
+    Pizzicato: C3 e G2 e Db3 e Ab2 e Db3 e Ab2 e D3 e v100 A2 e
+    Glockenspiel: r w
+    Drums: (C2 C#2) e E5 e v100 C#2 e D2 e v108 D2 e D2 e v112 D2 e D2 e v116
+
+  slice 308s..309s
+    ;# @frame {"time_seconds":308,"valence":-0.5,"arousal":0.8,"tension":0.8,"description":"Heavy, decisive crashing thud.","musical_evidence":"Loud impact crash and heavy low-brass punctuation abruptly conclude the struggle."}
+    Clarinet: C6 e D6 q Bb5 e~
+    Brass: (Bb3 D4 F4 Bb4) q. (Eb4 G4 Bb4 Eb5) e~ v108
+    Pizzicato: Eb3 e Bb2 e E3 e B2 e
+    Glockenspiel: r h
+    Drums: D2 e D2 e v120 D2 e (C2 F2 C#3) e~ v126
+
+  slice 309s..312s
+    ;# @frame {"time_seconds":309,"valence":0.7,"arousal":0.75,"tension":0.15,"description":"Sudden bright, confident triumph.","musical_evidence":"Crisp, bold major-key brass fanfare bursts in with upbeat rhythmic swagger."}
+    Clarinet: Bb5 e F5 q r q G5 e A5 e Bb5 q r q F4 s G4 s
+    Brass: (Eb4 G4 Bb4 Eb5) e (D4 F4 Bb4 D5) q v108 (C4 E4 G4 C5) q v108 (F3 A3 C4 F4) q v108 (Bb3 D4 F4 Bb4) h v110 (Bb3 D4 F4 Bb4) e~ v110
+    Pizzicato: F3 e C3 e F#3 e C#3 e G3 e D3 e Eb3 e v100 Bb2 e Eb3 e Bb2 e E3 e B2 e
+    Glockenspiel: r w r h
+    Drums: (C2 F2 C#3) e r q (C2 C#3) q v110 D2 q v98 C2 q v102 D2 q v100 C2 e~ v102
+
+  slice 312s..315s
+    ;# @frame {"time_seconds":312,"valence":0.7,"arousal":0.75,"tension":0.15,"description":"Strutting, victorious brass flourish.","musical_evidence":"Punchy, resonant trumpet and trombone chords maintain joyful, resolved confidence."}
+    Clarinet: A4 s Bb4 s C5 s D5 s E5 s F5 s Bb5 s v106 r s Bb5 e r q G5 e Gb5 e F5 e E5 e Eb5 e
+    Brass: (Bb3 D4 F4 Bb4) q. (F3 A3 C4 F4) q v108 r h. r e
+    Pizzicato: E3 e B2 e F3 e C3 e F3 e C3 e F#3 e v102 C#3 e G3 e D3 e Ab3 e Eb3 e
+    Glockenspiel: r w r h
+    Drums: C2 e D2 q v102 C2 q v102 D2 q v100 C2 q v102 D2 q v102 (C2 C#3) e~ v110
+
+  slice 315s..315.75s
+    ;# @frame {"time_seconds":315,"valence":0.6,"arousal":0.7,"tension":0.25,"description":"Brisk fanfare winding into action.","musical_evidence":"Upbeat brass phrase ends sharply as mechanical zipping cues enter."}
+    Clarinet: D5 e Db5 e C5 e
+    Brass: r q.
+    Pizzicato: A3 e E3 e Bb3 e
+    Glockenspiel: r q.
+    Drums: (C2 C#3) e D2 q v102
+
+phrase second-chase length=w w w w w w w w h
+  slice 315.75s..318s
+    Clarinet: B4 s C5 s Db5 s D5 s Eb5 s E5 s F5 s F#5 s G5 e r e Ab5 e A5 e Bb5 e~
+    Brass: (Bb3 D4 F4 Ab4) e v106 r e (Bb3 D4 F4 Ab4) e v106 r e (C4 E4 G4 Bb4) q v108 r q (Db4 F4 Ab4 B4) e~ v108
+    Pizzicato: F3 e B3 e F#3 e G3 e v104 D3 e G3 e D3 e Ab3 e Eb3 e
+    Glockenspiel: r w r e
+    Drums: (C2 C#3) q v108 r q D2 q v100 r q.
+
+  slice 318s..321s
+    ;# @frame {"time_seconds":318,"valence":0.2,"arousal":0.85,"tension":0.65,"description":"High-speed slapstick chase resumes.","musical_evidence":"'Meep Meep' calls, zooming whooshes, and punchy big-band brass stabs launch frantic motion."}
+    Clarinet: Bb5 e Bb5 s v106 r s Bb5 e r q A5 e Ab5 e G5 e Gb5 e F5 e E5 e Eb5 e
+    Brass: (Db4 F4 Ab4 B4) e r q (D4 F#4 A4 C5) q v110 r q (Eb4 G4 Bb4 Db5) q v110 r q.
+    Pizzicato: Ab3 e Eb3 e A3 e E3 e A3 e E3 e G3 e v102 D3 e F3 e C3 e Eb3 e Bb2 e
+    Glockenspiel: r w r h
+    Drums: r q. C2 e v100 F#2 e D2 e F#2 e C2 e v102 F#2 e D2 e F#2 e C2 e v102
+
+  slice 321s..324s
+    ;# @frame {"time_seconds":321,"valence":0.2,"arousal":0.9,"tension":0.7,"description":"Exhilarating, chaotic chase momentum.","musical_evidence":"Repeated 'Meep Meep' bursts interleaved with roaring pass-bys and brisk syncopated brass riffs."}
+    Clarinet: D5 e Db5 s D5 s Eb5 s E5 s F5 s F#5 s G5 s Ab5 s A5 e r e Bb5 e B5 e C6 q Bb5 s v108 r s
+    Brass: r q. (Eb4 G4 Bb4 Db5) e v110 r e (Eb4 G4 Bb4 Db5) e v110 r e (E4 G#4 B4 D5) q v112 r q (F4 A4 C5 Eb5) e~ v112
+    Pizzicato: D3 e A2 e C3 q r q Bb2 e v94 r q. C3 e v94 r e
+    Glockenspiel: r w r h
+    Drums: F#2 e D2 e F#2 e C2 e v102 F#2 e D2 e F#2 e C2 e v104 F#2 e D2 e F#2 e (C2 C#3) e~ v110
+
+  slice 324s..327s
+    ;# @frame {"time_seconds":324,"valence":0.15,"arousal":0.9,"tension":0.7,"description":"Relentless, noisy pursuit.","musical_evidence":"Loud jet-like whooshes and crisp orchestral stabs maintain maximum kinetic energy."}
+    Clarinet: Bb5 e r q C6 e B5 e Bb5 e A5 e Ab5 e G5 e Gb5 e F5 e E5 e
+    Brass: (F4 A4 C5 Eb5) e r q (Gb4 Bb4 Db5 E5) q v112 r q (G4 B4 D5 F5) q v114 r q.
+    Pizzicato: r q D3 e v96 r q. Eb3 q v98 r q E3 q v100
+    Glockenspiel: r w r h
+    Drums: (C2 C#3) e D2 q v104 C2 e v104 F#2 e D2 e F#2 e C2 e v104 F#2 e D2 e F#2 e C2 e v106
+
+  slice 327s..330s
+    ;# @frame {"time_seconds":327,"valence":0.15,"arousal":0.9,"tension":0.7,"description":"Sustained frantic cartoon chase.","musical_evidence":"Further 'Meep Meep' calls and roaring zooms cut through energetic, brash brass accompaniment."}
+    Clarinet: Eb5 e D5 e Db5 e C5 e B4 e Bb4 e A4 e Bb5 s v105 r s Bb5 e r q.
+    Brass: r q. (G4 B4 D5 F5) e v112 r e (G4 B4 D5 F5) e v112 r e (Ab4 C5 Eb5 Gb5) q v114 r q (G4 B4 D5 F5) e~ v112
+    Pizzicato: r q F3 q v102 r q F#3 e v104 r e G3 e v104 r e Ab3 q v106
+    Glockenspiel: r w r h
+    Drums: F#2 e D2 e F#2 e C2 e v106 F#2 e D2 e F#2 e C2 e v106 F#2 e D2 e F#2 e (C2 C#3) e~ v112
+
+  slice 330s..332.75s
+    ;# @frame {"time_seconds":330,"valence":0.15,"arousal":0.9,"tension":0.7,"description":"Breathless, high-velocity chase peak.","musical_evidence":"Dense roaring pass-bys and punchy brass hits sustain relentless speed."}
+    Clarinet: r e G5 e v90 r q. Ab5 e r q. A5 e r e
+    Brass: (G4 B4 D5 F5) e r q (F4 A4 C5 Eb5) q v110 r h.
+    Pizzicato: A3 q v108 C2 h v118 C2 q v86 r q.
+    Glockenspiel: r w r q.
+    Drums: (C2 C#3) e D2 q v106 C2 e v106 D2 e C2 e D2 e C2 e v108 D2 e C2 e D2 e
+
+phrase slapstick-stabs length=w w w w
+  slice 332.75s..333s
+    Clarinet: r e
+    Brass: (Bb3 D4 F4) e v102
+    Pizzicato: r e
+    Glockenspiel: r e
+    Drums: C2 e v108
+
+  slice 333s..336s
+    ;# @frame {"time_seconds":333,"valence":0.2,"arousal":0.85,"tension":0.65,"description":"Zipping finale of the chase burst.","musical_evidence":"Final high-speed zoom and horn cue pivot into rhythmic brass hits."}
+    Clarinet: r e Bb5 e v96 r e B5 e r e C6 e r e Db6 e r e D6 e r e Eb6 e v102
+    Brass: r q. (C4 E4 G4) e v102 r q. (D4 F#4 A4) e v104 r q. (Eb4 G4 Bb4) e~ v106
+    Pizzicato: r q C2 h v56 r h Db2 q~ v60
+    Glockenspiel: r w r h
+    Drums: D2 e C2 e D2 e C2 e v106 D2 e C2 e D2 e (C2 C#3) q v112 D2 q v104 r e
+
+  slice 336s..339s
+    ;# @frame {"time_seconds":336,"valence":0.25,"arousal":0.65,"tension":0.5,"description":"Playful, rhythmic slapstick interplay.","musical_evidence":"Staccato brass stabs trade phrases with comical rhythmic sputtering and ricochet SFX."}
+    Clarinet: E6 e F6 e F#6 e G6 q v108 Ab6 q v112 r h r e
+    Brass: (Eb4 G4 Bb4) e r q (E4 G#4 B4) q v108 r q (F4 A4 C5) q v110 r q (F#4 A#4 C#5) e v112
+    Pizzicato: Db2 q r h D2 h v64 r q
+    Glockenspiel: r w r h
+    Drums: r q. C2 e v96 r q. D2 e v96 r q. C2 e v98
+
+  slice 339s..340.75s
+    ;# @frame {"time_seconds":339,"valence":0.2,"arousal":0.7,"tension":0.55,"description":"Cheeky, escalating rhythmic stabs.","musical_evidence":"Sharp, accented brass chords build briskly in pitch and density."}
+    Clarinet: r h. r e
+    Brass: r e (G4 B4 D5) e v112 r e (Ab4 C5 Eb5) q v114 (A4 C#5 E5) q v116
+    Pizzicato: r q D2 q v66 r q Eb2 e~ v70
+    Glockenspiel: r h. r e
+    Drums: r q. (C2 D2) q v102 r q
+
+phrase disruptive-blast length=w w w h
+  slice 340.75s..342s
+    Clarinet: r h r e
+    Brass: (C2 Db2 Gb2 G2 C3) h v124 (C2 Gb2 C3) e~ v90
+    Pizzicato: Eb2 q. r q
+    Glockenspiel: r h r e
+    Drums: (C2 D2) q v106 r q (C2 D2) e~ v110
+
+  slice 342s..344s
+    ;# @frame {"time_seconds":342,"valence":0.1,"arousal":0.75,"tension":0.65,"description":"Tightening rhythmic riff before blast.","musical_evidence":"Fast ascending brass stabs drive directly into an abrupt disruption."}
+    Clarinet: r w
+    Brass: (C2 Gb2 C3) q. r h (C2 Gb2 C3) e~ v58
+    Pizzicato: r q Eb2 q v72 r q E2 q~ v78
+    Glockenspiel: r w
+    Drums: (C2 D2) e r q D2 e v110 D2 e D2 e v112 D2 e D2 e v114
+
+  slice 344s..345s
+    ;# @frame {"time_seconds":344,"valence":-0.3,"arousal":0.85,"tension":0.8,"description":"Sudden disruptive explosion.","musical_evidence":"Playful brass riff is abruptly cut short by a booming crash/explosion SFX."}
+    Clarinet: r h
+    Brass: (C2 Gb2 C3) h~
+    Pizzicato: E2 q r q
+    Glockenspiel: r h
+    Drums: D2 e D2 e v118 D2 e (C2 F2 C#3 A3) e~ v127
+
+  slice 345s..347s
+    ;# @frame {"time_seconds":345,"valence":-0.4,"arousal":0.65,"tension":0.7,"description":"Rumbling decay after the blast.","musical_evidence":"Explosive impact reverberates downward into darker orchestral silence."}
+    Clarinet: r w
+    Brass: (C2 Gb2 C3) q. (Db2 G2 Db3) h~ v62 (Db2 G2 Db3) e~
+    Pizzicato: r q F2 q v82 r q Gb2 q v88
+    Glockenspiel: r w
+    Drums: (C2 F2 C#3 A3) q. F2 q v92 r q.
+
+  slice 347s..347.75s
+    ;# @frame {"time_seconds":347,"valence":-0.55,"arousal":0.15,"tension":0.75,"description":"Dark, brooding low-register menace.","musical_evidence":"Low tuba, trombone, and bass strings enter softly with heavy, sinister chromatic harmonies."}
+    Clarinet: r q.
+    Brass: (Db2 G2 Db3) q.
+    Pizzicato: r q G2 e~ v96
+    Glockenspiel: r q.
+    Drums: r q.
+
+phrase sinister-crescendo length=w w w w w w w w
+  slice 347.75s..348s
+    Clarinet: r e
+    Brass: (D2 Ab2 D3) e~ v68
+    Pizzicato: G2 e
+    Glockenspiel: r e
+    Drums: r e
+
+  slice 348s..351s
+    ;# @frame {"time_seconds":348,"valence":-0.55,"arousal":0.2,"tension":0.75,"description":"Sinister, low-register creeping.","musical_evidence":"Slow, weighty brass movement establishes a bleak, menacing atmosphere."}
+    Clarinet: r w r q. E3 e~ v76
+    Brass: (D2 Ab2 D3) h.~ (D2 Ab2 D3) e (D2 Ab2 D3) h v72 (Eb2 A2 Eb3) e~ v78
+    Pizzicato: r q C2 q v116 r q C2 q v88 r h
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 351s..354s
+    ;# @frame {"time_seconds":351,"valence":-0.6,"arousal":0.25,"tension":0.8,"description":"Slow, ominous creeping dread.","musical_evidence":"Sustained, dissonant low brass chords creep incrementally upward in pitch and intensity."}
+    Clarinet: E3 q. F3 h v82 F#3 h v88 G3 e~ v94
+    Brass: (Eb2 A2 Eb3) h.~ (Eb2 A2 Eb3) e (Eb2 A2 Eb3) h v82 (E2 Bb2 E3 A3) e~ v88
+    Pizzicato: r h. C2 q v102 r h
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 354s..357s
+    ;# @frame {"time_seconds":354,"valence":-0.6,"arousal":0.35,"tension":0.85,"description":"Thickening, foreboding suspense.","musical_evidence":"Dense, brooding orchestral brass clusters swell steadily without harmonic release."}
+    Clarinet: G3 q. Ab3 h v100 r h r e
+    Brass: (E2 Bb2 E3 A3) h.~ (E2 Bb2 E3 A3) e (F2 B2 F3 Bb3) h v94 (Gb2 C3 Gb3 B3) e~ v102
+    Pizzicato: r q Db2 q v102 r q C2 q v104 r q B1 q v104
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 357s..360s
+    ;# @frame {"time_seconds":357,"valence":-0.6,"arousal":0.45,"tension":0.85,"description":"Intensifying dark brass crescendo.","musical_evidence":"Low-to-mid brass voices tighten in dissonance as ominous momentum grows."}
+    Clarinet: r w r h
+    Brass: (Gb2 C3 Gb3 B3) q. (G2 Db3 G3 C4) h v112 (C2 Db2 Gb2 G2 C3) q v122 r q (C2 F#2 B2) e~ v92
+    Pizzicato: r h. C3 e v100 r e Db3 e r e D3 e r e
+    Glockenspiel: r w r h
+    Drums: r q. F2 q v82 r q F2 q v88 r q F2 e~ v94
+
+  slice 360s..362s
+    ;# @frame {"time_seconds":360,"valence":-0.6,"arousal":0.55,"tension":0.85,"description":"Looming climax of dark tension.","musical_evidence":"Swelling dissonant chords push directly into an incoming rush of wind/whoosh SFX."}
+    Clarinet: r w
+    Brass: (C2 F#2 B2) q. r h r e
+    Pizzicato: r q Eb3 e r q. E3 q v92
+    Glockenspiel: r w
+    Drums: F2 e r q F2 e v98 F2 e F2 e v104 F2 e F2 e v110
+
+  slice 362s..363s
+    ;# @frame {"time_seconds":362,"valence":-0.55,"arousal":0.8,"tension":0.9,"description":"Violent sweep and abrupt impact.","musical_evidence":"Loud howling whoosh and sudden crash break the slow brass crescendo."}
+    Clarinet: r h
+    Brass: r q. (C3 F#3 B3) e~ v108
+    Pizzicato: Eb3 q D3 q
+    Glockenspiel: r h
+    Drums: F2 e F2 e v116 F2 e (C2 F2 C#3) e~ v124
+
+  slice 363s..363.75s
+    ;# @frame {"time_seconds":363,"valence":-0.55,"arousal":0.65,"tension":0.85,"description":"Reverberating shock into stark suspense.","musical_evidence":"Crash settles abruptly into heavy, tense orchestral anticipation."}
+    Clarinet: r q.
+    Brass: (C3 F#3 B3) e r q
+    Pizzicato: C3 q B2 e~
+    Glockenspiel: r q.
+    Drums: (C2 F2 C#3) e r q
+
+phrase stalking-scramble length=w w w w
+  slice 363.75s..366s
+    Clarinet: r h E6 e v112 C6 e v108 r q Eb5 e v96
+    Brass: r h (Db3 G3 C4) q v108 r q (C3 F#3 B3) e~ v110
+    Pizzicato: B2 e Bb2 q C3 e v104 G2 e C3 e G2 e Db3 e Ab2 e
+    Glockenspiel: r w r e
+    Drums: F2 q v94 r h. r e
+
+  slice 366s..369s
+    ;# @frame {"time_seconds":366,"valence":-0.55,"arousal":0.45,"tension":0.85,"description":"Stark, menacing punctuated peril.","musical_evidence":"Heavy, dry staccato brass chords separated by tense silences create stalking suspense."}
+    Clarinet: r e E5 e r e F5 e r e Gb5 e r e G5 e Ab5 e A5 e r e Bb5 e v90
+    Brass: (C3 F#3 B3) e r q (B2 F3 Bb3) q v110 r h. (C4 F#4 B4) e v110
+    Pizzicato: Db3 e Ab2 e D3 e A2 e D3 e A2 e Eb3 e v106 Bb2 e E3 e B2 e C2 q v116
+    Glockenspiel: r w r h
+    Drums: r q. (C2 F2) q v108 r h. (C2 F2) e~ v108
+
+  slice 369s..371s
+    ;# @frame {"time_seconds":369,"valence":-0.55,"arousal":0.5,"tension":0.85,"description":"Taut, ominous orchestral strikes.","musical_evidence":"Repeated forceful brass chords over low timpani weight maintain sharp anticipation."}
+    Clarinet: A5 e Ab5 e G5 e Gb5 e F5 e E5 e Eb5 e D5 e~
+    Brass: r e (Db4 G4 C5) e v110 r e (D4 Ab4 Db5) e v112 r q. (Eb4 A4 D5) e v112
+    Pizzicato: r h. F2 q v64
+    Glockenspiel: r w
+    Drums: (C2 F2) e r q (C2 F2) q v110 r q (C2 F2) e~ v110
+
+  slice 371s..371.75s
+    ;# @frame {"time_seconds":371,"valence":-0.25,"arousal":0.75,"tension":0.75,"description":"Sudden slapstick vocal jolt.","musical_evidence":"Sharp comedic shout/impact SFX breaks the ominous brass silence."}
+    Clarinet: D5 e Db5 q
+    Brass: r q.
+    Pizzicato: (A3 C4) q v58 (A3 C4) e~ v58
+    Glockenspiel: r q.
+    Drums: (C2 F2) e r q
+
+phrase final-dash length=w w w w w w q
+  slice 371.75s..372s
+    Clarinet: Bb5 s v108 r s
+    Brass: (E4 Bb4) e~ v104
+    Pizzicato: (A3 C4) e
+    Glockenspiel: r e
+    Drums: (C2 C#3) e~ v114
+
+  slice 372s..375s
+    ;# @frame {"time_seconds":372,"valence":-0.3,"arousal":0.75,"tension":0.75,"description":"Frantic, startled brass scramble.","musical_evidence":"Quick staccato brass bursts and a sharp yelp express sudden alarm."}
+    Clarinet: Bb5 e r e Bb5 s v108 r s Bb5 e r e C5 s D5 s E5 s F5 s G5 s A5 s B5 s C6 s D6 e E6 e F6 e
+    Brass: (E4 Bb4) e (Eb4 A4) q v100 (D4 Ab4) q v96 (C4 Gb4) q v92 (B3 F4) q v88 (Bb3 E4) q v84 r e
+    Pizzicato: C3 q v64 (G3 Bb3) q v58 (G3 Bb3) q v58 D2 q v64 (A3 D4) q v58 (A3 D4) q v58
+    Glockenspiel: r w r h
+    Drums: (C2 C#3) e r q D2 e v104 r e D2 e v104 r e D2 e v106 r q. D2 e v106
+
+  slice 375s..378s
+    ;# @frame {"time_seconds":375,"valence":-0.35,"arousal":0.65,"tension":0.7,"description":"Comical deflation and slide.","musical_evidence":"Descending brass slide drops rapidly in register before the next chase burst."}
+    Clarinet: G6 e Ab6 e v110 G6 e Gb6 e F6 e E6 e r h.
+    Brass: r q. (C4 E4 G4 Bb4) e v110 r e (C4 E4 G4 Bb4) e v110 r e (Db4 F4 Ab4 B4) q v112 r q (D4 F#4 A4 C5) e~ v112
+    Pizzicato: G2 q v64 (Bb3 D4) q v58 (Bb3 D4) q v58 C2 q v64 (G3 Bb3) q v58 (G3 Bb3) q v58
+    Glockenspiel: r w r h
+    Drums: r q. F2 q v96 A2 q v92 G2 q v88 F2 q v84 r e
+
+  slice 378s..381s
+    ;# @frame {"time_seconds":378,"valence":0.1,"arousal":0.85,"tension":0.75,"description":"Final frantic 'Meep Meep' dash.","musical_evidence":"Twin 'Meep Meep' calls and roaring engine rush surge through agitated accompaniment."}
+    Clarinet: r e C5 q v66 F5 h v70 E5 q G5 q.~ v68
+    Brass: (D4 F#4 A4 C5) e r q (C2 Gb2 C3) q v120 r h. r e
+    Pizzicato: C2 q v64 (G3 Bb3) q v58 (G3 Bb3) q v58 F2 q v64 (A3 C4) q v58 (A3 C4) q v58
+    Glockenspiel: r w r h
+    Drums: r q. C2 e v106 F#2 e D2 e F#2 e C2 e v108 F#2 e D2 e F#2 e C2 e v110
+
+  slice 381s..384s
+    ;# @frame {"time_seconds":381,"valence":-0.1,"arousal":0.8,"tension":0.7,"description":"Sharp comedic crash ending the final chase.","musical_evidence":"Roaring pass-by culminates in a crisp crash SFX that clears the chaotic texture."}
+    Clarinet: G5 e F5 q A5 h v72 G5 q Bb5 q.~ v70
+    Brass: r w r h
+    Pizzicato: r h E2 q v96 A2 q v106 E3 q A2 q
+    Glockenspiel: r w r h
+    Drums: D2 e C2 e D2 e D2 e v112 D2 e D2 e v114 D2 e (C2 F2 C#3) q v122 r q.
+
+  slice 384s..384.25s
+    ;# @frame {"time_seconds":384,"valence":0.55,"arousal":-0.1,"tension":0.15,"description":"Warm, whimsical, gentle relief.","musical_evidence":"Sudden shift to a light, lilting cartoon waltz melody in flute, oboe, and soft strings."}
+    Clarinet: Bb5 e
+    Brass: r e
+    Pizzicato: E3 e~
+    Glockenspiel: r e
+    Drums: r e
+
+phrase gentle-waltz length=w w w q
+  slice 384.25s..387s
+    Clarinet: A5 q C6 h v74 Bb5 q G5 q.~ v70
+    Brass: r w r q.
+    Pizzicato: E3 e D3 q v106 A2 q E3 q B2 q A2 q v108
+    Glockenspiel: r w r q.
+    Drums: r w r q.
+
+  slice 387s..390s
+    ;# @frame {"time_seconds":387,"valence":0.6,"arousal":-0.1,"tension":0.1,"description":"Charming, relaxed playful breather.","musical_evidence":"Smooth, flowing woodwind phrasing over gentle, consonant waltz accompaniment."}
+    Clarinet: G5 e F5 h. v66 r q A5 s v104 r s A5 e v104 r e
+    Brass: r w r h
+    Pizzicato: E3 q F#2 q C#3 q D3 q v108 E3 q A2 q v110
+    Glockenspiel: r w r h
+    Drums: r w r h
+
+  slice 390s..390.75s
+    ;# @frame {"time_seconds":390,"valence":0.6,"arousal":-0.05,"tension":0.1,"description":"Sweet, buoyant comic serenity.","musical_evidence":"Graceful lyrical woodwind contour continues calmly with warm orchestral support."}
+    Clarinet: E5 e v94 F#5 e G#5 e
+    Brass: r q.
+    Pizzicato: B2 q C#3 e~
+    Glockenspiel: r q.
+    Drums: r q.
+
+phrase finale-launch length=w w w
+  slice 390.75s..393s
+    Clarinet: E5 e v110 A5 e G#5 e F#5 e E5 e C#5 e A4 q B4 e
+    Brass: r h. (E3 G#3 B3 D4) q v106 r e
+    Pizzicato: C#3 e D3 q E3 q v112 E2 q r q
+    Glockenspiel: r w r e
+    Drums: r w r e
+
+  slice 393s..395s
+    ;# @frame {"time_seconds":393,"valence":0.6,"arousal":0.05,"tension":0.15,"description":"Gentle waltz winding toward the finale.","musical_evidence":"Warm woodwind phrasing slows lightly right before the final playful cue."}
+    Clarinet: C#5 e D5 e E5 e F#5 e G#5 e A5 q E5 e v112
+    Brass: r e (A3 C#4 E4) e v106 r q. (A3 C#4 E4) e v106 r q
+    Pizzicato: A2 q v116 r h.
+    Glockenspiel: r w
+    Drums: r w
+
+  slice 395s..396s
+    ;# @frame {"time_seconds":395,"valence":0.65,"arousal":0.45,"tension":0.25,"description":"Playful cue launching the finale.","musical_evidence":"Cheerful 'Meep Meep' calls punctuate the gentle waltz and trigger an upbeat orchestral pickup."}
+    Clarinet: A5 e G#5 e F#5 e E5 e
+    Brass: r e (D4 F#4 A4) e v108 r q
+    Pizzicato: r h
+    Glockenspiel: E6 e v102 A6 e G#6 e F#6 e
+    Drums: r h
+
+  slice 396s..396.75s
+    ;# @frame {"time_seconds":396,"valence":0.85,"arousal":0.85,"tension":0.15,"description":"Jubilant, exuberant closing theme.","musical_evidence":"Full-orchestra reprise of the fast opening motif (E-A-G#-F#-E-C# in saxes, trumpets, clarinet, and piano) with sparkling glockenspiel."}
+    Clarinet: C#5 e A4 e B4 e
+    Brass: r e (E3 G#3 B3 D4) e v108 r e
+    Pizzicato: r q.
+    Glockenspiel: E6 e C#6 e A5 e~
+    Drums: r e D2 e v98 D2 e v104
+
+phrase jubilant-finale length=w w w w w h
+  slice 396.75s..399s
+    Clarinet: C#5 e D5 e E5 e F#5 e G#5 s v114 A5 s B5 s C#6 s B5 s A5 s G#5 s F#5 s E5 e
+    Brass: r q (A3 C#4 E4) e v108 r q. (F#3 A3 C#4) e v108 r e (D3 F#3 A3) e~ v110
+    Pizzicato: r w r e
+    Glockenspiel: A5 e B5 e C#6 e D6 e E6 e F#6 e G#6 e A6 q
+    Drums: C2 q v104 (D2 F#2) q v100 C2 q v104 (D2 F#2) q v100 C2 e~ v106
+
+  slice 399s..402s
+    ;# @frame {"time_seconds":399,"valence":0.85,"arousal":0.85,"tension":0.15,"description":"Joyful, racing cartoon finale.","musical_evidence":"Bright, crisp brass fanfare, brisk woodwind runs, and buoyant bass drive forward cleanly."}
+    Clarinet: F#5 e G#5 e A5 e B5 e v115 C#6 e D6 e E6 e A4 s v112 C#5 s E5 s G#5 s A5 e v118 r q
+    Brass: (D3 F#3 A3) e (E3 G#3 B3) q v112 (A3 C#4 E4) q v112 (B3 D4 F#4) q v114 (C#4 E4 A4) q v116 (D4 F#4 B4) q v116 (E3 G#3 B3 D4) e~ v118
+    Pizzicato: r w r h
+    Glockenspiel: E6 e v104 A6 e G#6 e F#6 e E6 e C#6 e A5 q C#6 e D6 e E6 e F#6 e
+    Drums: C2 e (D2 F#2) q v102 C2 q v106 (D2 C#3) q v110 C2 q v106 (D2 F#2) q v102 C2 e~ v106
+
+  slice 402s..405s
+    ;# @frame {"time_seconds":402,"valence":0.85,"arousal":0.9,"tension":0.2,"description":"Exuberant final melodic sprint.","musical_evidence":"Rapid high glockenspiel and trumpet syncopations climb brightly toward the final cadence."}
+    Clarinet: r w r h
+    Brass: (E3 G#3 B3 D4) q. r q (A3 C#4 E4 A4) q v120 r h r e
+    Pizzicato: r w r h
+    Glockenspiel: G#6 s v108 A6 s B6 s C#7 s B6 s A6 s G#6 s F#6 s E6 e F#6 e G#6 e A6 e B6 e v110 C#7 e D7 e E7 e
+    Drums: C2 e (D2 F#2) q v102 C2 q v108 D2 q v108 C2 e v108 D2 e C2 e D2 e C2 e v110
+
+  slice 405s..406s
+    ;# @frame {"time_seconds":405,"valence":0.85,"arousal":0.85,"tension":0.15,"description":"Bright, energetic final cadence approach.","musical_evidence":"Full ensemble drives cleanly into the closing cartoon tag."}
+    Clarinet: r h
+    Brass: r h
+    Pizzicato: r h
+    Glockenspiel: E6 s v106 F#6 s G#6 s A6 s A6 q v116
+    Drums: D2 e C2 e D2 e D2 e v112
+
+  slice 406s..407s
+    ;# @frame {"time_seconds":406,"valence":0.85,"arousal":0.8,"tension":0.1,"description":"Cheeky, conclusive cartoon sign-off.","musical_evidence":"Comical final zip/boing flourish lands squarely on a crisp, bright tonic chord."}
+    Clarinet: r h
+    Brass: r h
+    Pizzicato: r h
+    Glockenspiel: r h
+    Drums: D2 e D2 e v116 D2 e r e
+
+  slice 407s..407.75s
+    ;# @frame {"time_seconds":407,"valence":0.8,"arousal":0.5,"tension":0.05,"description":"Clean, fully resolved joyful ending.","musical_evidence":"Final accented major-key orchestral hit decays cleanly into silence."}
+    Clarinet: r q.
+    Brass: r q.
+    Pizzicato: r q.
+    Glockenspiel: r q.
+    Drums: r e (C2 F2 C#3) q v124

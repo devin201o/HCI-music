@@ -1,0 +1,57 @@
+{
+  "expectedVersion": 1,
+  "replacements": [
+    {
+      "oldText": "D#4 s v40 D4 h v38",
+      "newText": "D#4 s v40 r e D5 s v63 r s G5 e v68 r e"
+    },
+    {
+      "oldText": "840ticks v48 (C2 F#2) e~ v52",
+      "newText": "840ticks v48 r e"
+    },
+    {
+      "oldText": "E6 q v78 Eb6 q D6 q Db6 q C6 q B5 q",
+      "newText": "E6 e v72 r e D6 s v66 r e. C6 e v69 r e B5 s v63 r e. r h"
+    },
+    {
+      "oldText": "(C2 F#2) h.~ (C2 F#2) e (C2 F#2) h v50 (B1 F2) e~ v54",
+      "newText": "r e (G3 B3) s v51 r s r q (E3 G3) e v47 r e r h."
+    },
+    {
+      "oldText": "r q G2 e v46 r q. Bb2 e v48 r q. A2 e v46 r e\n    Glockenspiel: r w r h",
+      "newText": "G2 e v61 r q. C3 e v58 r q. r h\n    Glockenspiel: r 1800ticks E6 s v76 r s E6 s v59 r e G6 s v68 r e."
+    },
+    {
+      "oldText": "Bb5 q v82 A5 q Ab5 q G5 q Gb5 q F5 q",
+      "newText": "r h r e. B5 s v72 A5 e v66 r e G5 s v70 r e. F#5 e v65 r e"
+    },
+    {
+      "oldText": "(B1 F2) h.~ (B1 F2) e (B1 F2) h v52 (Bb1 E2) e~ v56",
+      "newText": "C3 s v63 r e. G2 e v54 r e r w"
+    },
+    {
+      "oldText": "r q E2 e v46 r q. G2 e v46 r q. B2 e v48 r e",
+      "newText": "r h. G2 e v59 r q. D3 e v54 r e"
+    },
+    {
+      "oldText": "E5 q v86 Eb5 q D5 q Db5 q C5 e B4 e Bb4 e A4 e",
+      "newText": "E5 e v73 r e D5 s v64 r e. C5 e v70 r e B4 s v64 r e. B4 s v69 r s A4 s v63 r s G4 e v70 F#4 s v62 r s"
+    },
+    {
+      "oldText": "(Bb1 E2) h.~ (Bb1 E2) e (Bb1 E2) h v54 r e",
+      "newText": "r e (C3 G3) e v49 r h r e (G3 B3) e v48 r h"
+    },
+    {
+      "oldText": "r q Bb2 e v46 r q. E2 e v48",
+      "newText": "r q C3 e v53 r q. E3 e v51"
+    },
+    {
+      "oldText": "Ab4 e G4 e Gb4 e F4 e r w",
+      "newText": "F#4 s v69 r s E4 s v63 r s D4 s v67 r s C4 s v60 r s r w"
+    },
+    {
+      "oldText": "\"anchors\":[]",
+      "newText": "\"anchors\":[{\"tick\":226440,\"v\":0.27,\"a\":0.32,\"t\":0.4},{\"tick\":227520,\"v\":0.65,\"a\":0.42,\"t\":0.16},{\"tick\":230400,\"v\":0.64,\"a\":0.32,\"t\":0.18},{\"tick\":233280,\"v\":0.6,\"a\":0.44,\"t\":0.19},{\"tick\":236160,\"v\":0.53,\"a\":0.32,\"t\":0.23},{\"tick\":239040,\"v\":0.49,\"a\":0.16,\"t\":0.11}]"
+    }
+  ]
+}

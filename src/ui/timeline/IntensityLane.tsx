@@ -6,6 +6,7 @@ import { LAYER_NAMES, clamp, uid } from '../../model/types';
 import { useDoc, useStore } from '../../state/store';
 import { GhostButtons } from './GhostButtons';
 import { MoodLayer } from './MoodLane';
+import { TrajectoryLayer } from './TrajectoryLayer';
 import type { LaneProps } from './drag';
 import { drag } from './drag';
 import { INTENSITY_H, INTENSITY_PAD as PAD, intensityY, valueAtY } from './geometry';
@@ -112,6 +113,7 @@ export function IntensityLane({ px, width }: LaneProps) {
       height={INTENSITY_H}
       onPointerDown={onBackground}
     >
+      {doc.moodTrajectory && <TrajectoryLayer px={px} width={width} trajectory={doc.moodTrajectory} behindIntensity />}
       <MoodLayer px={px} width={width} height={INTENSITY_H} active={tool === 'mood'} />
       {LAYER_NAMES.filter((l) => LAYERS[l].threshold > 0).map((l) => (
         <line key={l} className="threshold" x1={0} x2={width} y1={intensityY(LAYERS[l].threshold)} y2={intensityY(LAYERS[l].threshold)} />

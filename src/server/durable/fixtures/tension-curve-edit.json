@@ -1,0 +1,53 @@
+{
+  "expectedVersion": 1,
+  "replacements": [
+    {
+      "oldText": "C5 e v68 r e E5 e r e G5 e r e",
+      "newText": "Db6 e v68 r e Eb6 e r e C6 q v72"
+    },
+    {
+      "oldText": "E5 e r w r q.",
+      "newText": "Db6 q v70 r q Eb6 q r q Db6 q F6 e Ab5 e"
+    },
+    {
+      "oldText": "F2 q B2 q Gb2 q v100 C3 q G2 q v104 r q",
+      "newText": "F2 q C3 q G2 q v94 D3 q C3 q v94 r q"
+    },
+    {
+      "oldText": "C6 e v88 Gb5 e Eb6 e Gb5 e D6 e Ab5 e B5 e Ab5 e C6 e v88 Gb5 e Eb6 e Gb5 e",
+      "newText": "C6 e v88 A5 e E6 e G5 e D6 e G5 e B5 e G5 e C6 e v86 G5 e E6 e G5 e"
+    },
+    {
+      "oldText": "Eb5 e v72 r e Gb5 e r e Ab5 e r e",
+      "newText": "D5 e v72 r e E5 e r e G5 e r e"
+    },
+    {
+      "oldText": "(C2 F#2 B2) h v96 (Db2 G2 C3) q.~ v98",
+      "newText": "(Bb2 D3 F3) h v90 (Bb2 D3 F3) q.~ v92"
+    },
+    {
+      "oldText": "C6 e v90 Ab5 e E6 e Ab5 e B5 e F5 e D6 e F5 e Bb5 e v90 E5 e Db6 e E5 e",
+      "newText": "D6 e v88 F5 e Bb5 e F5 e D6 e F5 e G6 e D6 e Bb5 e v88 F5 e D6 e F5 e"
+    },
+    {
+      "oldText": "(Db2 G2 C3) e (C2 F#2 B2) h v100 (D2 Ab2 Db3) q.~ v102",
+      "newText": "(Bb2 D3 F3) e (G2 B2 D3) h v96 (G2 Bb2 F3) q.~ v100"
+    },
+    {
+      "oldText": "(D2 Ab2 Db3) e (Eb2 A2 D3) q.~ v106",
+      "newText": "(G2 Bb2 F3) e (Eb2 Bb2 D3) q.~ v106"
+    },
+    {
+      "oldText": "(Eb2 A2 D3) h~ (Eb2 A2 D3) e",
+      "newText": "(Eb2 Bb2 D3) h~ (Eb2 A2 D3) e"
+    },
+    {
+      "oldText": "Clarinet: F6 e v80 r q",
+      "newText": "Clarinet: F6 e v80 Gb6 e v84 B6 e v86"
+    },
+    {
+      "oldText": ";# @mood {\"startTick\":123960,\"endTick\":147600,\"anchors\":[]}",
+      "newText": ";# @mood {\"startTick\":123960,\"endTick\":147600,\"anchors\":[{\"tick\":123960,\"v\":-0.3,\"a\":-0.35,\"t\":0.27},{\"tick\":129360,\"v\":0.3,\"a\":0.42,\"t\":0.82},{\"tick\":132240,\"v\":0.28,\"a\":0.45,\"t\":0.9},{\"tick\":132360,\"v\":0.28,\"a\":0.45,\"t\":0.89},{\"tick\":132480,\"v\":0.32,\"a\":0.44,\"t\":0.41},{\"tick\":132600,\"v\":0.32,\"a\":0.44,\"t\":0.38},{\"tick\":135480,\"v\":0.32,\"a\":0.44,\"t\":0.14},{\"tick\":137400,\"v\":0.31,\"a\":0.45,\"t\":0.13},{\"tick\":139320,\"v\":0.23,\"a\":0.48,\"t\":0.27},{\"tick\":140400,\"v\":-0.29,\"a\":0.54,\"t\":0.4},{\"tick\":142200,\"v\":-0.34,\"a\":0.6,\"t\":0.76},{\"tick\":142320,\"v\":-0.35,\"a\":0.61,\"t\":0.82},{\"tick\":143040,\"v\":-0.36,\"a\":0.63,\"t\":0.9},{\"tick\":146400,\"v\":-0.35,\"a\":0.75,\"t\":0.87},{\"tick\":147120,\"v\":-0.3,\"a\":0.81,\"t\":0.99},{\"tick\":147600,\"v\":-0.31,\"a\":0.82,\"t\":1}]}"
+    }
+  ]
+}

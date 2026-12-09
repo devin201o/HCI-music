@@ -3,7 +3,7 @@ import DrawIcon from '@mui/icons-material/Draw';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import VideoFileIcon from '@mui/icons-material/VideoFile';
 import type { ReactNode } from 'react';
-import { MOODS } from '../config/mappings';
+import { moodConfig } from '../config/moodSpace';
 import { useStore } from '../state/store';
 import { pickVideo } from './loadVideo';
 
@@ -23,8 +23,8 @@ export function ToolRail() {
       id: 'mood',
       icon: <BrushIcon fontSize="inherit" />,
       label: 'Paint mood',
-      hint: `Drag across the intensity lane to paint ${MOODS[moodTool].label.toLowerCase()} (pick the mood in the toolbar); drag a mood's edges to resize it`,
-      color: MOODS[moodTool].color,
+      hint: `Drag across the intensity lane to paint ${moodConfig(moodTool).label.toLowerCase()} (pick the mood in the toolbar); drag a mood's edges to resize it`,
+      color: moodConfig(moodTool).color,
     },
   ];
 

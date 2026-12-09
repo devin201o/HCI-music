@@ -1,0 +1,60 @@
+import { TICKS_PER_SECOND, type Paint } from './revise';
+import type { TensionPoint } from './tensionCurve';
+
+export const REPLAY_HEADER = 'X-Arc-Revise-Replay';
+export const REPLAY_RANGE = { startTick: 226440, endTick: 239520 };
+// Metadata used to compute the captured hash. Reuse it so renaming or copying the MP4 doesn't affect the match.
+export const REPLAY_VIDEO_IDENTITY = ['Wile E Coyote & The Road Runner E33 - Hairied and Hurried.ia.mp4', 22675147, 1796518527064] as const;
+export const REPLAY_VIDEO_KEY = '061ddbd93c232260339a3855a7cb79493a298895fa87a0a9a5dd4c6690283593';
+export const REPLAY_HINT = 'Paint Wry amusement near 3:56–4:10 or Wicked glee near 2:44–2:51. Each replay uses its own saved take and prompt.';
+export const REPLAY_ADDENDUM = 'Hit the Coyote’s grin at 2:45 with a wonky, smug little brass fanfare—more sneaky than scary.';
+export const REPLAY_ADDENDUM_RANGE = { startTick: 157320, endTick: 163800 };
+export const WICKED_GLEE_TARGET = { v: 0.5, a: 0.95, t: 0.65 };
+export const REPLAY_ADDENDUM_HINT = 'Paint Wicked glee (V +0.50, A +0.95, T 0.65) near 2:44–2:51. The replay uses its scripted addendum.';
+export const REPLAY_TENSION_HINT = 'Start near 2:09. Trace the guide’s rise, dip, and second rise through 2:34.';
+export const REPLAY_TENSION_RANGE = { startTick: 123960, endTick: 147600 };
+export const REPLAY_TENSION_CURVE: readonly TensionPoint[] = [
+  { tick: 123960, t: 0.27 }, { tick: 129360, t: 0.82 }, { tick: 132240, t: 0.9 }, { tick: 132360, t: 0.89 },
+  { tick: 132480, t: 0.41 }, { tick: 132600, t: 0.38 }, { tick: 135480, t: 0.14 }, { tick: 137400, t: 0.13 },
+  { tick: 139320, t: 0.27 }, { tick: 140400, t: 0.4 }, { tick: 142200, t: 0.76 }, { tick: 142320, t: 0.82 },
+  { tick: 143040, t: 0.9 }, { tick: 146400, t: 0.87 }, { tick: 147120, t: 0.99 }, { tick: 147600, t: 1 },
+];
+export const REPLAY_TENSION_TOLERANCE = 8 * TICKS_PER_SECOND;
+const PAINT_TOLERANCE = 10 * TICKS_PER_SECOND;
+const MIN_PAINT_OVERLAP = 2 * TICKS_PER_SECOND;
+
+const MOOD_REPLAYS = [
+  { range: REPLAY_RANGE, target: { v: 0.55, a: 0.35, t: 0.20 }, prompt: undefined },
+  { range: REPLAY_ADDENDUM_RANGE, target: WICKED_GLEE_TARGET, prompt: REPLAY_ADDENDUM },
+];
+
+export function snapReplayPaint(paint: Paint, limit: number): Paint | undefined {
+  if (paint.tensionCurve) return;
+  const { v, a, t } = paint.target;
+  for (const { range, target, prompt } of MOOD_REPLAYS) {
+    // A real overlap keeps live paints outside scripted passages from snapping.
+    const overlap = Math.min(paint.endTick, range.endTick) - Math.max(paint.startTick, range.startTick);
+    if (Math.abs(v - target.v) <= 0.22 && Math.abs(a - target.a) <= 0.22 && Math.abs(t - target.t) <= 0.12
+      && Math.abs(paint.startTick - range.startTick) <= PAINT_TOLERANCE
+      && Math.abs(paint.endTick - range.endTick) <= PAINT_TOLERANCE
+      && overlap >= MIN_PAINT_OVERLAP && range.endTick <= limit * TICKS_PER_SECOND) {
+      return { ...paint, ...range, prompt };
+    }
+  }
+}
+
+export function snapReplayTension(paint: Paint, limit: number): Paint | undefined {
+  const points = paint.tensionCurve;
+  const { startTick, endTick } = REPLAY_TENSION_RANGE;
+  if (!points?.length || endTick > limit * TICKS_PER_SECOND
+    || Math.abs(paint.startTick - startTick) > REPLAY_TENSION_TOLERANCE
+    || Math.abs(paint.endTick - endTick) > REPLAY_TENSION_TOLERANCE) return;
+
+  // Any recognizable rise–dip–rise works; the peaks and dip needn't line up with the guide.
+  const hasDip = points.some((dip, i) =>
+    points.slice(0, i).some(peak => peak.t >= Math.max(points[0].t + 0.10, dip.t + 0.15))
+    && points.slice(i + 1).some(peak => peak.t >= dip.t + 0.15));
+  if (!hasDip) return;
+  const tensionCurve = REPLAY_TENSION_CURVE.map(point => ({ ...point }));
+  return { ...paint, ...REPLAY_TENSION_RANGE, prompt: undefined, target: { ...paint.target, t: tensionCurve[0].t }, tensionCurve };
+}
