@@ -79,8 +79,8 @@ for non-experts to write and detached from the scene itself. We propose
 musical direction becomes a reusable mood widget that users can paint,
 sample, and modulate with a tension curve on a familiar video editing
 timeline. Users create and shape these widgets through several modalities:
-dragging a frame directly out of the video, picking a color from the
-predefined mood trajectory, or specifying a mood with the mood wheel
+dragging a frame directly out of the video, sampling a mood from the
+timeline, or specifying a mood with the mood wheel
 and/or a text prompt. Our design builds on instrumental interaction and
 its principles of reification, polymorphism and reuse, extends direct
 manipulation interfaces for large language models such as
@@ -136,10 +136,11 @@ remain separate from the video the sound is meant to accompany.
 To address these limitations, we propose \textbf{Thalia}, a scene-aware
 soundtrack sketching tool (Figure~\ref{fig:teaser}). Thalia adopts the
 familiar layout of video editing software, letting users build on their
-existing understanding of previews, timelines and tracks. Its central idea
-is that everything the user creates becomes a \emph{mood widget}: a
-reusable representation of a musical idea, combining valence, arousal, and
-tension, a mood description, or an optional prompt tied to the scene.
+existing understanding of previews, timelines and tracks. A \emph{mood widget}
+is a reusable representation of a musical idea that specifies where the
+intended mood falls on three scales: valence, arousal, and tension. It can
+also include a prompt for describing the scene or adding more precise
+musical language.
 Widgets are kept in a side dock. To revise the soundtrack, users paint a
 target mood across a passage on the timeline. Users create and shape widgets through several
 interactions: dragging a frame straight out of the video; defining moods
@@ -419,8 +420,8 @@ Thalia provides three tools for working with the mood trajectory
   \item \textbf{Draw tension curve}~\toolicon{icons/icon_draw_tension_curve}. Users draw
         directly on the Mood trajectory lane
         (Figure~\ref{fig:timeline}(7)). The vertical position of the curve
-        maps directly to tension, scaling from low at the bottom to high
-        at the top. The revision AI agent edits the score to follow
+        maps directly to tension, scaling from low to high with height.
+        The revision AI agent edits the score to follow
         the user's drawn curve while keeping valence and arousal as close
         as possible to their original values.
   \item \textbf{Pick from trajectory}~\toolicon{icons/icon_pick_from_trajectory}. Acting
@@ -497,8 +498,10 @@ makes high-level emotional steering accessible, but introduces a gulf of
 execution when a user has something more specific in mind. Because the
 direct-manipulation controls intentionally abstract away low-level score
 parameters, users cannot express fine-grained musical edits through the
-timeline alone and must fall back on free-text prompts, reintroducing the
-ambiguity and trial-and-error that Thalia was designed to avoid.
+timeline alone. Using the \textbf{Paint mood} tool and attaching a prompt
+is the only way to perform precise edits. This interaction is meant to
+offer more control but reintroduces the ambiguity and trial-and-error
+that Thalia was designed to avoid.
 
 %% ===========================================================================
 \section{Planned Evaluation}
@@ -540,10 +543,15 @@ non-musicians and amateur video editors---people who know how a scene
 should feel but lack the musical knowledge to write effective prompts.
 Each participant will complete one re-scoring task with Thalia (using the
 mood wheel, timeline painting, and reference mood gradient) and one with a
-text-prompt baseline that accepts a typed prompt and timestamp range. Both
-interfaces will use the same video player, language model, and audio
-renderer so that observed differences stem solely from the interaction
-design.
+text-prompt baseline. In the text-prompt condition, participants can watch,
+scrub, and replay the clip, but they request all edits through a single
+text field. To target a specific passage, they must include its start and
+end times in the prompt itself (e.g., ``Make the music more suspenseful
+from 0:10 to 0:18''). Both interfaces will use the same video player and
+language model. Both will
+compile the score to MIDI and render the resulting MIDI track to audio
+using the same pipeline, so the study can isolate the effect of the
+interaction design.
 
 Each session will last roughly 30 minutes. After a brief walkthrough,
 participants will re-score two different 30-second video clips, one per
@@ -556,6 +564,24 @@ complete the System Usability Scale (SUS)~\cite{brooke1996sus},
 NASA-TLX~\cite{hart1988nasatlx}, and short 5-point ratings of perceived
 control and satisfaction, followed by a 5-minute exit interview on what
 felt awkward and which workflow they preferred.
+
+%% ===========================================================================
+\section{Conclusion}
+%% ===========================================================================
+
+Many beginners know how a scene should feel but lack the musical skills
+to turn that intention into a soundtrack. We built Thalia so users can
+paint target moods across passages on a video timeline and draw tension
+curves to shape how suspense builds in the music.
+
+We have not yet evaluated Thalia. Our planned listening benchmark will
+test whether revisions convey the intended mood, and our comparative
+user study will test whether Thalia is easier to use than a text-prompt
+baseline. Repeating the same edit can produce different results, and
+fine-grained edits still require text prompts. If the approach proves
+useful, beginners could try out a musical direction before finishing a
+film, and directors could give composers something to listen to when
+describing what a scene needs.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
