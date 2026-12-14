@@ -26,6 +26,8 @@
 \newcommand{\toolicon}[1]{\raisebox{-0.2\height}{\includegraphics[height=1.1em]{#1}}}
 %% \newcommand{\toolicon}[1]{\ph{#1 icon}}
 
+\usepackage{tikz}
+
 \begin{document}
 
 \title{Thalia: Scene-Aware Soundtrack Sketching with Reusable Mood Widgets}
@@ -504,8 +506,10 @@ offer more control but reintroduces the ambiguity and trial-and-error
 that Thalia was designed to avoid.
 
 %% ===========================================================================
-\section{Planned Evaluation}
+\section{Future Work}
 %% ===========================================================================
+
+\subsection{Planned Evaluation}
 
 Evaluating Thalia requires answering two separate questions: whether
 painted moods produce music that matches the intended emotion, and whether
@@ -514,7 +518,7 @@ Following standard practice for generative music
 systems~\cite{yang2020evaluation}, we plan to pair a
 listening benchmark with a comparative user study.
 
-\subsection{Study 1: Mood-Accuracy Benchmark}
+\subsubsection{Study 1: Mood-Accuracy Benchmark}
 
 To test whether the revision pipeline translates painted moods into
 recognizable musical changes, we will select 12 to 15 intervals from a
@@ -535,7 +539,7 @@ random chance, alongside smoothness ratings and the technical pass rate,
 will establish whether the backend reliably carries out mood edits before
 evaluating the user interface itself.
 
-\subsection{Study 2: Comparative User Study}
+\subsubsection{Study 2: Comparative User Study}
 
 To test whether Thalia helps users steer a soundtrack more easily than
 text prompting, we will run a within-subjects study with 12 to 16
@@ -564,6 +568,56 @@ complete the System Usability Scale (SUS)~\cite{brooke1996sus},
 NASA-TLX~\cite{hart1988nasatlx}, and short 5-point ratings of perceived
 control and satisfaction, followed by a 5-minute exit interview on what
 felt awkward and which workflow they preferred.
+
+\subsection{System Improvements}
+
+There are also a few things we would like to add to Thalia itself.
+
+The first one is syncing the music with what happens on screen. Right now a
+mood is painted over a whole passage, which works for setting the tone of a
+scene but not for a single moment. If Bob wants a hit exactly when the
+coyote lands at the bottom of a cliff, he has no good way to ask for it. We
+plan to let users place a marker on a video frame so that the music accents
+that point. Fitting this accent into the existing tempo will probably be
+the hard part.
+
+Another interesting exploratory path is about sound effects. We could use a
+similar interaction but to target what sound the actual object produces
+instead of the music associated with the mood. We could have something
+where users can drag in a frame, try a few suggested effects and move them
+around, similar to what MoSound does for motion graphics~\cite{huang2026mosound}.
+
+Finally, we want to make trying ideas faster. At the moment every revision
+needs a full generation, which can negatively impact the users' credits or
+time. To get an actual track that they like, it could take the user
+multiple runs. A quick rough preview would let them hear the direction
+first and only then generate the full version (Figure~\ref{fig:preview-mockup}). We would also
+keep these previews in a history, so that an earlier idea is not lost when
+a new one is tried. This only works if the preview sounds reasonably close
+to the final music, which is something we would still need to verify.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=0.55cm]
+    \node[anchor=east] at (0,0) {Score};
+    \fill[gray!20] (0.1,-0.4) rectangle (7,0.4);
+    \fill[red!35] (2.4,-0.4) rectangle (4.8,0.4);
+    \node at (3.6,0) {painted: Tense};
+    \foreach \name/\y/\shade in {Preview A/-1.2/25, Preview B/-2.2/45, Preview C/-3.2/35} {
+      \node[anchor=east] at (0,\y) {\name};
+      \draw[rounded corners=1pt, fill=red!\shade] (2.4,\y-0.4) rectangle (4.8,\y+0.4);
+      \node[anchor=west] at (4.9,\y) {$\triangleright$ Play \quad Keep};
+    }
+  \end{tikzpicture}
+  \caption{Mock-up of rough previews: three saved previews of the same
+  painted passage, each playable against the video before one is kept and
+  fully generated.}
+  \Description{A timeline with a grey score lane containing a red passage
+  labelled painted: Tense. Under the passage are three alternative red
+  segments, Preview A, Preview B and Preview C, each with Play and Keep
+  controls.}
+  \label{fig:preview-mockup}
+\end{figure}
 
 %% ===========================================================================
 \section{Conclusion}
