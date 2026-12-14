@@ -57,13 +57,13 @@
   \includegraphics[width=\textwidth]{figures/thalia_teaser.pdf}
   \caption{Overview of Thalia's interface, organized into four main areas:
   the central Video Preview, (1) the left Reference Cue and Live Mood panel,
-  (2) the right Paint Mood panel with its 2D affect wheel and reusable Mood
+  (2) the right Paint Mood panel with its 2D mood wheel and reusable Mood
   palette, and (3--4) the bottom Mood Trajectory timeline for painting moods,
   sketching tension curves, and sampling existing passages.}
   \Description{A video-editor-style interface for Thalia featuring a central
   video preview, a left panel showing a synchronized reference cue with
   valence, arousal, and tension coordinates and a live mood wheel, a right
-  Paint Mood panel with a mood search bar, color-coded 2D affect wheel, saved
+  Paint Mood panel with a mood search bar, color-coded 2D mood wheel, saved
   mood palette, sliders, and optional prompt box, and a bottom timeline with
   Video and Mood Trajectory lanes.}
   \label{fig:teaser}
@@ -80,7 +80,7 @@ musical direction becomes a reusable mood widget that users can paint,
 sample, and modulate with a tension curve on a familiar video editing
 timeline. Users create and shape these widgets through several modalities:
 dragging a frame directly out of the video, picking a color from the
-predefined mood trajectory, or specifying a mood with the color wheel
+predefined mood trajectory, or specifying a mood with the mood wheel
 and/or a text prompt. Our design builds on instrumental interaction and
 its principles of reification, polymorphism and reuse, extends direct
 manipulation interfaces for large language models such as
@@ -140,9 +140,8 @@ existing understanding of previews, timelines and tracks. Its central idea
 is that everything the user creates becomes a \emph{mood widget}: a
 reusable representation of a musical idea, combining valence, arousal, and
 tension, a mood description, or an optional prompt tied to the scene.
-Widgets are kept in a side dock and can be placed on the timeline,
-stretched over the section of the video they should accompany, and used to
-generate or modify a track. Users create and shape widgets through several
+Widgets are kept in a side dock. To revise the soundtrack, users paint a
+target mood across a passage on the timeline. Users create and shape widgets through several
 interactions: dragging a frame straight out of the video; defining moods
 with the mood wheel, sliders, or text prompts; or picking existing moods
 directly from the timeline. The system allows users to generate a whole
@@ -161,7 +160,7 @@ visible mood objects and receive immediate feedback, narrowing the gap
 between what they imagine and what the model produces. Painting serves as
 an \emph{interface metaphor}~\cite{neale1997metaphors}: we adapt a subset
 of emotions from James A.\ Russell's Circumplex Model of
-Affect~\cite{russell1980circumplex} to a color palette and wheel, where
+Affect~\cite{russell1980circumplex} to a color-coded mood wheel, where
 colors adjust the mood applied to the generated track, users apply them
 along the timeline with a brush (\textbf{Paint mood}), and users sample a prior
 moment with a color picker (\textbf{Pick from trajectory}). Because music and sound
@@ -281,8 +280,8 @@ generated score (Figure~\ref{fig:reference-cue}(2)). As users edit and
 paint new moods onto the timeline, the cues update live so that the text
 and coordinates stay aligned with the current soundtrack.
 
-The lower section displays \textbf{Live mood} by continuously sampling the
-active soundtrack and visualizing it on the mood wheel
+The lower section displays \textbf{Live mood} by sampling the mood trajectory
+at the playhead and plotting the resulting mood on the mood wheel
 (Figure~\ref{fig:reference-cue}(4)). During active playback, a point on
 the wheel traces a fading motion trail of the last few seconds. Together
 with the live cues, this helps bridge Norman's gulf of evaluation \cite{norman2013design}. With
@@ -301,7 +300,7 @@ reification and reuse.
 Musical notation and theory are often difficult to grasp for creators
 without a musical background. By contrast, emotions and moods are familiar
 concepts across most creative fields. Drawing on Russell's Circumplex
-Model of Affect (Figure~\ref{fig:circumplex}) and a color wheel to
+Model of Affect (Figure~\ref{fig:circumplex}) and a mood wheel to
 represent the emotional spectrum, we combined these concepts to facilitate
 mood selection in the \textbf{Paint Mood} panel (Figure~\ref{fig:paint-mood}).
 Russell's model has made the leap from psychology to music with the advent
@@ -315,7 +314,7 @@ and the vertical axis represents the arousal--sleep dimension
 circumplex model can lie at opposite ends in arousal---for example,
 \emph{Alarmed} and \emph{Tired} sit at opposite poles on the arousal scale
 while remaining similar in valence. The interface lets users select a mood
-directly from the color wheel or adjust the \textbf{Valence} and \textbf{Arousal} sliders.
+directly from the mood wheel or adjust the \textbf{Valence} and \textbf{Arousal} sliders.
 Colors are superimposed over the circumplex model to help users identify
 and differentiate moods (Figure~\ref{fig:paint-mood}(2)).
 
@@ -323,11 +322,11 @@ and differentiate moods (Figure~\ref{fig:paint-mood}(2)).
   \centering
   \includegraphics[width=0.9\columnwidth]{figures/paint-mood.pdf}
   \caption{The Paint Mood panel: (1) LLM-powered mood search bar, (2) 2D
-  color-coded affect wheel, (3) Mood palette for reusing saved widgets,
+  color-coded mood wheel, (3) Mood palette for reusing saved widgets,
   and (4) Valence, Arousal, and Tension sliders with optional widget name
   and prompt fields.}
   \Description{A vertical Paint Mood panel containing a search bar labeled
-  ``Describe a mood or scene'' with a Find button, a color-coded 2D affect
+  ``Describe a mood or scene'' with a Find button, a color-coded 2D mood
   wheel marked with Tense, Triumphant, Uneasy, Sad, and Calm, a Mood
   palette box containing a saved ``carefree joy'' swatch and delete icon,
   Valence, Arousal, and Tension sliders, and Name and Prompt input boxes.}
@@ -369,9 +368,9 @@ the Paint Mood panel; the widget is then stored in the \textbf{Mood palette}
   tools (Paint mood, Draw tension curve, Pick from trajectory), (2) active
   take status and selected passage, (3) reference toggle and history
   controls (Undo, Redo, Reset to baseline), (4) Video contact-sheet lane,
-  (5) Mood trajectory lane showing color-coded valence/arousal gradients,
-  (6) a painted passage re-scored as \emph{Tense}, and (7) a sketched
-  dashed tension curve.}
+  (5) Mood trajectory lane showing color-coded valence/arousal gradients
+  and a dashed tension line for the displayed score, (6) a painted passage
+  re-scored as \emph{Tense}, and (7) the user's drawn tension target.}
   \Description{A wide video timeline interface. Along the top bar are
   three tool buttons (Paint mood, Draw tension curve, Pick from
   trajectory), take status text (``Original take active, Passage 3:20--4:10
@@ -380,7 +379,7 @@ the Paint Mood panel; the widget is then stored in the \textbf{Mood palette}
   to 6:30: a Video lane with Scenes 1--8, and a Mood trajectory lane
   colored in pastel bands labeled Calm, Triumphant, Calm, Uneasy, Tense
   (highlighted as a hatched painted passage), Uneasy, Sad, and Calm, with
-  a dashed tension curve plotted across the full duration.}
+  a dashed tension line plotting the score's tension across the full duration.}
   \label{fig:timeline}
 \end{figure*}
 
@@ -392,8 +391,8 @@ video frames with markers for detected cuts. The second lane, \textbf{Mood
 trajectory} (Figure~\ref{fig:timeline}(5)), is dedicated to the score and
 lets users see how its mood changes over time and revise it directly on
 the timeline. Both lanes show placeholders until the user uploads a video.
-Thalia then analyzes the video using a multimodal AI model to generate a
-temporary MIDI track and its associated mood trajectory.
+Thalia then analyzes the video using a multimodal AI model to generate an
+initial score and its associated mood trajectory.
 
 A \emph{mood trajectory} describes how the score's valence, arousal, and tension
 (V/A/T) change over time. In the Mood trajectory lane, a horizontal
@@ -414,14 +413,14 @@ Thalia provides three tools for working with the mood trajectory
         textual prompt in the same panel to guide the revision. Thalia
         passes the selected passage, target mood, optional prompt, and
         surrounding musical context to an AI agent responsible for
-        revising the MIDI track. The agent edits only the selected passage
+        revising the score. The agent edits only the selected passage
         to reflect the target mood, and the change is immediately
         reflected in both the audio and the mood trajectory visualization.
   \item \textbf{Draw tension curve}~\toolicon{icons/icon_draw_tension_curve}. Users draw
         directly on the Mood trajectory lane
         (Figure~\ref{fig:timeline}(7)). The vertical position of the curve
         maps directly to tension, scaling from low at the bottom to high
-        at the top. The revision AI agent edits the MIDI score to follow
+        at the top. The revision AI agent edits the score to follow
         the user's drawn curve while keeping valence and arousal as close
         as possible to their original values.
   \item \textbf{Pick from trajectory}~\toolicon{icons/icon_pick_from_trajectory}. Acting
@@ -441,18 +440,21 @@ sending the rough cut to a composer, he wants to specify the style of
 music for this specific episode. Typically, he would attach a temporary
 track from a previous episode or a stock library that has no awareness of
 the scene. Instead, Bob opens Thalia and loads the video. The system
-analyzes the video's content and generates an initial mood trajectory.
+analyzes the video's content and generates an initial score and its associated
+mood trajectory.
 
-Bob listens to the generated track for the first time. Pausing at 2:46, he
+Bob listens to the soundtrack for the first time. Pausing at 2:46, he
 reads the \textbf{Reference cue} (Figure~\ref{fig:reference-cue}(1--2))---``Eerie,
 suspended, vulnerability''---and checks the \textbf{Live mood} indicator.
-Interested in that mood, he drags it into the \textbf{Mood palette} for later use.
+Interested in that mood, he drags it into the \textbf{Mood palette} to save it
+as a mood widget.
 He resumes playback, hears an unexpected melody, and pauses again. Wanting
 a different emotional beat, he selects his previously saved mood widget,
-adjusts its valence toward a calmer emotion directly on the color wheel,
+adjusts its valence toward a calmer emotion directly on the mood wheel,
 and drags the current video frame into the \textbf{Prompt} box to generate a scene
-description for the model. He then revises the targeted segment using the
-\textbf{Paint mood}~\toolicon{icons/icon_paint_mood} tool to brush across the \textbf{Mood trajectory}.
+description for the model. He then uses the
+\textbf{Paint mood}~\toolicon{icons/icon_paint_mood} tool to paint the target mood
+across a passage in the \textbf{Mood trajectory} lane.
 Bob uses the \textbf{Undo} and \textbf{Redo} controls (Figure~\ref{fig:timeline}(3)) to compare
 the revision against the original take. He likes the new soundtrack, but
 notices that it does not build enough suspense for the following scene.
@@ -514,7 +516,7 @@ listening benchmark with a comparative user study.
 To test whether the revision pipeline translates painted moods into
 recognizable musical changes, we will select 12 to 15 intervals from a
 base soundtrack and generate edited versions across distinct regions of
-the mood wheel, covering changes in valence, arousal, and
+the V/A/T mood space, covering changes in valence, arousal, and
 tension~\cite{eerola2011comparison, russell1980circumplex}. Before running listening trials, we
 will measure the technical pass rate of the pipeline itself, checking how
 often generated edits fit the exact painted duration without altering any
