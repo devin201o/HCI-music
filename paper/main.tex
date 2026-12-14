@@ -1,0 +1,561 @@
+%% ============================================================================
+%% Research proposal — ACM SIGCHI 2-column (acmart, sigconf)
+%%
+%% HOW TO USE
+%%  1. Overleaf: New Project > Upload Project > upload this folder (main.tex,
+%%     refs.bib, and figure assets). acmart is built into Overleaf; nothing to
+%%     install.
+%%  2. Replace every blue [PLACEHOLDER] and supply the referenced figure files.
+%%  3. When nothing blue is left, delete the \ph definition's colour (search
+%%     "PLACEHOLDER COLOUR") so any leftover shows up as a compile error instead.
+%% ============================================================================
+
+\documentclass[sigconf]{acmart}
+
+%% ---- Proposal-only settings: drop camera-ready boilerplate to save space ----
+\settopmatter{printacmref=false}          % no "ACM Reference Format" block
+\renewcommand\footnotetextcopyrightpermission[1]{} % no copyright box
+\setcopyright{none}
+\acmConference[IFT 6077]{Research Proposal}{October 2026}{Université de Montréal}
+\pagestyle{plain}                         % simple page numbers
+
+%% PLACEHOLDER COLOUR — makes unfinished text stand out in the PDF
+\newcommand{\ph}[1]{\textcolor{blue}{[#1]}}
+
+%% INLINE TOOL ICONS — swap to \includegraphics once icon assets are exported
+\newcommand{\toolicon}[1]{\raisebox{-0.2\height}{\includegraphics[height=1.1em]{#1}}}
+%% \newcommand{\toolicon}[1]{\ph{#1 icon}}
+
+\begin{document}
+
+\title{Thalia: Scene-Aware Soundtrack Sketching with Reusable Mood Widgets}
+
+\author{Devin Huang}
+\affiliation{%
+  \institution{Université de Montréal}
+  \city{Montreal}
+  \country{Canada}}
+\email{devin.huang@umontreal.ca}
+
+\author{Malik Mottawi}
+\affiliation{%
+  \institution{Université de Montréal}
+  \city{Montreal}
+  \country{Canada}}
+\email{Malik.Mottawi@umontreal.ca}
+
+\author{Thomas Gauthier-Caron}
+\affiliation{%
+  \institution{Université de Montréal}
+  \city{Montreal}
+  \country{Canada}}
+\email{thomas.gauthier-caron@umontreal.ca}
+
+%% TEASER FIGURE — must come BEFORE \maketitle.
+%% TODO: export the full Thalia interface overview as thalia-teaser.pdf.
+\begin{teaserfigure}
+  \includegraphics[width=\textwidth]{figures/thalia_teaser.pdf}
+  \caption{Overview of Thalia's interface, organized into four main areas:
+  the central Video Preview, (1) the left Reference Cue and Live Mood panel,
+  (2) the right Paint Mood panel with its 2D affect wheel and reusable Mood
+  palette, and (3--4) the bottom Mood Trajectory timeline for painting moods,
+  sketching tension curves, and sampling existing passages.}
+  \Description{A video-editor-style interface for Thalia featuring a central
+  video preview, a left panel showing a synchronized reference cue with
+  valence, arousal, and tension coordinates and a live mood wheel, a right
+  Paint Mood panel with a mood search bar, color-coded 2D affect wheel, saved
+  mood palette, sliders, and optional prompt box, and a bottom timeline with
+  Video and Mood Trajectory lanes.}
+  \label{fig:teaser}
+\end{teaserfigure}
+
+\begin{abstract}
+Creating a soundtrack for a video remains difficult for beginners. Audio
+tools rely on sliders, knobs and sample libraries that demand expertise
+and suit polishing a finished track far better than exploring ideas, while
+generative audio models are steered through typed prompts that are hard
+for non-experts to write and detached from the scene itself. We propose
+\textbf{Thalia}, a scene-aware soundtrack sketching tool in which every
+musical direction becomes a reusable mood widget that users can paint,
+sample, and modulate with a tension curve on a familiar video editing
+timeline. Users create and shape these widgets through several modalities:
+dragging a frame directly out of the video, picking a color from the
+predefined mood trajectory, or specifying a mood with the color wheel
+and/or a text prompt. Our design builds on instrumental interaction and
+its principles of reification, polymorphism and reuse, extends direct
+manipulation interfaces for large language models such as
+DirectGPT~\cite{masson2024directgpt}, and, like
+TaleBrush~\cite{chung2022talebrush}, lets users sketch the emotional arc
+of the music rather than specifying it note by note. Through this work, we
+aim to lower the barrier to soundtrack creation for beginners and amateurs,
+while offering composers a fast way to brainstorm ideas against the
+picture. By framing music in terms of emotion and mood, Thalia also gives
+directors and composers a shared language for discussing a score.
+\end{abstract}
+
+%% CCS concepts: generate the exact XML at https://dl.acm.org/ccs and paste it.
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10003120.10003121.10003128</concept_id>
+  <concept_desc>Human-centered computing~Interaction techniques</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Human-centered computing~Interaction techniques}
+
+\keywords{audio authoring, soundtrack sketching, mood widgets, instrumental
+interaction, direct manipulation, circumplex model of affect, tension
+curves, generative AI, interface metaphors, video editing}
+
+\maketitle
+
+%% ===========================================================================
+\section{Introduction}
+%% ===========================================================================
+
+Sound plays a central role in how audiences experience film, shaping mood,
+tension and emotion. Yet for amateur filmmakers and other creators who need
+music for their videos, producing even a rough first version is challenging.
+These users often know what they want a scene to feel like, but lack the
+musical and technical knowledge needed to turn that feeling into sound. At
+the early stages of a project, they need to try ideas quickly, compare
+alternatives and find a direction, whether to finish the soundtrack
+themselves or to communicate their vision to a professional composer.
+
+Existing tools do not support this kind of early exploration well. Video
+editing software focuses on the picture and offers limited support for
+creating music, while music production software is built for composing but
+is disconnected from the video and has a steep learning curve. Generative
+AI tools can now create music from text descriptions, but they require
+users to describe sound in words, a task non-experts find
+difficult~\cite{zamfirescu2023johnny, subramonyam2024envisioning}, and they
+remain separate from the video the sound is meant to accompany.
+
+To address these limitations, we propose \textbf{Thalia}, a scene-aware
+soundtrack sketching tool (Figure~\ref{fig:teaser}). Thalia adopts the
+familiar layout of video editing software, letting users build on their
+existing understanding of previews, timelines and tracks. Its central idea
+is that everything the user creates becomes a \emph{mood widget}: a
+reusable representation of a musical idea, combining valence, arousal, and
+tension, a mood description, or an optional prompt tied to the scene.
+Widgets are kept in a side dock and can be placed on the timeline,
+stretched over the section of the video they should accompany, and used to
+generate or modify a track. Users create and shape widgets through several
+interactions: dragging a frame straight out of the video; defining moods
+with the mood wheel, sliders, or text prompts; or picking existing moods
+directly from the timeline. The system allows users to generate a whole
+soundtrack first and then use these interactions to tweak its parameters.
+
+Our design draws on several interaction theories. It builds on
+\emph{instrumental interaction}~\cite{beaudouinlafon2000instrumental} and
+its principles of reification, polymorphism and
+reuse~\cite{beaudouinlafon2000reification}: musical moods are reified into
+mood widgets, the same widgets can paint or overwrite an existing segment
+on the trajectory (track), and the mood palette (dock) keeps widgets
+available across scenes. Following \emph{direct
+manipulation}~\cite{shneiderman1983direct} and its application to large
+language models in DirectGPT~\cite{masson2024directgpt}, users act on
+visible mood objects and receive immediate feedback, narrowing the gap
+between what they imagine and what the model produces. Painting serves as
+an \emph{interface metaphor}~\cite{neale1997metaphors}: we adapt a subset
+of emotions from James A.\ Russell's Circumplex Model of
+Affect~\cite{russell1980circumplex} to a color palette and wheel, where
+colors adjust the mood applied to the generated track, users apply them
+along the timeline with a brush (\textbf{Paint mood}), and users sample a prior
+moment with a color picker (\textbf{Pick from trajectory}). Because music and sound
+unfold over time rather than on a two-dimensional canvas, this metaphor is
+necessarily partial, so we focus on a small set of distinct, easy-to-learn
+tools. Finally, as in TaleBrush~\cite{chung2022talebrush}, where writers
+sketch a character's fortune to steer story generation, users sketch the
+tension arc of the music instead of specifying it note by note.
+
+In this proposal, we ask:
+\begin{itemize}
+  \item[\textbf{RQ1}] Does representing musical moods as reusable,
+        scene-grounded widgets make early soundtrack exploration easier
+        for beginners than prompt-based or traditional tools?
+  \item[\textbf{RQ2}] How do users combine image, color and text prompt
+        input to create and shape widgets?
+  \item[\textbf{RQ3}] Can painting color-coded moods and sketching tension
+        curves along a timeline offer expressive, continuous control over
+        generated music?
+\end{itemize}
+
+%% ===========================================================================
+\section{Related Work}
+%% ===========================================================================
+
+\textbf{Dimensional musical control.}
+Psychological models have long provided a vocabulary for describing and
+steering music without formal notation. James A.\ Russell's
+\emph{Circumplex Model of Affect}~\cite{russell1980circumplex}
+(Figure~\ref{fig:circumplex}) organizes emotional states along two
+dimensional axes---valence and arousal. These concepts have been widely
+adopted in music emotion recognition. In video scoring, recent systems
+such as EMSYNC~\cite{sulun2026emsync} align generated MIDI with a video's
+emotion and scene boundaries. Thalia builds on this dimensional tradition
+by mapping Russell's cognitive representation of affect onto a color-coded
+2D mood wheel, allowing users to paint mood widgets and sketch tension
+curves directly along the video timeline.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{figures/circumplex.png}
+  \caption{Eight affect concepts in a circular order from Russell's
+  Circumplex Model of Affect~\cite{russell1980circumplex}.}
+  \Description{A two-dimensional circumplex plot with Misery--Pleasure on
+  the horizontal axis and Sleepiness--Arousal on the vertical axis,
+  displaying eight affect concepts arranged in a circle: Arousal,
+  Excitement, Pleasure, Contentment, Sleepiness, Depression, Misery, and
+  Distress.}
+  \label{fig:circumplex}
+\end{figure}
+
+\textbf{Video-aware soundtracks.}
+FilmComposer scores silent film clips~\cite{xie2025filmcomposer}, while
+EMSYNC similarly tracks emotions directly from the
+video~\cite{sulun2026emsync}. Thalia instead lets users select moods to
+guide specific musical cues. MoSound links generated sound effects to
+motion-graphics events~\cite{huang2026mosound}; Thalia extends this
+scene-grounded approach to musical moods and tension across a soundtrack
+timeline.
+
+\textbf{Direct manipulation for creative authoring.}
+DirectGPT combines LLM prompts with direct
+manipulation~\cite{masson2024directgpt}, while TaleBrush uses sketches to
+steer story generation~\cite{chung2022talebrush}. Thalia adapts these
+interactions to soundtrack creation by letting users drag frames into a
+prompt box, paint using reusable mood widgets, and shape the score by
+sketching tension curves.
+
+%% ===========================================================================
+\section{Thalia}
+%% ===========================================================================
+
+Thalia is a scene-aware soundtrack sketching tool that draws inspiration
+from drawing software, much like Textoshop~\cite{masson2025textoshop}. While
+Textoshop uses the drawing metaphor to lighten the cognitive load of
+editing text, Thalia adapts this metaphor to bridge that gap for
+soundtrack ideation. The interface is organized into four main areas
+(Figure~\ref{fig:teaser}): the central video preview, the panel with
+\textbf{Reference cue} and \textbf{Live mood} on the left (1), the
+\textbf{Paint Mood} panel on the right (2), and the bottom timeline with
+its \textbf{Mood trajectory} lane (3--4).
+
+\subsection{Reference Cue and Live Mood}
+
+It can be difficult for people without musical training to understand what
+is actually happening in a soundtrack. Figuring out why some parts of the
+music feel tense or energetic, and knowing how to transform them
+appropriately, usually requires musical experience. To bridge that gap,
+Thalia provides a synchronized reference panel alongside the video player
+that shows both a reference description and a live mood indicator
+(Figure~\ref{fig:reference-cue}). Along with the video timeline, this
+panel acts as multiple coordinated views synced together.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/reference-cue.pdf}
+  \caption{The Reference Cue and Live Mood panel: (1) live reference cue
+  timestamp and V/A/T values, (2) mood summary and musical evidence,
+  (3) draggable handle to save the current live mood as a widget, and
+  (4) live mood wheel with a fading motion trail.}
+  \Description{A dark panel divided into two sections. The top shows
+  ``Reference cue 3:21'' with V 0.20, A 0.65, T 0.55, followed by a mood
+  summary (``Steadily climbing comedic determination.'') and musical
+  evidence (``Ostinato steps upward chromatically with tightening
+  orchestration and brighter brass edge.''). The bottom shows ``Live mood''
+  next to a draggable widget handle and a color-coded 2D mood wheel with a
+  moving point and fading trail.}
+  \label{fig:reference-cue}
+\end{figure}
+
+As the video plays (or as the user scrubs along the timeline), the top
+section displays the \textbf{Reference cue} along with its valence, arousal,
+and tension (V/A/T) coordinates (Figure~\ref{fig:reference-cue}(1)).
+Directly beneath the header, the panel shows the emotional summary and
+musical evidence explaining how that mood is created in the initial
+generated score (Figure~\ref{fig:reference-cue}(2)). As users edit and
+paint new moods onto the timeline, the cues update live so that the text
+and coordinates stay aligned with the current soundtrack.
+
+The lower section displays \textbf{Live mood} by continuously sampling the
+active soundtrack and visualizing it on the mood wheel
+(Figure~\ref{fig:reference-cue}(4)). During active playback, a point on
+the wheel traces a fading motion trail of the last few seconds. Together
+with the live cues, this helps bridge Norman's gulf of evaluation \cite{norman2013design}. With
+audio alone, a non-musician might hear that something has changed after an
+edit without being able to articulate why. By translating the audio into
+plain-language musical descriptions, V/A/T coordinates, and a live visual
+position on the wheel, Thalia lets users quickly verify whether their
+revisions shifted the mood as intended. Directly above the wheel, a
+draggable widget handle (Figure~\ref{fig:reference-cue}(3)) lets users
+capture the mood at the current moment and drop it directly into the
+\textbf{Mood palette} (Figure~\ref{fig:paint-mood}(3)), supporting the principles of
+reification and reuse.
+
+\subsection{Defining Moods}
+
+Musical notation and theory are often difficult to grasp for creators
+without a musical background. By contrast, emotions and moods are familiar
+concepts across most creative fields. Drawing on Russell's Circumplex
+Model of Affect (Figure~\ref{fig:circumplex}) and a color wheel to
+represent the emotional spectrum, we combined these concepts to facilitate
+mood selection in the \textbf{Paint Mood} panel (Figure~\ref{fig:paint-mood}).
+Russell's model has made the leap from psychology to music with the advent
+of AI music generation, as demonstrated in works such as ``Emotion
+Manipulation Through Music --- A Deep Learning Interactive Visual
+Approach'' by Abdalla et al.~\cite{abdalla2024emotion}. The circumplex model allows
+users to visualize where an emotion falls in a two-dimensional space: the
+horizontal axis represents the pleasure--displeasure dimension (\emph{valence}),
+and the vertical axis represents the arousal--sleep dimension
+(\emph{arousal})~\cite{russell1980circumplex}. To illustrate, two emotions on the
+circumplex model can lie at opposite ends in arousal---for example,
+\emph{Alarmed} and \emph{Tired} sit at opposite poles on the arousal scale
+while remaining similar in valence. The interface lets users select a mood
+directly from the color wheel or adjust the \textbf{Valence} and \textbf{Arousal} sliders.
+Colors are superimposed over the circumplex model to help users identify
+and differentiate moods (Figure~\ref{fig:paint-mood}(2)).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\columnwidth]{figures/paint-mood.pdf}
+  \caption{The Paint Mood panel: (1) LLM-powered mood search bar, (2) 2D
+  color-coded affect wheel, (3) Mood palette for reusing saved widgets,
+  and (4) Valence, Arousal, and Tension sliders with optional widget name
+  and prompt fields.}
+  \Description{A vertical Paint Mood panel containing a search bar labeled
+  ``Describe a mood or scene'' with a Find button, a color-coded 2D affect
+  wheel marked with Tense, Triumphant, Uneasy, Sad, and Calm, a Mood
+  palette box containing a saved ``carefree joy'' swatch and delete icon,
+  Valence, Arousal, and Tension sliders, and Name and Prompt input boxes.}
+  \label{fig:paint-mood}
+\end{figure}
+
+To give users finer control over the generated soundtrack, we added a
+\textbf{Tension} slider (Figure~\ref{fig:paint-mood}(4)). Tension is a central
+concept in both music composition and scene editing. It allows users to
+control how much suspense or instability a configured mood conveys, and in
+Thalia it also links directly to the tension curve displayed along the
+\textbf{Mood trajectory} lane.
+
+Drawing inspiration from DirectGPT~\cite{masson2024directgpt}, we added an
+LLM-powered mood search bar (Figure~\ref{fig:paint-mood}(1)). It allows
+users to describe a desired mood in natural language and returns the
+position on the mood wheel that best matches the description. In addition,
+Thalia offers an optional \textbf{Prompt} field where users can describe the scene
+they are working on, providing additional context to the AI model when
+generating the mood and music (Figure~\ref{fig:paint-mood}(4)). Thalia
+pairs this with direct manipulation, allowing users to drag a video frame
+into the prompt box and have a Vision-Language Model
+(VLM)~\cite{nvidia_vlm} generate a scene description automatically.
+
+Leaning on the principles of reification and reuse from Beaudouin-Lafon
+and Mackay~\cite{beaudouinlafon2000reification} and instrumental
+interaction~\cite{beaudouinlafon2000instrumental}, users can bundle all of
+these configurations and prompt specifications into a reusable mood widget
+by clicking the save mood button~\toolicon{icons/icon_save_mood} at the top right of
+the Paint Mood panel; the widget is then stored in the \textbf{Mood palette}
+(Figure~\ref{fig:paint-mood}(3)).
+
+\subsection{Timeline Authoring Tools and Mood Trajectory}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/timeline-mood-trajectory.pdf}
+  \caption{Timeline authoring tools and Mood Trajectory: (1) revision
+  tools (Paint mood, Draw tension curve, Pick from trajectory), (2) active
+  take status and selected passage, (3) reference toggle and history
+  controls (Undo, Redo, Reset to baseline), (4) Video contact-sheet lane,
+  (5) Mood trajectory lane showing color-coded valence/arousal gradients,
+  (6) a painted passage re-scored as \emph{Tense}, and (7) a sketched
+  dashed tension curve.}
+  \Description{A wide video timeline interface. Along the top bar are
+  three tool buttons (Paint mood, Draw tension curve, Pick from
+  trajectory), take status text (``Original take active, Passage 3:20--4:10
+  selected for revision.''), and history buttons (Show reference, Undo,
+  Redo, Reset to baseline). Below are two horizontal lanes spanning 0:00
+  to 6:30: a Video lane with Scenes 1--8, and a Mood trajectory lane
+  colored in pastel bands labeled Calm, Triumphant, Calm, Uneasy, Tense
+  (highlighted as a hatched painted passage), Uneasy, Sad, and Calm, with
+  a dashed tension curve plotted across the full duration.}
+  \label{fig:timeline}
+\end{figure*}
+
+Thalia's timeline draws on video editing tools such as Adobe Premiere Pro
+and DaVinci Resolve (Figure~\ref{fig:timeline}). At the bottom of the
+screen, the timeline is divided into two lanes. The first lane,
+\textbf{Video} (Figure~\ref{fig:timeline}(4)), shows a contact sheet of
+video frames with markers for detected cuts. The second lane, \textbf{Mood
+trajectory} (Figure~\ref{fig:timeline}(5)), is dedicated to the score and
+lets users see how its mood changes over time and revise it directly on
+the timeline. Both lanes show placeholders until the user uploads a video.
+Thalia then analyzes the video using a multimodal AI model to generate a
+temporary MIDI track and its associated mood trajectory.
+
+A \emph{mood trajectory} describes how the score's valence, arousal, and tension
+(V/A/T) change over time. In the Mood trajectory lane, a horizontal
+gradient encodes valence and arousal using the same color mapping as the
+\textbf{Paint Mood} panel, while a dashed line plots tension. Consider a score
+that moves from \emph{Sad} ($V: -0.60$, $A: -0.50$, $T: 0.20$) to
+\emph{Triumphant} ($V: +0.80$, $A: +0.70$, $T: 0.10$). The Mood trajectory
+lane displays a gradient shifting from muted blue-lavender to golden
+yellow alongside a tension line that drops from $0.20$ to $0.10$.
+
+Thalia provides three tools for working with the mood trajectory
+(Figure~\ref{fig:timeline}(1)):
+\begin{itemize}
+  \item \textbf{Paint mood}~\toolicon{icons/icon_paint_mood}. Users set a target mood
+        using the mood wheel and \textbf{Tension} slider in the Paint Mood panel,
+        then drag across the passage in the Mood trajectory lane they want
+        to revise (Figure~\ref{fig:timeline}(6)). Users can also include a
+        textual prompt in the same panel to guide the revision. Thalia
+        passes the selected passage, target mood, optional prompt, and
+        surrounding musical context to an AI agent responsible for
+        revising the MIDI track. The agent edits only the selected passage
+        to reflect the target mood, and the change is immediately
+        reflected in both the audio and the mood trajectory visualization.
+  \item \textbf{Draw tension curve}~\toolicon{icons/icon_draw_tension_curve}. Users draw
+        directly on the Mood trajectory lane
+        (Figure~\ref{fig:timeline}(7)). The vertical position of the curve
+        maps directly to tension, scaling from low at the bottom to high
+        at the top. The revision AI agent edits the MIDI score to follow
+        the user's drawn curve while keeping valence and arousal as close
+        as possible to their original values.
+  \item \textbf{Pick from trajectory}~\toolicon{icons/icon_pick_from_trajectory}. Acting
+        like a color eyedropper, clicking any point on the Mood trajectory
+        lane copies the corresponding V/A/T values into the mood wheel and
+        Tension slider of the Paint Mood panel, allowing the same mood to
+        be painted elsewhere in the score. This tool provides convenient
+        reuse equivalent to dialing in the same V/A/T values manually.
+\end{itemize}
+
+\subsection{Scenario}
+
+To demonstrate how users navigate the interface and how Thalia's
+components work together, we describe a typical soundtrack editing
+session. Bob is editing an episode of \emph{Wile E.\ Coyote}. Before
+sending the rough cut to a composer, he wants to specify the style of
+music for this specific episode. Typically, he would attach a temporary
+track from a previous episode or a stock library that has no awareness of
+the scene. Instead, Bob opens Thalia and loads the video. The system
+analyzes the video's content and generates an initial mood trajectory.
+
+Bob listens to the generated track for the first time. Pausing at 2:46, he
+reads the \textbf{Reference cue} (Figure~\ref{fig:reference-cue}(1--2))---``Eerie,
+suspended, vulnerability''---and checks the \textbf{Live mood} indicator.
+Interested in that mood, he drags it into the \textbf{Mood palette} for later use.
+He resumes playback, hears an unexpected melody, and pauses again. Wanting
+a different emotional beat, he selects his previously saved mood widget,
+adjusts its valence toward a calmer emotion directly on the color wheel,
+and drags the current video frame into the \textbf{Prompt} box to generate a scene
+description for the model. He then revises the targeted segment using the
+\textbf{Paint mood}~\toolicon{icons/icon_paint_mood} tool to brush across the \textbf{Mood trajectory}.
+Bob uses the \textbf{Undo} and \textbf{Redo} controls (Figure~\ref{fig:timeline}(3)) to compare
+the revision against the original take. He likes the new soundtrack, but
+notices that it does not build enough suspense for the following scene.
+Zooming into the Mood trajectory lane, he selects the \textbf{Draw tension
+curve}~\toolicon{icons/icon_draw_tension_curve} tool and sketches the exact build-up he
+wants.
+
+Listening further, he realizes he brushed too far earlier: the scene has
+already shifted and the revised music no longer fits the new shot. Rather
+than redoing the mood and tension curve from scratch, he selects the \textbf{Pick
+from trajectory}~\toolicon{icons/icon_pick_from_trajectory} tool, samples the adjacent mood
+on the timeline, and paints it back over the overextended region.
+Satisfied with the result, Bob exports the new video file.
+
+%% ===========================================================================
+\section{Limitations}
+%% ===========================================================================
+
+While Thalia lowers the barrier to video-aligned music editing and
+revision, this interaction model introduces three key limitations.
+
+First, because Thalia delegates music creation to generative models,
+painting the exact same mood and tension over the same passage can
+produce noticeably different results across generations. Even minor
+adjustments---such as slightly nudging the tension or shifting mood
+boundaries---require a completely new generation, making iterative editing
+considerably less predictable.
+
+Second, Thalia's output quality is tightly coupled with the underlying
+model's music generation and instruction-following capabilities. Although
+our system enforces structural constraints, these checks only guarantee
+syntactic validity, not audio fidelity. Whether the valence--arousal--tension
+coordinates or an attached user prompt translate into musically coherent
+sound depends entirely on the model's capabilities. Consequently,
+erroneous model behaviors directly erode user trust and increase the
+number of retries and undos needed to reach an acceptable take.
+
+Finally, compressing musical intent into a three-dimensional mood space
+makes high-level emotional steering accessible, but introduces a gulf of
+execution when a user has something more specific in mind. Because the
+direct-manipulation controls intentionally abstract away low-level score
+parameters, users cannot express fine-grained musical edits through the
+timeline alone and must fall back on free-text prompts, reintroducing the
+ambiguity and trial-and-error that Thalia was designed to avoid.
+
+%% ===========================================================================
+\section{Planned Evaluation}
+%% ===========================================================================
+
+Evaluating Thalia requires answering two separate questions: whether
+painted moods produce music that matches the intended emotion, and whether
+painting moods on a timeline is easier to work with than typing prompts.
+Following standard practice for generative music
+systems~\cite{yang2020evaluation}, we plan to pair a
+listening benchmark with a comparative user study.
+
+\subsection{Study 1: Mood-Accuracy Benchmark}
+
+To test whether the revision pipeline translates painted moods into
+recognizable musical changes, we will select 12 to 15 intervals from a
+base soundtrack and generate edited versions across distinct regions of
+the mood wheel, covering changes in valence, arousal, and
+tension~\cite{eerola2011comparison, russell1980circumplex}. Before running listening trials, we
+will measure the technical pass rate of the pipeline itself, checking how
+often generated edits fit the exact painted duration without altering any
+surrounding audio.
+
+We will then recruit 15 to 20 general listeners for a listening
+study~\cite{yang2020evaluation}. On each trial, participants will hear an
+original passage followed by an edited version of the same span and answer
+two questions: (1)~which of 4 to 6 mood labels from the wheel best matches
+the change, and (2)~how smoothly the edited passage blends back into the
+surrounding music on a 5-point scale. Comparing listener accuracy against
+random chance, alongside smoothness ratings and the technical pass rate,
+will establish whether the backend reliably carries out mood edits before
+evaluating the user interface itself.
+
+\subsection{Study 2: Comparative User Study}
+
+To test whether Thalia helps users steer a soundtrack more easily than
+text prompting, we will run a within-subjects study with 12 to 16
+non-musicians and amateur video editors---people who know how a scene
+should feel but lack the musical knowledge to write effective prompts.
+Each participant will complete one re-scoring task with Thalia (using the
+mood wheel, timeline painting, and reference mood gradient) and one with a
+text-prompt baseline that accepts a typed prompt and timestamp range. Both
+interfaces will use the same video player, language model, and audio
+renderer so that observed differences stem solely from the interaction
+design.
+
+Each session will last roughly 30 minutes. After a brief walkthrough,
+participants will re-score two different 30-second video clips, one per
+interface, with clip and interface order counterbalanced across
+participants. Each clip comes with a short two- or three-beat mood brief
+(e.g., starting calm, building tension in the middle, and ending upbeat).
+While participants work, the system will log task completion time and the
+number of revision attempts. After each condition, participants will
+complete the System Usability Scale (SUS)~\cite{brooke1996sus},
+NASA-TLX~\cite{hart1988nasatlx}, and short 5-point ratings of perceived
+control and satisfaction, followed by a 5-minute exit interview on what
+felt awkward and which workflow they preferred.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
